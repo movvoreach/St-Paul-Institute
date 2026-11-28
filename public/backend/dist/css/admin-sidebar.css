@@ -1,0 +1,425 @@
+/* =====================================================================
+   Admin sidebar + layout frame (single source of truth).
+   Replaces the old rules in layouts/master.blade.php and
+   partials/sidebar.blade.php, which fought each other: links were
+   forced to `width:100%` *and* given side margins, so every item stuck
+   out past the sidebar's right edge.
+
+   Box model: everything inside the sidebar is border-box, links are
+   `width:auto` and the side gap comes from the sidebar's own padding,
+   so nothing can overflow.
+   ===================================================================== */
+
+:root {
+    --sb-width: 272px;
+    --sb-mini: 4.6rem;
+    --sb-brand-h: 72px;
+    --sb-gap: 12px;               /* left/right inner padding of the sidebar */
+    --sb-bg: #f3fbf6;
+    --sb-border: #dcefe3;
+    --sb-text: #334155;
+    --sb-muted: #7c8a9a;
+    --sb-hover: #e1f5ea;
+    --sb-accent: #16a34a;
+    --sb-accent-dark: #15803d;
+    --app-font: "Battambang", "Khmer OS Siemreap", "Khmer OS", sans-serif;
+    --heading-font: "Khmer OS Muol", "Moul", var(--app-font);
+}
+
+.main-sidebar,
+.main-sidebar *,
+.main-sidebar *::before,
+.main-sidebar *::after {
+    box-sizing: border-box;
+}
+
+/* ---------- Frame: sidebar width + content offset (desktop) ---------- */
+.main-sidebar {
+    width: var(--sb-width) !important;
+    background: var(--sb-bg) !important;
+    border-right: 1px solid var(--sb-border);
+    box-shadow: 4px 0 24px -18px rgba(15, 23, 42, 0.35) !important;
+    font-family: var(--app-font) !important;
+    overflow: hidden;
+    transition: width 0.25s ease, margin-left 0.25s ease !important;
+}
+
+@media (min-width: 992px) {
+    .content-wrapper,
+    .main-header,
+    .main-footer {
+        margin-left: var(--sb-width) !important;
+        transition: margin-left 0.25s ease !important;
+    }
+
+    .sidebar-collapse .main-sidebar { width: var(--sb-mini) !important; }
+    .sidebar-collapse .content-wrapper,
+    .sidebar-collapse .main-header,
+    .sidebar-collapse .main-footer { margin-left: var(--sb-mini) !important; }
+
+    /* Mini sidebar opens over the page while hovered. */
+    .sidebar-mini.sidebar-collapse .main-sidebar:hover,
+    .sidebar-mini.sidebar-collapse .main-sidebar.sidebar-focused { width: var(--sb-width) !important; }
+}
+
+/* ---------- Phones / tablets: off-canvas drawer, content full width ---------- */
+@media (max-width: 991.98px) {
+    .content-wrapper,
+    .main-header,
+    .main-footer { margin-left: 0 !important; }
+
+    .main-sidebar,
+    .sidebar-collapse .main-sidebar {
+        width: var(--sb-width) !important;
+        margin-left: calc(-1 * var(--sb-width) - 8px) !important;
+    }
+
+    .sidebar-open .main-sidebar { margin-left: 0 !important; }
+}
+
+/* ---------- Brand ---------- */
+.main-sidebar .brand-link {
+    display: flex !important;
+    align-items: center;
+    gap: 12px;
+    width: auto !important;          /* AdminLTE pins it to 250px */
+    height: var(--sb-brand-h);
+    padding: 0 16px !important;
+    margin: 0;
+    background: #fff !important;
+    border-bottom: 1px solid var(--sb-border) !important;
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+.main-sidebar .brand-link .brand-image {
+    float: none !important;
+    width: 42px !important;
+    height: 42px !important;
+    max-height: none !important;
+    margin: 0 !important;
+    flex-shrink: 0;
+    border-radius: 12px !important;
+    opacity: 1 !important;
+    object-fit: contain;
+    box-shadow: 0 4px 12px -4px rgba(22, 163, 74, 0.45) !important;
+    transition: transform 0.2s ease;
+}
+
+.main-sidebar .brand-link:hover .brand-image { transform: rotate(-4deg) scale(1.05); }
+
+.main-sidebar .brand-text {
+    margin: 0 !important;
+    font-family: var(--heading-font) !important;
+    font-size: 16px !important;
+    font-weight: 400 !important;
+    line-height: 1.5;
+    color: #065f46 !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* ---------- Scroll area under the brand ---------- */
+.main-sidebar .sidebar {
+    height: calc(100% - var(--sb-brand-h)) !important;
+    padding: 0 var(--sb-gap) 24px !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    scrollbar-width: thin;
+    scrollbar-color: #bfe3cd transparent;
+}
+
+.main-sidebar .sidebar::-webkit-scrollbar { width: 6px; }
+.main-sidebar .sidebar::-webkit-scrollbar-thumb { background: #bfe3cd; border-radius: 99px; }
+
+/* ---------- User card ---------- */
+.main-sidebar .user-panel {
+    display: flex !important;
+    align-items: center;
+    gap: 12px;
+    margin: 14px 0 6px !important;
+    padding: 12px !important;
+    background: #fff;
+    border: 1px solid var(--sb-border) !important;
+    border-radius: 14px;
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+.main-sidebar .user-panel .image { padding: 0 !important; flex-shrink: 0; position: relative; }
+
+.main-sidebar .user-panel .image img {
+    width: 44px !important;
+    height: 44px !important;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #86efac;
+    box-shadow: none !important;
+}
+
+.main-sidebar .user-panel .image::after {
+    content: "";
+    position: absolute;
+    right: 1px;
+    bottom: 1px;
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: #22c55e;
+    border: 2px solid #fff;
+}
+
+.main-sidebar .user-panel .info {
+    min-width: 0;
+    flex: 1;
+    padding: 0 !important;
+}
+
+.main-sidebar .user-panel .info .user-name {
+    display: block;
+    font-weight: 700;
+    font-size: 14px;
+    line-height: 1.4;
+    color: #064e3b !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.main-sidebar .user-panel .info .user-role {
+    display: block;
+    font-size: 12px;
+    color: var(--sb-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.main-sidebar .user-panel .user-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+.main-sidebar .user-panel .user-action {
+    width: 32px;
+    height: 32px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid var(--sb-border);
+    border-radius: 10px;
+    background: #fff;
+    color: #059669;
+    font-size: 13px;
+    transition: all 0.15s ease;
+}
+
+.main-sidebar .user-panel .user-action:hover { background: var(--sb-accent); border-color: var(--sb-accent); color: #fff; transform: translateY(-1px); }
+.main-sidebar .user-panel .user-action.is-danger { color: #e11d48; }
+.main-sidebar .user-panel .user-action.is-danger:hover { background: #e11d48; border-color: #e11d48; color: #fff; }
+
+/* ---------- Section headers ---------- */
+.main-sidebar .nav-sidebar .nav-header {
+    padding: 18px 10px 6px !important;
+    font-size: 12px !important;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--sb-muted) !important;
+    background: transparent !important;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* ---------- Links ---------- */
+.main-sidebar .nav-sidebar,
+.main-sidebar .nav-sidebar .nav-item {
+    width: auto !important;
+    margin: 0;
+}
+
+.main-sidebar .nav-sidebar .nav-link {
+    position: relative;
+    display: flex !important;
+    align-items: center;
+    gap: 12px;
+    width: auto !important;          /* fill the padded sidebar, never wider */
+    min-height: 44px;
+    margin: 2px 0 !important;
+    padding: 9px 12px !important;
+    border-radius: 12px !important;
+    color: var(--sb-text) !important;
+    background: transparent;
+    white-space: nowrap;
+    overflow: hidden;
+    transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.2s ease, transform 0.15s ease;
+}
+
+.main-sidebar .nav-sidebar .nav-link .nav-icon {
+    flex-shrink: 0;
+    width: 32px !important;
+    height: 32px;
+    margin: 0 !important;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    font-size: 15px !important;
+    color: #059669 !important;
+    background: #fff;
+    border: 1px solid var(--sb-border);
+    transition: all 0.2s ease;
+}
+
+.main-sidebar .nav-sidebar .nav-link p {
+    flex: 1;
+    min-width: 0;
+    margin: 0 !important;
+    font-size: 15px !important;
+    line-height: 1.5;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Tree arrow: inside the link, aligned right (AdminLTE positions it absolutely). */
+.main-sidebar .nav-sidebar .nav-link p > .right {
+    position: absolute !important;
+    top: 50% !important;
+    right: 14px !important;
+    margin-top: -7px;
+    font-size: 13px !important;
+    color: var(--sb-muted);
+    transition: transform 0.25s ease;
+}
+
+.main-sidebar .nav-sidebar .menu-open > .nav-link p > .right { transform: rotate(-90deg); }
+
+/* Hover */
+.main-sidebar .nav-sidebar .nav-link:hover {
+    background: var(--sb-hover) !important;
+    color: #065f46 !important;
+}
+
+.main-sidebar .nav-sidebar .nav-link:hover .nav-icon {
+    background: var(--sb-accent);
+    border-color: var(--sb-accent);
+    color: #fff !important;
+    transform: scale(1.06);
+}
+
+.main-sidebar .nav-sidebar .nav-link:focus-visible {
+    outline: 2px solid var(--sb-accent);
+    outline-offset: 2px;
+}
+
+/* Active page */
+.main-sidebar .nav-sidebar > .nav-item > .nav-link.active,
+.main-sidebar .nav-sidebar > .nav-item.menu-open > .nav-link.active {
+    background: linear-gradient(135deg, #22c55e, var(--sb-accent-dark)) !important;
+    color: #fff !important;
+    box-shadow: 0 8px 18px -8px rgba(22, 163, 74, 0.7) !important;
+}
+
+.main-sidebar .nav-sidebar > .nav-item > .nav-link.active .nav-icon {
+    background: rgba(255, 255, 255, 0.2);
+    border-color: transparent;
+    color: #fff !important;
+}
+
+/* Parent of an open sub-menu */
+.main-sidebar .nav-sidebar > .nav-item.menu-open > .nav-link:not(.active) { background: var(--sb-hover) !important; color: #065f46 !important; }
+
+/* ---------- Sub menu ---------- */
+.main-sidebar .nav-treeview {
+    position: relative;
+    margin: 2px 0 6px 28px !important;
+    padding-left: 10px !important;
+}
+
+.main-sidebar .nav-treeview::before {           /* guide line */
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 6px;
+    bottom: 6px;
+    width: 2px;
+    border-radius: 2px;
+    background: var(--sb-border);
+}
+
+.main-sidebar .nav-treeview .nav-link {
+    min-height: 38px;
+    padding: 7px 10px !important;
+    gap: 10px;
+}
+
+.main-sidebar .nav-treeview .nav-link .nav-icon {
+    width: 24px !important;
+    height: 24px;
+    font-size: 12px !important;
+    border: 0;
+    background: transparent;
+}
+
+.main-sidebar .nav-treeview .nav-link p { font-size: 14px !important; }
+
+.main-sidebar .nav-treeview .nav-link.active {
+    background: #d1fae5 !important;
+    color: #065f46 !important;
+    font-weight: 700;
+    box-shadow: inset 3px 0 0 var(--sb-accent) !important;
+}
+
+/* ---------- Collapsed (mini) sidebar ---------- */
+@media (min-width: 992px) {
+    .sidebar-mini.sidebar-collapse .main-sidebar:not(:hover) .sidebar { padding: 0 10px !important; }
+    .sidebar-mini.sidebar-collapse .main-sidebar:not(:hover) .brand-link { justify-content: center; padding: 0 !important; }
+    .sidebar-mini.sidebar-collapse .main-sidebar:not(:hover) .brand-text,
+    .sidebar-mini.sidebar-collapse .main-sidebar:not(:hover) .user-panel .info,
+    .sidebar-mini.sidebar-collapse .main-sidebar:not(:hover) .user-panel .user-actions,
+    .sidebar-mini.sidebar-collapse .main-sidebar:not(:hover) .nav-header,
+    .sidebar-mini.sidebar-collapse .main-sidebar:not(:hover) .nav-link p { display: none !important; }
+    .sidebar-mini.sidebar-collapse .main-sidebar:not(:hover) .user-panel { justify-content: center; padding: 8px 0 !important; border-color: transparent !important; background: transparent; }
+    .sidebar-mini.sidebar-collapse .main-sidebar:not(:hover) .nav-link { justify-content: center; padding: 6px 0 !important; }
+    .sidebar-mini.sidebar-collapse .main-sidebar:not(:hover) .nav-treeview { margin-left: 0 !important; padding-left: 0 !important; }
+    .sidebar-mini.sidebar-collapse .main-sidebar:not(:hover) .nav-treeview::before { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .main-sidebar, .main-sidebar * { transition: none !important; }
+}
+
+/* ---------- Fixed header + page top spacing ----------
+   The header was 81px tall (64px min-height + navbar padding) while pages
+   started at 64px, so page titles slid under it and got clipped. */
+:root { --header-h: 64px; }
+
+.main-header.school-header {
+    height: var(--header-h);
+    min-height: var(--header-h) !important;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+}
+
+.content-wrapper > .content {
+    margin-top: 0 !important;
+    padding-top: calc(var(--header-h) + 8px) !important;
+}
+
+/* ---------- Khmer Muol headings ----------
+   Moul has a single weight. `font-weight-bold` made the browser fake a bold
+   by drawing every glyph twice, offset — the "duplicated / smudged" look.
+   Keep it at its real weight and give the tall glyphs room to breathe. */
+h1, h2, h3, .h1, .h2, .h3 {
+    font-weight: 400 !important;
+    font-synthesis: none;
+    line-height: 1.75 !important;
+    letter-spacing: 0;
+}
+
+.content-header h1,
+.content-wrapper h1 {
+    font-size: clamp(1.45rem, 1.1rem + 1vw, 1.9rem);
+    margin-bottom: 0.15rem !important;
+}
+
+.content-header { padding-top: 0.25rem !important; }
+/* Beat Bootstrap's `.font-weight-bold { 700 !important }` on Moul headings. */
+:is(h1, h2, h3, .h1, .h2, .h3):is(.font-weight-bold, .font-weight-bolder, .fw-bold) { font-weight: 400 !important; }

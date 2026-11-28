@@ -1,0 +1,410 @@
+[
+ {
+  "code": "CRS-301",
+  "name": "Java Programming Fundamentals",
+  "kh": "មូលដ្ឋានគ្រឹះកម្មវិធី Java",
+  "category": "Web Development",
+  "palette": 0,
+  "description": "Learn Java from zero: types, control flow, classes and objects, with small exercises after every lesson.",
+  "chapters": [
+   {
+    "title": "Java basics",
+    "points": [
+     "Install the JDK and an IDE",
+     "Variables and data types",
+     "Your first Hello World program"
+    ]
+   },
+   {
+    "title": "Control flow",
+    "points": [
+     "if / else decisions",
+     "for and while loops",
+     "Switch expressions"
+    ]
+   },
+   {
+    "title": "Object-oriented Java",
+    "points": [
+     "Classes and objects",
+     "Constructors and methods",
+     "Inheritance and interfaces"
+    ]
+   }
+  ]
+ },
+ {
+  "code": "CRS-302",
+  "name": "Data Structures & Algorithms",
+  "kh": "រចនាសម្ព័ន្ធទិន្នន័យ និងក្បួនដោះស្រាយ",
+  "category": "AI & Data Science",
+  "palette": 1,
+  "description": "Arrays, lists, stacks, queues, trees and sorting. Understand Big-O and write faster code.",
+  "chapters": [
+   {
+    "title": "Arrays and lists",
+    "points": [
+     "Static vs dynamic arrays",
+     "Linked lists",
+     "Big-O notation"
+    ]
+   },
+   {
+    "title": "Stacks, queues and trees",
+    "points": [
+     "Stack: last in, first out",
+     "Queue: first in, first out",
+     "Binary search trees"
+    ]
+   },
+   {
+    "title": "Sorting and searching",
+    "points": [
+     "Bubble and insertion sort",
+     "Merge sort",
+     "Binary search"
+    ]
+   }
+  ]
+ },
+ {
+  "code": "CRS-303",
+  "name": "Web Design with HTML & CSS",
+  "kh": "រចនាគេហទំព័រជាមួយ HTML និង CSS",
+  "category": "Web Development",
+  "palette": 2,
+  "description": "Build responsive, accessible web pages with semantic HTML, Flexbox and CSS Grid.",
+  "chapters": [
+   {
+    "title": "HTML structure",
+    "points": [
+     "Semantic tags",
+     "Links, images and forms",
+     "Accessibility basics"
+    ]
+   },
+   {
+    "title": "Styling with CSS",
+    "points": [
+     "Selectors and the cascade",
+     "Box model",
+     "Colours and fonts"
+    ]
+   },
+   {
+    "title": "Responsive layouts",
+    "points": [
+     "Flexbox",
+     "CSS Grid",
+     "Media queries for phones"
+    ]
+   }
+  ]
+ },
+ {
+  "code": "CRS-304",
+  "name": "JavaScript Essentials",
+  "kh": "មូលដ្ឋាន JavaScript",
+  "category": "Web Development",
+  "palette": 5,
+  "description": "Make web pages interactive: variables, functions, the DOM, events and fetching data from APIs.",
+  "chapters": [
+   {
+    "title": "Language basics",
+    "points": [
+     "let, const and types",
+     "Functions and arrow functions",
+     "Arrays and objects"
+    ]
+   },
+   {
+    "title": "The DOM and events",
+    "points": [
+     "Selecting elements",
+     "Click and input events",
+     "Updating the page"
+    ]
+   },
+   {
+    "title": "Async JavaScript",
+    "points": [
+     "Promises",
+     "async / await",
+     "Calling a REST API with fetch"
+    ]
+   }
+  ]
+ },
+ {
+  "code": "CRS-305",
+  "name": "React for Beginners",
+  "kh": "React សម្រាប់អ្នកចាប់ផ្ដើម",
+  "category": "Web Development",
+  "palette": 4,
+  "description": "Components, props, state and hooks: build a small single-page app step by step.",
+  "chapters": [
+   {
+    "title": "Components and JSX",
+    "points": [
+     "What is a component?",
+     "JSX syntax",
+     "Props"
+    ]
+   },
+   {
+    "title": "State and hooks",
+    "points": [
+     "useState",
+     "useEffect",
+     "Lifting state up"
+    ]
+   },
+   {
+    "title": "Building an app",
+    "points": [
+     "Lists and keys",
+     "Forms",
+     "Fetching data"
+    ]
+   }
+  ]
+ },
+ {
+  "code": "CRS-306",
+  "name": "Android Development with Kotlin",
+  "kh": "អភិវឌ្ឍន៍ Android ជាមួយ Kotlin",
+  "category": "Mobile Development",
+  "palette": 1,
+  "description": "Create Android apps with Kotlin and Jetpack Compose, from layouts to saving data.",
+  "chapters": [
+   {
+    "title": "Kotlin quick start",
+    "points": [
+     "val and var",
+     "Null safety",
+     "Data classes"
+    ]
+   },
+   {
+    "title": "Jetpack Compose UI",
+    "points": [
+     "Composable functions",
+     "Layouts: Row and Column",
+     "State in Compose"
+    ]
+   },
+   {
+    "title": "Data and navigation",
+    "points": [
+     "Navigation between screens",
+     "ViewModel",
+     "Saving data with Room"
+    ]
+   }
+  ]
+ },
+ {
+  "code": "CRS-307",
+  "name": "Linux Command Line",
+  "kh": "បន្ទាត់បញ្ជា Linux",
+  "category": "DevOps & Architecture",
+  "palette": 6,
+  "description": "Navigate, manage files, write shell scripts and administer a Linux server with confidence.",
+  "chapters": [
+   {
+    "title": "Getting around",
+    "points": [
+     "ls, cd and pwd",
+     "Files and folders",
+     "Permissions"
+    ]
+   },
+   {
+    "title": "Working with text",
+    "points": [
+     "cat, less and grep",
+     "Pipes and redirection",
+     "Editing with nano"
+    ]
+   },
+   {
+    "title": "Shell scripting",
+    "points": [
+     "Variables and loops",
+     "Running scripts",
+     "Scheduling with cron"
+    ]
+   }
+  ]
+ },
+ {
+  "code": "CRS-308",
+  "name": "Database Design with MySQL",
+  "kh": "រចនាមូលដ្ឋានទិន្នន័យជាមួយ MySQL",
+  "category": "Database Systems",
+  "palette": 3,
+  "description": "Design tables, relationships and indexes, then query them with SQL in MySQL.",
+  "chapters": [
+   {
+    "title": "Relational design",
+    "points": [
+     "Tables, rows and columns",
+     "Primary and foreign keys",
+     "Normalisation"
+    ]
+   },
+   {
+    "title": "Writing SQL",
+    "points": [
+     "SELECT and WHERE",
+     "JOIN tables",
+     "GROUP BY and aggregates"
+    ]
+   },
+   {
+    "title": "Performance",
+    "points": [
+     "Indexes",
+     "EXPLAIN a query",
+     "Transactions"
+    ]
+   }
+  ]
+ },
+ {
+  "code": "CRS-309",
+  "name": "Project Management for IT",
+  "kh": "ការគ្រប់គ្រងគម្រោង IT",
+  "category": "Business & Soft Skills",
+  "palette": 7,
+  "description": "Plan, run and deliver software projects with Agile, Scrum and simple tools.",
+  "chapters": [
+   {
+    "title": "Project basics",
+    "points": [
+     "Scope, time and cost",
+     "Stakeholders",
+     "Risks"
+    ]
+   },
+   {
+    "title": "Agile and Scrum",
+    "points": [
+     "Sprints",
+     "Stand-ups and reviews",
+     "User stories"
+    ]
+   },
+   {
+    "title": "Delivering",
+    "points": [
+     "Kanban boards",
+     "Tracking progress",
+     "Retrospectives"
+    ]
+   }
+  ]
+ },
+ {
+  "code": "CRS-310",
+  "name": "Digital Graphic Design",
+  "kh": "ការរចនាក្រាហ្វិកឌីជីថល",
+  "category": "UI/UX & Design",
+  "palette": 2,
+  "description": "Colour, typography and layout for posters, social media and app screens.",
+  "chapters": [
+   {
+    "title": "Design principles",
+    "points": [
+     "Balance and contrast",
+     "Alignment",
+     "White space"
+    ]
+   },
+   {
+    "title": "Colour and type",
+    "points": [
+     "Colour wheels",
+     "Choosing fonts",
+     "Khmer and Latin pairing"
+    ]
+   },
+   {
+    "title": "Real projects",
+    "points": [
+     "Event posters",
+     "Social media posts",
+     "App screen mock-ups"
+    ]
+   }
+  ]
+ },
+ {
+  "code": "CRS-311",
+  "name": "Statistics for Data Science",
+  "kh": "ស្ថិតិសម្រាប់វិទ្យាសាស្ត្រទិន្នន័យ",
+  "category": "AI & Data Science",
+  "palette": 4,
+  "description": "Mean, variance, probability and hypothesis tests, explained with real student data.",
+  "chapters": [
+   {
+    "title": "Describing data",
+    "points": [
+     "Mean, median and mode",
+     "Variance and standard deviation",
+     "Charts that tell the truth"
+    ]
+   },
+   {
+    "title": "Probability",
+    "points": [
+     "Events and outcomes",
+     "Normal distribution",
+     "Sampling"
+    ]
+   },
+   {
+    "title": "Testing ideas",
+    "points": [
+     "Hypothesis tests",
+     "p-values",
+     "Correlation is not causation"
+    ]
+   }
+  ]
+ },
+ {
+  "code": "CRS-312",
+  "name": "Entrepreneurship & Startups",
+  "kh": "សហគ្រិនភាព និងអាជីវកម្មថ្មី",
+  "category": "Business & Soft Skills",
+  "palette": 5,
+  "description": "Turn an idea into a business: customers, business models, pitching and launching.",
+  "chapters": [
+   {
+    "title": "Finding an idea",
+    "points": [
+     "Problems worth solving",
+     "Talking to customers",
+     "Validating demand"
+    ]
+   },
+   {
+    "title": "Business models",
+    "points": [
+     "Lean canvas",
+     "Pricing",
+     "Costs and revenue"
+    ]
+   },
+   {
+    "title": "Launching",
+    "points": [
+     "Minimum viable product",
+     "Pitching to investors",
+     "Marketing on a budget"
+    ]
+   }
+  ]
+ }
+]

@@ -1,0 +1,75 @@
+<?php
+
+namespace App\Providers;
+
+use App\Models\ContentLesson;
+use App\Models\Course;
+use App\Models\CourseModule;
+use App\Models\Enrollment;
+use App\Models\Student;
+use App\Policies\ContentLessonPolicy;
+use App\Policies\CoursePolicy;
+use App\Policies\CourseModulePolicy;
+use App\Policies\EnrollmentPolicy;
+use App\Policies\StudentPolicy;
+use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\ServiceProvider;
+
+class AppServiceProvider extends ServiceProvider
+{
+    /**
+     * Register any application services.
+     */
+    public function register(): void
+    {
+        //
+    }
+
+    /**
+     * Bootstrap any application services.
+     */
+    public function boot(): void
+    {
+        // Own bucket, so password-reset requests don't share the register limit (5/min per IP + email).
+        RateLimiter::for('password-reset', fn (Request $request) => Limit::perMinute(5)->by('pw-reset|'.$request->ip().'|'.strtolower((string) $request->input('email'))));
+
+        // Password-reset emails link to the web portal's reset page.
+        ResetPassword::createUrlUsing(fn ($user, string $token) => rtrim(config('app.frontend_url', 'http://localhost:5173'), '/')
+            .'/reset-password?token='.$token.'&email='.urlencode($user->getEmailForPasswordReset()));
+
+        Gate::policy(Course::class, CoursePolicy::class);
+        Gate::policy(CourseModule::class, CourseModulePolicy::class);
+        Gate::policy(ContentLesson::class, ContentLessonPolicy::class);
+        Gate::policy(Enrollment::class, EnrollmentPolicy::class);
+        Gate::policy(Student::class, StudentPolicy::class);
+
+        // @perm('users.view', 'users.create') … @endperm — true if the user has ANY of them.
+        // The permission list is loaded once per request (not one query per check).
+        Blade::if('perm', function (string ...$permissions) {
+            $user = auth()->user();
+            if (! $user) {
+                return false;
+            }
+            $set = request()->attributes->get('user_permission_set');
+            if ($set === null) {
+                $set = $user->permissions();
+                request()->attributes->set('user_permission_set', $set);
+            }
+
+            return (bool) array_intersect($permissions, $set);
+        });
+
+        Gate::before(function ($user, string $ability, ?array $arguments = null) {
+            if (! str_contains($ability, '.') || ! empty($arguments)) {
+                return null;
+            }
+
+            return $user->hasPermission($ability) ?: null;
+        });
+    }
+}

@@ -1,0 +1,154 @@
+/* =====================================================================
+   DataTables look for every admin list (students, teachers, users …).
+   - Controls get real padding (they touched the card edges).
+   - Bootstrap's negative row margins removed: they made every table
+     8px wider than its card, which showed a horizontal scrollbar.
+   - One quiet sort icon per column instead of two arrows (↑ ↓).
+   ===================================================================== */
+
+.content-wrapper .dataTables_wrapper { padding: 0; }
+
+.content-wrapper .dataTables_wrapper > .row {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+}
+
+.content-wrapper .dataTables_wrapper > .row > [class*="col-"] {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+}
+
+/* Top bar: "show N rows" + search */
+.content-wrapper .dataTables_wrapper > .row:first-child {
+    align-items: center;
+    row-gap: 10px;
+    padding: 14px 20px;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+/* Bottom bar: "showing 1–10 of 49" + pagination */
+.content-wrapper .dataTables_wrapper > .row:last-child {
+    align-items: center;
+    row-gap: 10px;
+    padding: 12px 20px;
+    border-top: 1px solid #f1f5f9;
+}
+
+.content-wrapper .dataTables_wrapper .dataTables_length label,
+.content-wrapper .dataTables_wrapper .dataTables_filter label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: #64748b;
+    white-space: nowrap;
+}
+
+.content-wrapper .dataTables_wrapper .dataTables_length select {
+    width: auto;
+    height: 36px;
+    padding: 0 28px 0 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    color: #111827;
+    background-color: #fff;
+    cursor: pointer;
+}
+
+.content-wrapper .dataTables_wrapper .dataTables_filter { text-align: right; }
+
+.content-wrapper .dataTables_wrapper .dataTables_filter input {
+    width: 260px;
+    max-width: 100%;
+    height: 38px;
+    margin: 0 !important;
+    padding: 0 12px 0 36px;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    font-size: 14px;
+    background: #f8fafc url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat 12px center;
+    transition: border-color .15s ease, box-shadow .15s ease, background-color .15s ease;
+}
+
+.content-wrapper .dataTables_wrapper .dataTables_filter input:focus,
+.content-wrapper .dataTables_wrapper .dataTables_length select:focus {
+    border-color: #86efac;
+    background-color: #fff;
+    box-shadow: 0 0 0 4px rgba(22, 163, 74, .12);
+    outline: 0;
+}
+
+.content-wrapper .dataTables_wrapper .dataTables_info {
+    padding: 0 !important;
+    font-size: 13px;
+    font-weight: 600;
+    color: #64748b;
+    white-space: normal !important;
+}
+
+/* Pagination: separate rounded buttons */
+.content-wrapper .dataTables_wrapper .dataTables_paginate { display: flex; justify-content: flex-end; }
+.content-wrapper .dataTables_wrapper .dataTables_paginate .pagination { flex-wrap: wrap; gap: 6px; margin: 0 !important; }
+.content-wrapper .dataTables_wrapper .dataTables_paginate .page-link {
+    min-width: 38px;
+    height: 38px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 12px;
+    margin: 0 !important;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px !important;
+    font-size: 14px;
+    font-weight: 700;
+    color: #374151;
+    background: #fff;
+    transition: all .15s ease;
+}
+.content-wrapper .dataTables_wrapper .dataTables_paginate .page-link:hover { border-color: #86efac; color: #15803d; background: #f0fdf4; }
+.content-wrapper .dataTables_wrapper .dataTables_paginate .page-item.active .page-link {
+    border-color: #16a34a;
+    background: linear-gradient(135deg, #22c55e, #15803d);
+    color: #fff;
+    box-shadow: 0 6px 14px -8px rgba(22, 163, 74, .9);
+}
+.content-wrapper .dataTables_wrapper .dataTables_paginate .page-item.disabled .page-link { color: #cbd5e1; background: #fff; border-color: #f1f5f9; }
+
+/* Sort icon: one symbol, quiet until the column is sorted */
+.content-wrapper table.dataTable thead > tr > th.sorting,
+.content-wrapper table.dataTable thead > tr > th.sorting_asc,
+.content-wrapper table.dataTable thead > tr > th.sorting_desc { padding-right: 30px !important; cursor: pointer; }
+
+.content-wrapper table.dataTable thead > tr > th:is(.sorting, .sorting_asc, .sorting_desc)::before { display: none !important; }
+
+.content-wrapper table.dataTable thead > tr > th:is(.sorting, .sorting_asc, .sorting_desc)::after {
+    content: "⇅" !important;
+    position: absolute;
+    right: 12px !important;
+    top: 50% !important;
+    bottom: auto !important;
+    transform: translateY(-50%);
+    font-size: 12px;
+    line-height: 1;
+    opacity: .3 !important;
+    color: #64748b;
+}
+.content-wrapper table.dataTable thead > tr > th.sorting_asc::after { content: "↑" !important; opacity: 1 !important; color: #16a34a; }
+.content-wrapper table.dataTable thead > tr > th.sorting_desc::after { content: "↓" !important; opacity: 1 !important; color: #16a34a; }
+.content-wrapper table.dataTable thead > tr > th:is(.sorting_asc, .sorting_desc) { color: #15803d !important; }
+.content-wrapper table.dataTable thead > tr > th.sorting:hover::after { opacity: .7 !important; }
+
+.content-wrapper table.dataTable { margin-top: 0 !important; margin-bottom: 0 !important; }
+
+@media (max-width: 767.98px) {
+    .content-wrapper .dataTables_wrapper > .row:first-child,
+    .content-wrapper .dataTables_wrapper > .row:last-child { padding: 12px 14px; }
+    .content-wrapper .dataTables_wrapper .dataTables_filter { text-align: left; }
+    .content-wrapper .dataTables_wrapper .dataTables_filter input { width: 100%; }
+    .content-wrapper .dataTables_wrapper .dataTables_filter label { width: 100%; }
+    .content-wrapper .dataTables_wrapper .dataTables_paginate { justify-content: flex-start; }
+}
