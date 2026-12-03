@@ -9,15 +9,15 @@
        SENIOR UI DESIGN SYSTEM - LMS CONTENT STUDIO
        =================================================== */
     :root {
-        --studio-primary: #16a34a;
-        --studio-primary-hover: #15803d;
-        --studio-primary-soft: #f0fdf4;
+        --studio-primary: #0568a0;
+        --studio-primary-hover: #045280;
+        --studio-primary-soft: #eef7fc;
         --studio-success: #10b981;
         --studio-success-soft: #ecfdf5;
         --studio-warning: #f59e0b;
         --studio-warning-soft: #fffbeb;
-        --studio-purple: #22c55e;
-        --studio-purple-soft: #f0fdf4;
+        --studio-purple: #1584c4;
+        --studio-purple-soft: #eef7fc;
         --studio-rose: #f43f5e;
         --studio-rose-soft: #fff1f2;
         --studio-cyan: #06b6d4;
@@ -51,7 +51,7 @@
         left: 0;
         width: 6px;
         height: 100%;
-        background: linear-gradient(180deg, var(--studio-primary) 0%, #4ade80 100%);
+        background: linear-gradient(180deg, var(--studio-primary) 0%, #1584c4 100%);
     }
     .builder-hero-title {
         font-size: 24px;
@@ -166,7 +166,7 @@
     .nav-step-item.active .nav-step-icon {
         background: var(--studio-primary);
         color: #ffffff;
-        box-shadow: 0 4px 10px rgba(22, 163, 74, 0.3);
+        box-shadow: 0 4px 10px rgba(5, 104, 160, 0.3);
     }
     .nav-step-info {
         display: flex;
@@ -185,7 +185,7 @@
         font-weight: 500;
     }
     .nav-step-item.active .nav-step-sub {
-        color: #4ade80;
+        color: #1584c4;
     }
     .type-pill-indicator {
         margin-left: auto;
@@ -197,7 +197,7 @@
         font-weight: 700;
     }
     .nav-step-item.active .type-pill-indicator {
-        background: #dcfce7;
+        background: #d6ecf8;
         color: var(--studio-primary);
     }
 
@@ -265,8 +265,8 @@
     }
     .type-radio-card.active {
         border-color: var(--studio-primary);
-        background: #f0fdf4;
-        box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.12), 0 4px 12px rgba(22, 163, 74, 0.08);
+        background: #eef7fc;
+        box-shadow: 0 0 0 3px rgba(5, 104, 160, 0.12), 0 4px 12px rgba(5, 104, 160, 0.08);
     }
     .type-radio-card input {
         position: absolute;
@@ -284,8 +284,8 @@
         flex-shrink: 0;
         transition: all 0.2s ease;
     }
-    .type-card-icon.video { background: #dcfce7; color: #15803d; }
-    .type-card-icon.lesson { background: #dcfce7; color: #15803d; }
+    .type-card-icon.video { background: #d6ecf8; color: #045280; }
+    .type-card-icon.lesson { background: #d6ecf8; color: #045280; }
     .type-card-icon.file { background: #fef3c7; color: #b45309; }
     .type-card-icon.quiz { background: #f3e8ff; color: #7e22ce; }
     .type-card-icon.assignment { background: #ffe4e6; color: #be123c; }
@@ -343,7 +343,7 @@
     }
     .form-control:focus {
         border-color: var(--studio-primary);
-        box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.15);
+        box-shadow: 0 0 0 3px rgba(5, 104, 160, 0.15);
     }
 
     /* Live Slug Preview Widget */
@@ -372,8 +372,8 @@
         border-radius: 999px;
     }
     .slug-status-badge.valid {
-        background: #dcfce7;
-        color: #166534;
+        background: #d6ecf8;
+        color: #0a3d63;
     }
     .slug-status-badge.duplicate {
         background: #fee2e2;
@@ -419,8 +419,8 @@
 
     /* Drop Zone / Upload Area */
     .modern-dropzone {
-        border: 2px dashed #86efac;
-        background: #f0fdf4;
+        border: 2px dashed #a9d6ef;
+        background: #eef7fc;
         border-radius: var(--studio-radius-md);
         padding: 28px 20px;
         text-align: center;
@@ -430,14 +430,14 @@
     }
     .modern-dropzone:hover, .modern-dropzone.dragover {
         border-color: var(--studio-primary);
-        background: #f0fdf4;
+        background: #eef7fc;
         transform: scale(1.005);
     }
     .dropzone-icon-circle {
         width: 54px;
         height: 54px;
         border-radius: 50%;
-        background: #dcfce7;
+        background: #d6ecf8;
         color: var(--studio-primary);
         display: inline-flex;
         align-items: center;
@@ -495,18 +495,18 @@
         left: var(--lms-sidebar-collapsed-width, 74px);
     }
     .btn-publish-gradient {
-        background: linear-gradient(135deg, #16a34a 0%, #15803d 100%);
+        background: linear-gradient(135deg, #0568a0 0%, #045280 100%);
         border: none;
         color: #ffffff;
         font-weight: 700;
         padding: 10px 22px;
         border-radius: 8px;
-        box-shadow: 0 4px 14px rgba(22, 163, 74, 0.35);
+        box-shadow: 0 4px 14px rgba(5, 104, 160, 0.35);
         transition: all 0.2s ease;
     }
     .btn-publish-gradient:hover {
-        background: linear-gradient(135deg, #15803d 0%, #166534 100%);
-        box-shadow: 0 6px 18px rgba(22, 163, 74, 0.45);
+        background: linear-gradient(135deg, #045280 0%, #0a3d63 100%);
+        box-shadow: 0 6px 18px rgba(5, 104, 160, 0.45);
         color: #ffffff;
         transform: translateY(-1px);
     }
@@ -549,11 +549,11 @@
        ========================================================= */
     .content-builder-page { padding-bottom: 110px; }
     .moodle-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-bottom: 6px; font-size: 13px; color: #64748b; }
-    .moodle-crumbs a { color: #15803d; }
+    .moodle-crumbs a { color: #045280; }
     .moodle-crumbs i { font-size: 10px; color: #cbd5e1; }
     .builder-hero-card { padding: 18px 22px; }
     .builder-hero-title { font-size: 22px; font-weight: 400; }
-    .builder-hero-title .text-primary { color: #16a34a !important; }
+    .builder-hero-title .text-primary { color: #0568a0 !important; }
     .builder-hero-card .btn { white-space: nowrap; border-radius: 10px; }
 
     /* All sections visible; each card collapses on its own */
@@ -565,7 +565,7 @@
     .studio-card-header:hover { background: #f8fffb; }
     .studio-card-header h2 { font-family: var(--app-font) !important; font-size: 17px !important; font-weight: 700 !important; line-height: 1.5 !important; }
     .studio-card-header h2 i { display: none; }
-    .card-toggle { position: absolute; left: 16px; top: 50%; width: 26px; height: 26px; margin-top: -13px; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; background: #f0fdf4; color: #15803d; font-size: 12px; transition: transform .25s ease, background-color .15s ease; }
+    .card-toggle { position: absolute; left: 16px; top: 50%; width: 26px; height: 26px; margin-top: -13px; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; background: #eef7fc; color: #045280; font-size: 12px; transition: transform .25s ease, background-color .15s ease; }
     .studio-card.is-collapsed .card-toggle { transform: rotate(-90deg); background: #f1f5f9; color: #64748b; }
     .studio-card.is-collapsed .studio-card-body { display: none; }
     .studio-card.is-collapsed .studio-card-header { border-bottom-color: transparent; }
@@ -574,7 +574,7 @@
     .section-badge.req { background: #fef2f2; color: #b91c1c; }
     .section-badge.done { background: #dcfce7; color: #15803d; }
 
-    .expand-all-link { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 10px; font-size: 13px; font-weight: 700; color: #15803d; background: none; border: 0; padding: 0; cursor: pointer; }
+    .expand-all-link { display: inline-flex; align-items: center; gap: 6px; margin-bottom: 10px; font-size: 13px; font-weight: 700; color: #045280; background: none; border: 0; padding: 0; cursor: pointer; }
     .expand-all-link:hover { text-decoration: underline; }
 
     /* "On this page" index */
@@ -600,68 +600,164 @@
     .studio-sticky-bar { left: var(--sb-width, 272px); padding: 12px 24px; }
     .sidebar-collapse .studio-sticky-bar { left: var(--sb-mini, 4.6rem); }
     @media (max-width: 991.98px) { .studio-sticky-bar { left: 0 !important; padding: 10px 14px; } .studio-sticky-bar .btn { padding: 8px 12px; font-size: 13px; } }
+
+    /* =====================================================================
+       Moodle-style form: one column, plain collapsible fieldsets, chooser
+       ===================================================================== */
+    .content-builder-page { max-width: none; margin: 0; padding-bottom: 90px; }
+    .builder-layout { display: block !important; }
+
+    .md-head { margin-bottom: 20px; }
+    .md-crumbs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; font-size: 13px; color: #94a3b8; }
+    .md-crumbs a { color: #0568a0; }
+    .md-crumbs .current { color: #64748b; }
+    .md-head-row { display: flex; align-items: center; gap: 14px; }
+    .md-head h1 { margin: 0; font-size: clamp(1.35rem, 1.1rem + .9vw, 1.75rem); font-weight: 700 !important; }
+    .md-head h1 #heroTypeName { margin: 0 .3em; color: #0568a0; }
+    .md-head p { margin: 2px 0 0; color: #64748b; font-size: 14px; }
+    .md-head-icon, .md-tile-icon, .md-type-icon { display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 12px; font-size: 22px; }
+    .tone-blue { background: #eef7fc; color: #0568a0; }
+    .tone-sky { background: #f0f9ff; color: #0284c7; }
+    .tone-slate { background: #f1f5f9; color: #475569; }
+    .tone-rose { background: #fff1f2; color: #e11d48; }
+    .md-btn-link { color: #0568a0; background: transparent; border: 0; font-weight: 600; }
+    .md-btn-link:hover { color: #045280; background: #eef7fc; }
+
+    /* Fieldsets: no boxes, a rule between them, chevron + link-coloured legend */
+    .studio-card { margin: 0 !important; background: transparent !important; border: 0 !important; border-bottom: 1px solid #e2e8f0 !important; border-radius: 0 !important; box-shadow: none !important; }
+    .studio-card:hover { border-color: #e2e8f0 !important; }
+    .studio-card-header { padding: 16px 0 16px 34px !important; background: transparent !important; border: 0 !important; }
+    .studio-card-header:hover { background: transparent !important; }
+    .studio-card-header:hover h2 { text-decoration: underline; }
+    .studio-card-header p { display: none; }
+    .studio-card-header h2 { margin: 0; font-family: var(--heading-font) !important; font-size: 18px !important; font-weight: 600 !important; color: #0568a0; }
+    .card-toggle { left: 0; width: 24px; height: 24px; margin-top: -12px; border-radius: 50%; background: transparent !important; color: #0568a0 !important; }
+    .studio-card.is-collapsed .card-toggle { color: #64748b !important; }
+    .studio-card-body { padding: 4px 0 24px 34px !important; }
+    .studio-card.has-error { box-shadow: none !important; }
+    .studio-card.has-error .studio-card-header h2 { color: #dc2626; }
+    .expand-all-link { margin: 0 0 4px; color: #0568a0; font-weight: 600; }
+
+    .content-builder-page label { font-weight: 600; font-size: 14px; color: #1e293b; }
+    .content-builder-page .form-control:not(textarea):not([type=file]) { border-radius: 8px; }
+    .content-builder-page textarea.form-control { border-radius: 8px; }
+    .content-builder-page .form-control-lg { font-size: 1rem; font-weight: 500 !important; }
+
+    .md-type-banner .btn { padding: 4px 14px; }
+    .md-type-banner { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; padding: 12px 14px; border: 1px solid #d6ecf8; border-radius: 10px; background: #f7fbfe; }
+    .md-type-banner strong { display: block; font-size: 15px; color: #0f172a; }
+    .md-type-banner span:not(.md-type-icon) { display: block; font-size: 13px; color: #64748b; line-height: 1.7; }
+    .md-type-icon { width: 44px; height: 44px; font-size: 20px; }
+
+    /* Footer buttons */
+    .md-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .md-actions-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+    .md-actions .btn { height: 42px; padding: 0 18px; border-radius: 8px; font-weight: 600; }
+    .md-required-note { font-size: 13px; color: #64748b; }
+    .md-required-note i { color: #dc2626; }
+
+    /* Chooser */
+    .md-chooser .modal-content { overflow: hidden; }
+    .md-chooser .modal-body { min-height: 260px; }
+    .md-chooser-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 22px; border-bottom: 1px solid #e2e8f0; }
+    .md-chooser-tools .form-control { width: 220px; max-width: 100%; height: 38px; border-radius: 8px; }
+    .md-chooser-tabs { display: inline-flex; gap: 4px; padding: 4px; border-radius: 10px; background: #f1f5f9; }
+    .md-chooser-tabs button { padding: 6px 14px; border: 0; border-radius: 8px; background: transparent; font-size: 14px; font-weight: 500; color: #475569; }
+    .md-chooser-tabs button.active { background: #fff; color: #0568a0; font-weight: 600; box-shadow: 0 1px 3px rgba(15, 23, 42, .1); }
+    .md-chooser-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; }
+    .md-tile { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 16px 8px 12px; border: 1px solid transparent; border-radius: 12px; background: #fff; text-align: center; cursor: pointer; transition: background-color .15s ease, border-color .15s ease; }
+    .md-tile:hover { background: #f8fafc; border-color: #e2e8f0; }
+    .md-tile.is-picked { background: #eef7fc; border-color: #0568a0; }
+    .md-tile:focus-visible { outline: 2px solid #0568a0; outline-offset: 2px; }
+    .md-tile .md-tile-icon { width: 56px; height: 56px; font-size: 26px; }
+    .md-tile-name { font-size: 14px; font-weight: 600; color: #0f172a; line-height: 1.5; }
+    .md-tile-en { font-size: 12px; color: #94a3b8; }
+    .md-chooser-empty { padding: 30px 0; text-align: center; color: #64748b; }
+    .md-chooser-info { display: flex; align-items: center; gap: 14px; padding: 14px 22px; border-top: 1px solid #e2e8f0; background: #f8fafc; }
+    .md-chooser-info strong { display: block; font-size: 15px; color: #0f172a; }
+    .md-chooser-info p { font-size: 13px; color: #64748b; line-height: 1.7; }
+    .md-chooser-info .btn { height: 42px; padding: 0 22px; font-weight: 600; }
+    /* Settings switches: one tidy list, switch before the label (like Moodle checkboxes) */
+    .toggle-grid { display: block !important; margin-bottom: 1.25rem; border: 1px solid #e2e8f0; border-radius: 10px; background: #fff; overflow: hidden; }
+    .toggle-card { flex-direction: row-reverse; justify-content: flex-end; gap: 14px; padding: 12px 16px; border: 1px solid #e2e8f0; border-radius: 10px; }
+    .toggle-grid .toggle-card { border: 0; border-radius: 0; border-bottom: 1px solid #eef2f6; }
+    .toggle-grid .toggle-card:last-child { border-bottom: 0; }
+    .toggle-card:hover { background: #f8fafc; }
+    .toggle-card .custom-switch { flex: 0 0 auto; padding-left: 2.25rem; }
+    .toggle-card-label { font-weight: 500; font-size: 14px; margin: 0; }
+    .toggle-card-desc { font-size: 12.5px; color: #94a3b8; }
+
+    /* Upload areas: quieter */
+    .modern-dropzone { padding: 20px; border: 1.5px dashed #cbd5e1; background: #fafcfe; }
+    .modern-dropzone:hover, .modern-dropzone.dragover { border-color: #0568a0; background: #f4f9fd; transform: none; }
+    .modern-dropzone strong { font-weight: 600 !important; }
+    .dropzone-icon-circle { width: 44px; height: 44px; margin-bottom: 8px; font-size: 18px; background: #eef7fc; }
+    .slug-preview-box { padding: 8px 12px; background: transparent; border-style: dashed; }
+
+    /* Quiz builder */
+    .md-subhead { margin: 0; font-size: 15px; font-weight: 600; color: #0f172a; }
+    .quiz-question-card { padding: 16px; border-radius: 10px; box-shadow: none; cursor: default; }
+    .quiz-question-card:active { cursor: default; }
+    .md-add-row { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; height: 46px; border: 1.5px dashed #a9d6ef; border-radius: 10px; background: #fff; color: #0568a0; font-weight: 600; transition: background-color .15s ease, border-color .15s ease; }
+    .md-add-row:hover { background: #eef7fc; border-color: #0568a0; }
+    .input-group-text { background: #f8fafc; color: #64748b; border-color: #e2e8f0; }
+
+    @media (max-width: 575.98px) {
+        .md-head-row { flex-wrap: wrap; }
+        .md-chooser-info { flex-wrap: wrap; }
+        .md-chooser-info .btn, .md-actions-buttons, .md-actions-buttons .btn { width: 100%; }
+        .studio-card-header, .studio-card-body { padding-left: 30px !important; }
+    }
 </style>
 @endpush
+
+@php
+    $activityTypes = [
+        'video' => ['kh' => 'វីដេអូ', 'en' => 'Video', 'group' => 'resource', 'icon' => 'fa-play-circle', 'tone' => 'blue',
+            'desc' => 'បង្ហោះវីដេអូ ឬភ្ជាប់ពី YouTube / Vimeo។ អាចកំណត់ភាគរយដែលនិស្សិតត្រូវមើល ទើបរាប់ថាបានបញ្ចប់។'],
+        'lesson' => ['kh' => 'ទំព័រអត្ថបទ', 'en' => 'Page', 'group' => 'resource', 'icon' => 'fa-file-alt', 'tone' => 'sky',
+            'desc' => 'ទំព័រមេរៀនដែលមានអត្ថបទ រូបភាព តារាង ឬកូដ សរសេរដោយកម្មវិធីនិពន្ធផ្ទាល់។'],
+        'file' => ['kh' => 'ឯកសារ', 'en' => 'File', 'group' => 'resource', 'icon' => 'fa-file-pdf', 'tone' => 'slate',
+            'desc' => 'ចែករំលែកឯកសារ PDF, Word, PowerPoint, Excel ឬ ZIP ឲ្យនិស្សិតមើល ឬទាញយក។'],
+        'url' => ['kh' => 'តំណភ្ជាប់', 'en' => 'URL / Live', 'group' => 'resource', 'icon' => 'fa-link', 'tone' => 'slate',
+            'desc' => 'ភ្ជាប់ទៅគេហទំព័រខាងក្រៅ ឬវគ្គផ្សាយផ្ទាល់ (Zoom, Google Meet, Teams)។'],
+        'quiz' => ['kh' => 'កម្រងសំណួរ', 'en' => 'Quiz', 'group' => 'activity', 'icon' => 'fa-question-circle', 'tone' => 'rose',
+            'desc' => 'សំណួរពហុជ្រើសរើស ត្រូវ/ខុស ឬចម្លើយខ្លី។ កំណត់ពិន្ទុជាប់ ចំនួនដងសាកល្បង និងពេលវេលា។'],
+        'assignment' => ['kh' => 'កិច្ចការ', 'en' => 'Assignment', 'group' => 'activity', 'icon' => 'fa-clipboard-check', 'tone' => 'rose',
+            'desc' => 'និស្សិតដាក់ស្នាដៃ (ឯកសារ ឬអត្ថបទ) មុនថ្ងៃផុតកំណត់ ហើយគ្រូដាក់ពិន្ទុ និងផ្តល់មតិយោបល់។'],
+    ];
+    $initialType = old('content_type', request('type'));
+    $initialType = array_key_exists((string) $initialType, $activityTypes) ? $initialType : null;
+@endphp
 
 @section('content')
 <div class="content-builder-page">
 
-    <!-- Top Context & Hero Banner -->
-    <div class="builder-hero-card">
-        <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center gap-3">
-            <div>
-                <nav class="moodle-crumbs" aria-label="breadcrumb">
-                    <a href="{{ route('dashboard') }}">ផ្ទាំងគ្រប់គ្រង</a> <i class="fas fa-chevron-right"></i>
-                    <a href="{{ route('courses.index') }}">វគ្គសិក្សា</a> <i class="fas fa-chevron-right"></i>
-                    @if($selectedCourse)
-                        <a href="{{ route('courses.modules.index', $selectedCourse) }}">{{ $selectedCourse->course_code }}</a> <i class="fas fa-chevron-right"></i>
-                    @endif
-                    <span>បន្ថែមមាតិកា</span>
-                </nav>
-                <h1 class="builder-hero-title">
-                    <i class="fas fa-plus-circle text-primary"></i>
-                    បន្ថែមមាតិកាសិក្សាថ្មី
-                </h1>
-                <p class="builder-hero-subtitle">
+    <!-- Page header (Moodle: "Adding a new Page to Topic 1") -->
+    <header class="md-head">
+        <nav class="md-crumbs" aria-label="breadcrumb">
+            <a href="{{ route('dashboard') }}">ផ្ទាំងគ្រប់គ្រង</a> <span>/</span>
+            <a href="{{ route('courses.index') }}">វគ្គសិក្សា</a> <span>/</span>
+            @if($selectedCourse)
+                <a href="{{ route('courses.modules.index', $selectedCourse) }}">{{ $selectedCourse->course_code }}</a> <span>/</span>
+            @endif
+            <span class="current">បន្ថែមមាតិកា</span>
+        </nav>
+        <div class="md-head-row">
+            <span class="md-head-icon tone-blue" id="heroTypeIcon"><i class="fas fa-play-circle"></i></span>
+            <div class="min-w-0">
+                <h1>បន្ថែម<span id="heroTypeName">វីដេអូ</span>ថ្មី</h1>
+                <p>
                     @if($selectedCourse && $selectedModule)
-                        កំពុងបង្កើតមាតិកាសម្រាប់វគ្គ <strong>«{{ $selectedCourse->course_name }}»</strong> ក្នុងម៉ូឌុល <strong>«{{ $selectedModule->title }}»</strong>
+                        ទៅក្នុង <strong>ម៉ូឌុលទី {{ $selectedModule->module_number }}: {{ $selectedModule->title }}</strong> · {{ $selectedCourse->course_name }}
                     @else
-                        បង្កើតមេរៀន វីដេអូ កម្រងសំណួរ កិច្ចការ ឬឯកសារសិក្សាសម្រាប់និស្សិតប្រកបដោយវិជ្ជាជីវៈ។
+                        ជ្រើសរើសវគ្គសិក្សា និងម៉ូឌុលនៅក្នុងផ្នែក «ទូទៅ» ខាងក្រោម។
                     @endif
                 </p>
             </div>
-
-            <div class="d-flex align-items-center gap-2 mt-3 mt-md-0">
-                @if($selectedCourse)
-                    <a href="{{ route('courses.modules.index', $selectedCourse) }}" class="btn btn-outline-primary btn-sm">
-                        <i class="fas fa-layer-group mr-1"></i> មើលម៉ូឌុលទាំងអស់
-                    </a>
-                @endif
-                <a href="{{ route('courses.index') }}" class="btn btn-outline-secondary btn-sm">
-                    <i class="fas fa-arrow-left mr-1"></i> វគ្គសិក្សា
-                </a>
-            </div>
+            <button type="button" class="btn md-btn-link ml-auto" data-open-chooser><i class="fas fa-exchange-alt mr-1"></i> ប្តូរប្រភេទ</button>
         </div>
-
-        @if($selectedCourse && $selectedModule)
-            <div class="mt-3 pt-3 border-top d-flex flex-wrap align-items-center gap-2">
-                <span class="context-pill-badge">
-                    <i class="fas fa-book-reader text-primary"></i>
-                    វគ្គសិក្សា: <strong>{{ $selectedCourse->course_name }}</strong>
-                </span>
-                <span class="context-pill-badge">
-                    <i class="fas fa-bookmark text-success"></i>
-                    ម៉ូឌុលទី {{ $selectedModule->module_number }}: <strong>{{ $selectedModule->title }}</strong>
-                </span>
-                @if($selectedCourse->category)
-                    <span class="context-pill-badge">
-                        <i class="fas fa-tag text-info"></i>
-                        ប្រភេទ: <strong>{{ $selectedCourse->category->category_name }}</strong>
-                    </span>
-                @endif
-            </div>
-        @endif
-    </div>
+    </header>
 
     <!-- Alert Notifications -->
     @if (session('success'))
@@ -693,68 +789,6 @@
 
         <div class="builder-layout">
 
-            <!-- Left Navigation Stepper Sidebar -->
-            <aside class="builder-nav-sidebar">
-                <div class="builder-nav-header d-flex align-items-center justify-content-between">
-                    <span>នៅលើទំព័រនេះ (On this page)</span>
-                </div>
-
-                <nav role="tablist">
-                    <button class="nav-step-item active" type="button" data-tab="basic">
-                        <div class="nav-step-icon"><i class="fas fa-sliders-h"></i></div>
-                        <div class="nav-step-info">
-                            <span class="nav-step-title">១. ព័ត៌មានទូទៅ</span>
-                            <span class="nav-step-sub">Basic Information</span>
-                        </div>
-                    </button>
-
-                    <button class="nav-step-item" type="button" data-tab="content">
-                        <div class="nav-step-icon"><i class="fas fa-file-alt"></i></div>
-                        <div class="nav-step-info">
-                            <span class="nav-step-title">២. មាតិកាមេរៀន</span>
-                            <span class="nav-step-sub">Article & Summary</span>
-                        </div>
-                    </button>
-
-                    <button class="nav-step-item type-step-btn" type="button" data-tab="type_specific">
-                        <div class="nav-step-icon"><i class="fas fa-cubes"></i></div>
-                        <div class="nav-step-info">
-                            <span class="nav-step-title" id="typeStepTitle">៣. ការកំណត់មាតិកា</span>
-                            <span class="nav-step-sub" id="typeStepSub">Type Specific Settings</span>
-                        </div>
-                        <span class="type-pill-indicator" id="typePillBadge">Video</span>
-                    </button>
-
-                    <button class="nav-step-item" type="button" data-tab="learning">
-                        <div class="nav-step-icon"><i class="fas fa-tasks"></i></div>
-                        <div class="nav-step-info">
-                            <span class="nav-step-title">៤. លក្ខខណ្ឌសិក្សា</span>
-                            <span class="nav-step-sub">Rules & Progress</span>
-                        </div>
-                    </button>
-
-                    <button class="nav-step-item" type="button" data-tab="attachments">
-                        <div class="nav-step-icon"><i class="fas fa-paperclip"></i></div>
-                        <div class="nav-step-info">
-                            <span class="nav-step-title">៥. ឯកសារភ្ជាប់</span>
-                            <span class="nav-step-sub">Attachments & Files</span>
-                        </div>
-                    </button>
-
-                    <button class="nav-step-item" type="button" data-tab="access_publishing">
-                        <div class="nav-step-icon"><i class="fas fa-paper-plane"></i></div>
-                        <div class="nav-step-info">
-                            <span class="nav-step-title">៦. សិទ្ធិ & បោះពុម្ព</span>
-                            <span class="nav-step-sub">Publish & Access</span>
-                        </div>
-                    </button>
-                </nav>
-
-                <div class="mt-3 pt-3 border-top px-2 text-muted small">
-                    <span class="text-danger">*</span> ត្រូវតែបំពេញ (Required) · ✓ ផ្នែកដែលបានបំពេញ
-                </div>
-            </aside>
-
             <!-- Right Workspace Sections -->
             <main class="builder-content-area">
                 <div class="d-flex justify-content-end">
@@ -768,85 +802,28 @@
                     <div class="studio-card">
                         <div class="studio-card-header">
                             <div>
-                                <h2><i class="fas fa-layer-group text-primary"></i> ជ្រើសរើសប្រភេទមាតិកា (Content Type)</h2>
-                                <p>ជ្រើសរើសទម្រង់មាតិកាដែលអ្នកចង់បង្កើតដើម្បីកំណត់រចនាសម្ព័ន្ធឱ្យត្រូវនឹងតម្រូវការ។</p>
+                                <h2>ទូទៅ (General)</h2>
                             </div>
                         </div>
                         <div class="studio-card-body">
-                            <!-- Interactive Visual Type Cards Grid -->
-                            <div class="content-type-grid">
-                                <div class="type-radio-card active" data-type="video">
-                                    <input type="radio" name="type_selector" value="video" checked>
-                                    <div class="type-card-icon video"><i class="fas fa-play-circle"></i></div>
-                                    <div class="type-card-text">
-                                        <strong>វីដេអូសិក្សា</strong>
-                                        <span>Video (MP4 / YT)</span>
-                                    </div>
-                                    <div class="type-checked-badge"><i class="fas fa-check"></i></div>
+                            <div class="md-type-banner">
+                                <span class="md-type-icon tone-blue" id="bannerTypeIcon"><i class="fas fa-play-circle"></i></span>
+                                <div class="min-w-0">
+                                    <strong id="bannerTypeName">វីដេអូ</strong>
+                                    <span id="bannerTypeDesc">{{ $activityTypes['video']['desc'] }}</span>
                                 </div>
-
-                                <div class="type-radio-card" data-type="lesson">
-                                    <input type="radio" name="type_selector" value="lesson">
-                                    <div class="type-card-icon lesson"><i class="fas fa-book-open"></i></div>
-                                    <div class="type-card-text">
-                                        <strong>អត្ថបទមេរៀន</strong>
-                                        <span>Text / Article</span>
-                                    </div>
-                                    <div class="type-checked-badge"><i class="fas fa-check"></i></div>
-                                </div>
-
-                                <div class="type-radio-card" data-type="file">
-                                    <input type="radio" name="type_selector" value="file">
-                                    <div class="type-card-icon file"><i class="fas fa-file-pdf"></i></div>
-                                    <div class="type-card-text">
-                                        <strong>ឯកសារជំនួយ</strong>
-                                        <span>Document / PDF</span>
-                                    </div>
-                                    <div class="type-checked-badge"><i class="fas fa-check"></i></div>
-                                </div>
-
-                                <div class="type-radio-card" data-type="quiz">
-                                    <input type="radio" name="type_selector" value="quiz">
-                                    <div class="type-card-icon quiz"><i class="fas fa-question-circle"></i></div>
-                                    <div class="type-card-text">
-                                        <strong>កម្រងសំណួរ</strong>
-                                        <span>Interactive Quiz</span>
-                                    </div>
-                                    <div class="type-checked-badge"><i class="fas fa-check"></i></div>
-                                </div>
-
-                                <div class="type-radio-card" data-type="assignment">
-                                    <input type="radio" name="type_selector" value="assignment">
-                                    <div class="type-card-icon assignment"><i class="fas fa-clipboard-check"></i></div>
-                                    <div class="type-card-text">
-                                        <strong>កិច្ចការស្វ័យសិក្សា</strong>
-                                        <span>Assignment</span>
-                                    </div>
-                                    <div class="type-checked-badge"><i class="fas fa-check"></i></div>
-                                </div>
-
-                                <div class="type-radio-card" data-type="url">
-                                    <input type="radio" name="type_selector" value="url">
-                                    <div class="type-card-icon url"><i class="fas fa-link"></i></div>
-                                    <div class="type-card-text">
-                                        <strong>តំណភ្ជាប់ / Live</strong>
-                                        <span>External / Meeting</span>
-                                    </div>
-                                    <div class="type-checked-badge"><i class="fas fa-check"></i></div>
-                                </div>
+                                <button type="button" class="btn btn-sm btn-outline-primary ml-auto" data-open-chooser>ប្តូរ</button>
                             </div>
 
                             <!-- Hidden select for form submission sync -->
                             <select name="content_type" id="contentType" class="d-none" required>
-                                <option value="video" @selected(old('content_type', 'video') === 'video')>video</option>
-                                <option value="lesson" @selected(old('content_type') === 'lesson')>lesson</option>
-                                <option value="file" @selected(old('content_type') === 'file')>file</option>
-                                <option value="quiz" @selected(old('content_type') === 'quiz')>quiz</option>
-                                <option value="assignment" @selected(old('content_type') === 'assignment')>assignment</option>
-                                <option value="url" @selected(old('content_type') === 'url')>url</option>
+                                <option value="video" @selected(($initialType ?? 'video') === 'video')>video</option>
+                                <option value="lesson" @selected($initialType === 'lesson')>lesson</option>
+                                <option value="file" @selected($initialType === 'file')>file</option>
+                                <option value="quiz" @selected($initialType === 'quiz')>quiz</option>
+                                <option value="assignment" @selected($initialType === 'assignment')>assignment</option>
+                                <option value="url" @selected($initialType === 'url')>url</option>
                             </select>
-
-                            <hr class="my-4">
 
                             <!-- General Course, Module & Lesson Identity -->
                             <div class="row">
@@ -911,7 +888,7 @@
                     <div class="studio-card">
                         <div class="studio-card-header">
                             <div>
-                                <h2><i class="fas fa-align-left text-primary"></i> មាតិកាលម្អិតនៃមេរៀន (Lesson Material)</h2>
+                                <h2>មាតិកា (Content)</h2>
                                 <p>សរសេរខ្លឹមសារមេរៀន អត្ថបទ បញ្ចូលរូបភាព តារាង ឬកូដគំរូជាមួយកម្មវិធីនិពន្ធកម្រិតខ្ពស់។</p>
                             </div>
                         </div>
@@ -946,7 +923,7 @@
                     <div class="studio-card type-section" id="section-video">
                         <div class="studio-card-header">
                             <div>
-                                <h2><i class="fas fa-video text-primary"></i> ការកំណត់វីដេអូ (Video Stream Settings)</h2>
+                                <h2><i class="fas fa-video text-primary"></i> វីដេអូ (Video)</h2>
                                 <p>ជ្រើសរើសប្រភពវីដេអូ YouTube, Vimeo, ឯកសារផ្ទាល់ខ្លួន ឬតំណភ្ជាប់ខាងក្រៅ។</p>
                             </div>
                         </div>
@@ -1010,12 +987,9 @@
                     <div class="studio-card type-section d-none" id="section-quiz">
                         <div class="studio-card-header">
                             <div>
-                                <h2><i class="fas fa-question-circle text-purple"></i> បង្កើតកម្រងសំណួរ (Quiz & Assessment)</h2>
+                                <h2><i class="fas fa-question-circle text-purple"></i> កម្រងសំណួរ (Quiz)</h2>
                                 <p>កំណត់លក្ខខណ្ឌដាក់ពិន្ទុ កំណត់ពេលវេលា និងបង្កើតសំណួរអន្តរកម្ម។</p>
                             </div>
-                            <button type="button" class="btn btn-primary btn-sm" id="addQuestion">
-                                <i class="fas fa-plus mr-1"></i> បន្ថែមសំណួរ
-                            </button>
                         </div>
                         <div class="studio-card-body">
                             <div class="row mb-3">
@@ -1085,13 +1059,12 @@
                             </div>
 
                             <div class="d-flex align-items-center justify-content-between mb-3">
-                                <h4 class="font-weight-bold text-dark mb-0" style="font-size: 15px;">
-                                    <i class="fas fa-list-ol mr-1 text-primary"></i> បញ្ជីសំណួរ (Questions List)
-                                </h4>
+                                <h4 class="md-subhead">បញ្ជីសំណួរ (Questions)</h4>
                                 <span class="badge badge-light border" id="questionCount">1 សំណួរ</span>
                             </div>
 
                             <div id="questionList"></div>
+                            <button type="button" class="md-add-row" id="addQuestion"><i class="fas fa-plus"></i> បន្ថែមសំណួរ</button>
                         </div>
                     </div>
 
@@ -1099,7 +1072,7 @@
                     <div class="studio-card type-section d-none" id="section-assignment">
                         <div class="studio-card-header">
                             <div>
-                                <h2><i class="fas fa-tasks text-rose"></i> ការកំណត់កិច្ចការស្វ័យសិក្សា (Assignment)</h2>
+                                <h2><i class="fas fa-tasks text-rose"></i> កិច្ចការ (Assignment)</h2>
                                 <p>កំណត់វិធីប្រគល់កិច្ចការ ពិន្ទុអតិបរមា និងកាលបរិច្ឆេទផុតកំណត់។</p>
                             </div>
                         </div>
@@ -1159,7 +1132,7 @@
                     <div class="studio-card type-section d-none" id="section-file">
                         <div class="studio-card-header">
                             <div>
-                                <h2><i class="fas fa-file-pdf text-amber"></i> ការកំណត់ឯកសារជំនួយ (Document Settings)</h2>
+                                <h2><i class="fas fa-file-pdf text-amber"></i> ឯកសារ (File)</h2>
                                 <p>គាំទ្រឯកសារស្លាយ PDF, Word, Excel, PowerPoint ឬ ZIP។</p>
                             </div>
                         </div>
@@ -1200,7 +1173,7 @@
                     <div class="studio-card type-section d-none" id="section-url">
                         <div class="studio-card-header">
                             <div>
-                                <h2><i class="fas fa-link text-cyan"></i> តំណភ្ជាប់ខាងក្រៅ ឬ Live Session</h2>
+                                <h2><i class="fas fa-link text-cyan"></i> តំណភ្ជាប់ (URL / Live)</h2>
                                 <p>ភ្ជាប់ទៅកាន់ Zoom, Google Meet, Teams ឬគេហទំព័រឯកសារយោង។</p>
                             </div>
                         </div>
@@ -1220,7 +1193,7 @@
                     <div class="studio-card">
                         <div class="studio-card-header">
                             <div>
-                                <h2><i class="fas fa-sliders-h text-primary"></i> លក្ខខណ្ឌបញ្ចប់ និងវឌ្ឍនភាព (Learning Rules)</h2>
+                                <h2>លក្ខខណ្ឌបញ្ចប់ (Completion conditions)</h2>
                                 <p>កំណត់របៀបវាស់ស្ទង់វឌ្ឍនភាពរបស់និស្សិត និងការដោះសោរមេរៀនបន្ទាប់។</p>
                             </div>
                         </div>
@@ -1326,15 +1299,12 @@
                     <div class="studio-card">
                         <div class="studio-card-header">
                             <div>
-                                <h2><i class="fas fa-paperclip text-primary"></i> ឯកសារភ្ជាប់បន្ថែម (Attachments)</h2>
+                                <h2>ឯកសារភ្ជាប់ (Attachments)</h2>
                                 <p>ផ្តល់ឯកសារកូដគំរូ ឯកសារយោង ឬ Template សម្រាប់និស្សិតទាញយក។</p>
                             </div>
-                            <button type="button" class="btn btn-primary btn-sm" id="addAttachment">
-                                <i class="fas fa-plus mr-1"></i> បន្ថែមឯកសារ
-                            </button>
                         </div>
                         <div class="studio-card-body">
-                            <label class="modern-dropzone w-100 mb-4">
+                            <label class="modern-dropzone w-100 mb-3">
                                 <div class="dropzone-icon-circle">
                                     <i class="fas fa-file-export"></i>
                                 </div>
@@ -1343,7 +1313,7 @@
                                 <input type="file" id="attachmentInput" name="attachments[]" class="d-none" multiple>
                             </label>
 
-                            <div class="border rounded" id="attachmentWrapper">
+                            <div class="border rounded d-none" id="attachmentWrapper">
                                 <div class="table-responsive">
                                     <table class="table table-hover mb-0" id="attachmentTable">
                                         <thead class="thead-light">
@@ -1375,7 +1345,7 @@
                     <div class="studio-card mb-4">
                         <div class="studio-card-header">
                             <div>
-                                <h2><i class="fas fa-shield-alt text-primary"></i> សិទ្ធិចូលរៀន & លក្ខខណ្ឌមុន (Access & Prerequisites)</h2>
+                                <h2>កំណត់សិទ្ធិចូលរៀន (Restrict access)</h2>
                                 <p>គ្រប់គ្រងការចូលមើល និងចាក់សោរមាតិកា។</p>
                             </div>
                         </div>
@@ -1414,32 +1384,29 @@
                     <div class="studio-card">
                         <div class="studio-card-header">
                             <div>
-                                <h2><i class="fas fa-paper-plane text-success"></i> កាលវិភាគបោះពុម្ពផ្សាយ (Publishing Workflow)</h2>
+                                <h2>ភាពមើលឃើញ & ការបោះពុម្ព (Availability)</h2>
                                 <p>ជ្រើសរើសបោះពុម្ពផ្សាយភ្លាមៗ ឬកំណត់ពេលវេលាស្វ័យប្រវត្តិ។</p>
                             </div>
                         </div>
                         <div class="studio-card-body">
                             <div class="row">
                                 <div class="col-lg-4 form-group">
-                                    <label>ស្ថានភាពមាតិកា (Status)</label>
-                                    <select id="statusSelect" class="form-control font-weight-bold">
-                                        <option value="draft" selected>📝 សេចក្តីព្រាង (Draft)</option>
-                                        <option value="published">🚀 បោះពុម្ពផ្សាយភ្លាមៗ (Published)</option>
-                                        <option value="archived">📦 ប័ណ្ណសារ (Archived)</option>
+                                    <label for="statusSelect">ភាពមើលឃើញ (Visibility)</label>
+                                    <select id="statusSelect" class="form-control">
+                                        <option value="published" @selected(old('status', 'draft') === 'published')>បង្ហាញដល់និស្សិត (Show)</option>
+                                        <option value="draft" @selected(old('status', 'draft') === 'draft')>លាក់ពីនិស្សិត — សេចក្តីព្រាង (Hide)</option>
+                                        <option value="archived" @selected(old('status') === 'archived')>ប័ណ្ណសារ (Archived)</option>
                                     </select>
                                 </div>
-                                <div class="col-lg-4 form-group">
-                                    <label>កាលបរិច្ឆេទបោះពុម្ព (Publish Date)</label>
+                                <div class="col-lg-4 form-group publish-when">
+                                    <label>បង្ហាញចាប់ពីថ្ងៃ (Show from)</label>
                                     <input type="date" name="publish_date" class="form-control" value="{{ date('Y-m-d') }}">
                                 </div>
-                                <div class="col-lg-4 form-group">
-                                    <label>ពេលវេលា (Time)</label>
+                                <div class="col-lg-4 form-group publish-when">
+                                    <label>ម៉ោង (Time)</label>
                                     <input type="time" name="publish_time" class="form-control" value="{{ date('H:i') }}">
                                 </div>
-                                <div class="col-12 form-group mb-0">
-                                    <label>អ្នកបង្កើត ឬបោះពុម្ព (Publisher)</label>
-                                    <input name="published_by" class="form-control" value="{{ Auth::user()->name ?? 'Admin' }}" readonly>
-                                </div>
+                                <input type="hidden" name="published_by" value="{{ Auth::user()->name ?? 'Admin' }}">
                             </div>
                         </div>
                     </div>
@@ -1448,33 +1415,57 @@
             </main>
         </div>
 
-        <!-- Sticky Floating Action Footer Bar -->
-        <div class="studio-sticky-bar">
-            <div class="d-flex align-items-center gap-2">
-                <span class="badge badge-light border px-3 py-2 text-muted">
-                    <i class="fas fa-circle text-warning mr-1" style="font-size: 8px;"></i>
-                    ស្ថានភាព: <strong id="footerStatusText" class="text-dark">សេចក្តីព្រាង (Draft)</strong>
-                </span>
-                @if($selectedCourse)
-                    <span class="d-none d-md-inline text-muted small ml-2">
-                        <i class="fas fa-book text-primary mr-1"></i>{{ $selectedCourse->course_name }}
-                    </span>
-                @endif
-            </div>
-
-            <div class="d-flex align-items-center gap-2">
-                <a href="{{ route('courses.index') }}" class="btn btn-outline-secondary">
-                    <i class="fas fa-times mr-1"></i> បោះបង់
-                </a>
-                <button type="submit" class="btn btn-draft-pill" data-submit-status="draft">
-                    <i class="fas fa-save mr-1"></i> រក្សាទុកជាព្រាង (Save Draft)
-                </button>
-                <button type="submit" class="btn btn-publish-gradient" data-submit-status="published">
-                    <i class="fas fa-paper-plane mr-1"></i> បោះពុម្ពផ្សាយមាតិកា (Publish)
-                </button>
+        <!-- Moodle-style form buttons -->
+        <input type="hidden" name="return_to" id="returnTo" value="course">
+        <div class="studio-sticky-bar md-actions">
+            <span class="md-required-note"><i class="fas fa-exclamation-circle"></i> ត្រូវតែបំពេញ (Required)</span>
+            <div class="md-actions-buttons">
+                <button type="submit" class="btn btn-primary" data-return="course">រក្សាទុក ហើយត្រឡប់ទៅវគ្គសិក្សា</button>
+                <button type="submit" class="btn btn-outline-primary" data-return="another">រក្សាទុក ហើយបន្ថែមមួយទៀត</button>
+                <a href="{{ $selectedCourse ? route('courses.modules.index', $selectedCourse) : route('courses.index') }}" class="btn btn-light">បោះបង់</a>
             </div>
         </div>
     </form>
+
+    <!-- Activity chooser (Moodle: "Add an activity or resource") -->
+    <div class="modal fade md-chooser" id="activityChooser" tabindex="-1" role="dialog" aria-labelledby="chooserTitle" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="chooserTitle">បន្ថែមសកម្មភាព ឬធនធាន</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                </div>
+                <div class="md-chooser-tools">
+                    <div class="md-chooser-tabs" role="tablist">
+                        <button type="button" class="active" data-filter="all" role="tab">ទាំងអស់</button>
+                        <button type="button" data-filter="activity" role="tab">សកម្មភាព</button>
+                        <button type="button" data-filter="resource" role="tab">ធនធាន</button>
+                    </div>
+                    <input type="search" class="form-control" id="chooserSearch" placeholder="ស្វែងរក..." aria-label="Search activity types">
+                </div>
+                <div class="modal-body">
+                    <div class="md-chooser-grid">
+                        @foreach ($activityTypes as $key => $type)
+                            <button type="button" class="md-tile" data-type="{{ $key }}" data-group="{{ $type['group'] }}" data-search="{{ mb_strtolower($type['kh'].' '.$type['en']) }}">
+                                <span class="md-tile-icon tone-{{ $type['tone'] }}"><i class="fas {{ $type['icon'] }}"></i></span>
+                                <span class="md-tile-name">{{ $type['kh'] }}</span>
+                                <span class="md-tile-en">{{ $type['en'] }}</span>
+                            </button>
+                        @endforeach
+                    </div>
+                    <p class="md-chooser-empty d-none" id="chooserEmpty">រកមិនឃើញប្រភេទមាតិកា។</p>
+                </div>
+                <div class="md-chooser-info" id="chooserInfo">
+                    <span class="md-tile-icon tone-blue" id="chooserInfoIcon"><i class="fas fa-play-circle"></i></span>
+                    <div class="min-w-0">
+                        <strong id="chooserInfoName">វីដេអូ</strong>
+                        <p id="chooserInfoDesc" class="mb-0">{{ $activityTypes['video']['desc'] }}</p>
+                    </div>
+                    <button type="button" class="btn btn-primary ml-auto" id="chooserAdd">បន្ថែម</button>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 @endsection
 
@@ -1604,7 +1595,50 @@ $(function () {
         syncAria(); updateExpandAll();
     }
 
+    // ---------- Activity chooser ----------
+    const activityTypes = @json($activityTypes);
+    let chooserPick = $('#contentType').val() || 'video';
+
+    function showTypeIn(prefix, type) {
+        const t = activityTypes[type], el = $('#' + prefix + 'Icon');
+        el.attr('class', el.attr('class').replace(/tone-\w+/, 'tone-' + t.tone)).html('<i class="fas ' + t.icon + '"></i>');
+    }
+    function pickInChooser(type) {
+        chooserPick = type;
+        $('.md-tile').removeClass('is-picked').attr('aria-pressed', 'false');
+        $('.md-tile[data-type="' + type + '"]').addClass('is-picked').attr('aria-pressed', 'true');
+        showTypeIn('chooserInfo', type);
+        $('#chooserInfoName').text(activityTypes[type].kh + ' (' + activityTypes[type].en + ')');
+        $('#chooserInfoDesc').text(activityTypes[type].desc);
+    }
+    function openChooser() { pickInChooser($('#contentType').val() || 'video'); $('#activityChooser').modal('show'); }
+    function addFromChooser() {
+        applyContentType(chooserPick);
+        $('#activityChooser').modal('hide');
+        setTimeout(() => $('#titleInput').trigger('focus'), 300);
+    }
+    $(document).on('click', '[data-open-chooser]', openChooser);
+    $('.md-tile').on('click', function () { pickInChooser($(this).data('type')) })
+                 .on('dblclick', function () { pickInChooser($(this).data('type')); addFromChooser(); });
+    $('#chooserAdd').on('click', addFromChooser);
+    function filterChooser() {
+        const group = $('.md-chooser-tabs .active').data('filter');
+        const q = $('#chooserSearch').val().trim().toLowerCase();
+        let shown = 0;
+        $('.md-tile').each(function () {
+            const ok = (group === 'all' || $(this).data('group') === group) && (!q || String($(this).data('search')).includes(q));
+            $(this).toggleClass('d-none', !ok); if (ok) shown++;
+        });
+        $('#chooserEmpty').toggleClass('d-none', shown > 0);
+    }
+    $('.md-chooser-tabs button').on('click', function () { $('.md-chooser-tabs button').removeClass('active'); $(this).addClass('active'); filterChooser(); });
+    $('#chooserSearch').on('input', filterChooser);
+
     function applyContentType(type) {
+        const t = activityTypes[type] || activityTypes.video;
+        $('#heroTypeName, #bannerTypeName').text(t.kh);
+        $('#bannerTypeDesc').text(t.desc);
+        showTypeIn('heroType', type); showTypeIn('bannerType', type);
         $('#contentType').val(type);
         $('.type-radio-card').removeClass('active');
         $('.type-radio-card[data-type="' + type + '"]').addClass('active');
@@ -1737,7 +1771,10 @@ $(function () {
     $('#videoSource').on('change', refreshVideoSource);
     $('#courseSelect').on('change', filterModules);
 
+    function refreshPublishFields() { $('.publish-when').toggle($('#statusSelect').val() === 'published'); }
+    refreshPublishFields();
     $('#statusSelect').on('change', function () {
+        refreshPublishFields();
         const val = $(this).val();
         $('#statusField').val(val);
         $('#footerStatusText').text(val === 'published' ? 'បោះពុម្ពផ្សាយ (Published)' : (val === 'archived' ? 'ប័ណ្ណសារ (Archived)' : 'សេចក្តីព្រាង (Draft)'));
@@ -1758,6 +1795,7 @@ $(function () {
     $('#attachmentInput').on('change', function () {
         if (this.files && this.files.length) {
             $('#emptyAttachmentRow').remove();
+            $('#attachmentWrapper').removeClass('d-none');
             Array.from(this.files).forEach((file) => {
                 const sizeKb = Math.round(file.size / 1024);
                 const sizeStr = sizeKb > 1024 ? (sizeKb / 1024).toFixed(1) + ' MB' : sizeKb + ' KB';
@@ -1778,6 +1816,7 @@ $(function () {
     $(document).on('click', '.remove-attachment-row', function () {
         $(this).closest('tr').remove();
         if ($('#attachmentList tr').length === 0) {
+            $('#attachmentWrapper').addClass('d-none');
             $('#attachmentList').html('<tr id="emptyAttachmentRow"><td colspan="4" class="text-center text-muted py-4"><i class="fas fa-folder-open mr-1"></i> មិនទាន់មានឯកសារភ្ជាប់នៅឡើយទេ។</td></tr>');
         }
     });
@@ -1790,11 +1829,10 @@ $(function () {
         }
     });
 
-    // Form Submission Actions
+    // Form buttons: where to go after saving. Visibility comes from the Availability section.
     $('#contentForm button[type=submit]').on('click', function () {
-        const targetStatus = $(this).data('submit-status');
-        $('#statusField').val(targetStatus);
-        $('#statusSelect').val(targetStatus);
+        $('#returnTo').val($(this).data('return') || 'course');
+        $('#statusField').val($('#statusSelect').val());
     });
 
     // Check required fields before sending (the form is novalidate): open the section, focus the field.
@@ -1831,6 +1869,11 @@ $(function () {
     filterModules();
     addQuestion(); // Initial question for convenience
     syncAria(); updateExpandAll(); refreshProgress(); revealErrors();
+
+    // Moodle opens the chooser first; skip it when the type is already known (?type=, or a failed submit).
+    @if (! $initialType)
+        openChooser();
+    @endif
 });
 </script>
 @endpush

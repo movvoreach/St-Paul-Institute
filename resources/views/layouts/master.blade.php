@@ -9,7 +9,8 @@
     <title>@yield('title', 'Dashboard | LMS')</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Moul&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Kantumruy+Pro:wght@400;500;600;700&family=Moul&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('backend/dist/css/khmer-font.css') }}?v={{ filemtime(public_path('backend/dist/css/khmer-font.css')) }}">
     <link rel="icon" type="image/png" href="{{ asset('backend/dist/img/spilogo.png') }}">
     <link rel="stylesheet" href="{{ asset('backend/plugins/fontawesome-free/css/all.min.css') }}">
     <link rel="stylesheet" href="{{ asset('backend/dist/css/adminlte.min.css') }}">
@@ -61,15 +62,15 @@
         .form-control:hover,
         .custom-select:hover,
         .select2-container--bootstrap4 .select2-selection:hover {
-            border-color: #86efac;
+            border-color: #a9d6ef;
         }
 
         .form-control:focus,
         .custom-select:focus,
         .select2-container--bootstrap4.select2-container--focus .select2-selection,
         .select2-container--bootstrap4.select2-container--open .select2-selection {
-            border-color: #86efac;
-            box-shadow: 0 0 0 0.2rem rgba(22, 163, 74, 0.25);
+            border-color: #a9d6ef;
+            box-shadow: 0 0 0 0.2rem rgba(5, 104, 160, 0.25);
             outline: 0;
         }
 
@@ -82,6 +83,29 @@
             position: relative;
         }
 
+        .modal-dialog > form {
+            width: 100%;
+        }
+
+        .modal-content {
+            border: 0;
+            border-radius: 14px;
+            box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.28);
+        }
+
+        .modal-header,
+        .modal-footer {
+            padding: 16px 22px;
+        }
+
+        .modal-body {
+            padding: 20px 22px;
+        }
+
+        .modal-backdrop.show {
+            opacity: 0.45;
+        }
+
         .dataTables_processing,
         .dataTables_wrapper.is-searching::after {
             position: absolute;
@@ -92,7 +116,7 @@
             padding: 10px 16px;
             color: #ffffff;
             text-align: center;
-            background: rgba(22, 163, 74, 0.92);
+            background: rgba(5, 104, 160, 0.92);
             border-radius: 4px;
             box-shadow: 0 0.25rem 0.75rem rgba(0, 0, 0, 0.18);
             transform: translate(-50%, -50%);

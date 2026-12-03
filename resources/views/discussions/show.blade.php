@@ -11,8 +11,8 @@
         .thread-item .who { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 13px; }
         .thread-item .who b { color: #111827; }
         .thread-item .text { margin-top: 6px; padding: 12px 14px; border-radius: 4px 14px 14px 14px; background: #f8fafc; white-space: pre-line; color: #374151; }
-        .thread-item.staff .text { background: #f0fdf4; border: 1px solid #dcfce7; }
-        .role-tag { padding: 1px 8px; border-radius: 99px; background: #dcfce7; color: #15803d; font-size: 11px; font-weight: 700; }
+        .thread-item.staff .text { background: #eef7fc; border: 1px solid #d6ecf8; }
+        .role-tag { padding: 1px 8px; border-radius: 99px; background: #d6ecf8; color: #045280; font-size: 11px; font-weight: 700; }
         .post-body { font-size: 15px; line-height: 1.8; color: #1f2937; white-space: pre-line; }
     </style>
 @endpush
@@ -52,7 +52,7 @@
             </div>
 
             <div class="lms-card">
-                <div class="lms-card-head"><h3><i class="fas fa-reply-all text-success mr-1"></i> មតិ <span class="lms-code ml-1">{{ $post->comments->count() }}</span></h3></div>
+                <div class="lms-card-head"><h3><i class="fas fa-reply-all text-primary mr-1"></i> មតិ <span class="lms-code ml-1">{{ $post->comments->count() }}</span></h3></div>
                 <div class="lms-card-body" style="padding-top:4px;padding-bottom:4px">
                     @forelse ($post->comments as $comment)
                         <div class="thread-item {{ $isStaffUser($comment->author) ? 'staff' : '' }}" id="comment-{{ $comment->discussion_comment_id }}">
@@ -86,7 +86,7 @@
         </div>
 
         <div class="lms-card">
-            <div class="lms-card-head"><h3><i class="fas fa-info-circle text-success mr-1"></i> ព័ត៌មាន</h3></div>
+            <div class="lms-card-head"><h3><i class="fas fa-info-circle text-primary mr-1"></i> ព័ត៌មាន</h3></div>
             <div class="lms-card-body">
                 <div class="lms-muted" style="font-size:12px">វគ្គសិក្សា</div>
                 <div style="font-weight:700">{{ $post->course?->course_name }}</div>

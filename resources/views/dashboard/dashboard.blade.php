@@ -125,7 +125,7 @@
         ->map(fn ($count) => (int) $count)
         ->all();
     $popularChartColors = array_slice(
-        ['#16a34a', '#17a2b8', '#28a745', '#ffc107', '#fd7e14', '#6f42c1'],
+        ['#0568a0', '#17a2b8', '#28a745', '#ffc107', '#fd7e14', '#6f42c1'],
         0,
         max(count($popularChartLabels), 1)
     );
@@ -655,13 +655,13 @@
     }
 
     .dash-link {
-        color: #16a34a;
+        color: #0568a0;
         font-size: .88rem;
         font-weight: 600;
     }
 
     .dash-link:hover {
-        color: #15803d;
+        color: #045280;
         text-decoration: none;
     }
 
@@ -669,7 +669,7 @@
     .kpi-footer:focus-visible,
     .mini-stat:focus-visible,
     .quick-action:focus-visible {
-        outline: 2px solid #16a34a;
+        outline: 2px solid #0568a0;
         outline-offset: 2px;
     }
 
@@ -708,7 +708,7 @@
         font-size: 18px;
     }
 
-    .kpi-icon-primary { background: #ecfdf5; color: #16a34a; }
+    .kpi-icon-primary { background: #eef7fc; color: #0568a0; }
     .kpi-icon-info    { background: #e5f6fb; color: #0f7f9c; }
     .kpi-icon-success { background: #e7f6ed; color: #1e7e45; }
     .kpi-icon-warning { background: #fdf3e3; color: #a26a09; }
@@ -752,8 +752,8 @@
     }
 
     .kpi-footer:hover {
-        color: #16a34a;
-        background: #f0fdf4;
+        color: #0568a0;
+        background: #eef7fc;
         text-decoration: none;
     }
 
@@ -925,7 +925,7 @@
     }
 
     .activity-item:hover .activity-title {
-        color: #16a34a;
+        color: #0568a0;
     }
 
     .activity-dot {
@@ -939,7 +939,7 @@
         font-size: 14px;
     }
 
-    .activity-dot-primary { background: #ecfdf5; color: #16a34a; }
+    .activity-dot-primary { background: #eef7fc; color: #0568a0; }
     .activity-dot-success { background: #e7f6ed; color: #1e7e45; }
     .activity-dot-info    { background: #e5f6fb; color: #0f7f9c; }
 
@@ -989,8 +989,8 @@
     .quick-action:hover {
         color: inherit;
         text-decoration: none;
-        background: #f0fdf4;
-        border-color: #dcfce7;
+        background: #eef7fc;
+        border-color: #d6ecf8;
     }
 
     .quick-action-icon {
@@ -1004,7 +1004,7 @@
         font-size: 14px;
     }
 
-    .qa-primary   { background: #ecfdf5; color: #16a34a; }
+    .qa-primary   { background: #eef7fc; color: #0568a0; }
     .qa-info      { background: #e5f6fb; color: #0f7f9c; }
     .qa-success   { background: #e7f6ed; color: #1e7e45; }
     .qa-warning   { background: #fdf3e3; color: #a26a09; }
@@ -1041,8 +1041,8 @@
     }
 
     .bg-primary-soft {
-        background-color: #ecfdf5;
-        color: #16a34a;
+        background-color: #eef7fc;
+        color: #0568a0;
     }
 
     .font-weight-600 {

@@ -60,7 +60,7 @@ class ContentLessonController extends Controller
             'module_number' => $module->module_number,
             'module_title' => $module->title,
             'title' => $validated['title'],
-            'slug' => $validated['slug'] ?: $this->uniqueSlug($validated['title']),
+            'slug' => ($validated['slug'] ?? null) ?: $this->uniqueSlug($validated['title']),
             'content_type' => $validated['content_type'],
             'summary' => $validated['summary'] ?? null,
             'body' => $validated['body'],
@@ -77,9 +77,23 @@ class ContentLessonController extends Controller
             'is_published' => $status === 'published',
         ]);
 
+        $message = 'បានរក្សាទុក «' . $validated['title'] . '» ដោយជោគជ័យ។';
+
+        // Moodle-style buttons: "Save and add another" stays in the same module,
+        // "Save and return to course" goes back to the course page.
+        if ($request->input('return_to') === 'another') {
+            return redirect()
+                ->route('lessons.create', [
+                    'course_id' => $module->course_id,
+                    'course_module_id' => $module->course_module_id,
+                    'type' => $validated['content_type'],
+                ])
+                ->with('success', $message);
+        }
+
         return redirect()
-            ->route('lessons.create')
-            ->with('success', 'Content has been saved successfully.');
+            ->route('courses.modules.index', $module->course_id)
+            ->with('success', $message);
     }
 
     public function store(Request $request, CourseModule $module)

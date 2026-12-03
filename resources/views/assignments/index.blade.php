@@ -29,7 +29,7 @@
     <div class="collapse {{ $errors->any() ? 'show' : '' }}" id="new-assignment">
         <form method="POST" action="{{ route('assignments.store') }}" enctype="multipart/form-data" class="lms-card mt-3">
             @csrf
-            <div class="lms-card-head"><h3><i class="fas fa-plus-circle text-success mr-1"></i> កិច្ចការថ្មី</h3></div>
+            <div class="lms-card-head"><h3><i class="fas fa-plus-circle text-primary mr-1"></i> កិច្ចការថ្មី</h3></div>
             <div class="lms-card-body">
                 <div class="form-row">
                     <div class="form-group col-md-6">
@@ -81,7 +81,7 @@
     </div>
 
     <div class="lms-card">
-        <div class="lms-card-head"><h3><i class="fas fa-list text-success mr-1"></i> បញ្ជីកិច្ចការ <span class="lms-code ml-1">{{ $homeworks->count() }}</span></h3></div>
+        <div class="lms-card-head"><h3><i class="fas fa-list text-primary mr-1"></i> បញ្ជីកិច្ចការ <span class="lms-code ml-1">{{ $homeworks->count() }}</span></h3></div>
         @if ($homeworks->isEmpty())
             <div class="lms-empty"><i class="fas fa-clipboard"></i>មិនទាន់មានកិច្ចការទេ។</div>
         @else

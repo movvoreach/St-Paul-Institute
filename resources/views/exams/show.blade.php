@@ -8,7 +8,7 @@
         .q-item { padding: 14px 16px; border: 1px solid #e5e7eb; border-radius: 14px; }
         .q-item + .q-item { margin-top: 10px; }
         .q-opt { display: flex; align-items: center; gap: 8px; padding: 6px 10px; margin-top: 6px; border-radius: 10px; background: #f8fafc; font-size: 14px; }
-        .q-opt.correct { background: #dcfce7; color: #166534; font-weight: 700; }
+        .q-opt.correct { background: #d6ecf8; color: #0a3d63; font-weight: 700; }
         .q-opt .letter { width: 24px; height: 24px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 8px; background: #fff; font-size: 12px; font-weight: 800; }
     </style>
 @endpush
@@ -26,7 +26,7 @@
 
     <div class="lms-grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
         <div class="lms-card">
-            <div class="lms-card-head"><h3><i class="fas fa-user-graduate text-success mr-1"></i> លទ្ធផលនិស្សិត</h3></div>
+            <div class="lms-card-head"><h3><i class="fas fa-user-graduate text-primary mr-1"></i> លទ្ធផលនិស្សិត</h3></div>
             @if ($results->isEmpty())
                 <div class="lms-empty"><i class="fas fa-hourglass-half"></i>មិនទាន់មាននិស្សិតធ្វើតេស្តនេះទេ។</div>
             @else
@@ -47,7 +47,7 @@
         </div>
 
         <div class="lms-card">
-            <div class="lms-card-head"><h3><i class="fas fa-list-ol text-success mr-1"></i> សំណួរ និងចម្លើយត្រឹមត្រូវ</h3></div>
+            <div class="lms-card-head"><h3><i class="fas fa-list-ol text-primary mr-1"></i> សំណួរ និងចម្លើយត្រឹមត្រូវ</h3></div>
             <div class="lms-card-body">
                 @forelse ($quiz->questions as $i => $question)
                     @php $s = $questionStats[$question->id] ?? ['rate' => null, 'answered' => 0]; @endphp

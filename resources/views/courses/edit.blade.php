@@ -31,12 +31,12 @@
     }
 
     .course-breadcrumb .breadcrumb-item a {
-        color: #047857;
+        color: #045280;
         text-decoration: none;
     }
 
     .course-breadcrumb .breadcrumb-item a:hover {
-        color: #059669;
+        color: #045280;
     }
 
     .course-breadcrumb .breadcrumb-item.active {
@@ -71,7 +71,7 @@
         content: "";
         width: 4px;
         height: 18px;
-        background: #10b981;
+        background: #0568a0;
         border-radius: 3px;
         margin-right: 9px;
     }
@@ -107,8 +107,8 @@
     .course-edit-card .custom-select:focus,
     .course-edit-card select:focus,
     .course-edit-card textarea:focus {
-        border-color: #10b981;
-        box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.10);
+        border-color: #0568a0;
+        box-shadow: 0 0 0 3px rgba(5, 104, 160, 0.15);
     }
 
     .course-edit-card textarea {
@@ -138,13 +138,13 @@
     }
 
     .course-edit-card .btn-success {
-        background: #10b981;
-        border-color: #10b981;
+        background: #0568a0;
+        border-color: #0568a0;
     }
 
     .course-edit-card .btn-success:hover {
-        background: #059669;
-        border-color: #059669;
+        background: #045280;
+        border-color: #045280;
     }
     @media (max-width: 767.98px) {
 

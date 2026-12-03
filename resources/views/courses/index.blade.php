@@ -84,6 +84,13 @@
         ->sortBy('category_name')
         ->values();
 
+    $courseSummary = [
+        ['icon' => 'fa-book', 'tint' => 'is-blue', 'value' => $courses->count(), 'label' => 'វគ្គសិក្សាសរុប'],
+        ['icon' => 'fa-user-graduate', 'tint' => 'is-sky', 'value' => $courses->sum(fn ($c) => $courseEnrollmentCount($c)), 'label' => 'ការចុះឈ្មោះសិស្ស'],
+        ['icon' => 'fa-play-circle', 'tint' => 'is-indigo', 'value' => $courses->sum(fn ($c) => $c->lessons->count()), 'label' => 'មេរៀនសរុប'],
+        ['icon' => 'fa-user-slash', 'tint' => 'is-amber', 'value' => $courses->filter(fn ($c) => $courseTeacherNames($c)->isEmpty())->count(), 'label' => 'មិនទាន់មានគ្រូ'],
+    ];
+
     $statusOptions = $courses->pluck('visibility')
         ->map(fn ($visibility) => trim((string) $visibility))
         ->filter()
@@ -97,15 +104,15 @@
 <style>
     /* =========================================================
        SCHOOL LMS - COURSE MANAGEMENT
-       Clean / Modern / Professional / Light Green
+       Clean / Modern / Professional / SPI Blue
        ========================================================= */
 
     .course-page {
-        --green: #10b981;
-        --green-dark: #047857;
-        --green-deep: #065f46;
-        --green-soft: #ecfdf5;
-        --green-light: #d1fae5;
+        --green: #0568a0;
+        --green-dark: #045280;
+        --green-deep: #0a3d63;
+        --green-soft: #eef7fc;
+        --green-light: #d6ecf8;
 
         --surface: #ffffff;
         --background: #f8fafc;
@@ -166,8 +173,9 @@
     .course-page-title {
         margin: 0 0 4px;
         color: var(--text);
+        font-family: var(--app-font);
         font-size: 1.55rem;
-        font-weight: 650;
+        font-weight: 600;
         line-height: 1.45;
     }
 
@@ -186,12 +194,67 @@
         background: var(--green);
         font-size: 13.5px;
         font-weight: 600;
-        box-shadow: 0 2px 5px rgba(16, 185, 129, .18);
+        box-shadow: 0 2px 5px rgba(5, 104, 160, .18);
     }
 
     .course-page-header-actions .btn:hover {
         background: var(--green-dark);
-        box-shadow: 0 4px 10px rgba(16, 185, 129, .20);
+        box-shadow: 0 4px 10px rgba(5, 104, 160, .20);
+    }
+
+    /* =========================================================
+       SUMMARY
+       ========================================================= */
+
+    .course-summary {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 14px;
+        margin-bottom: 18px;
+    }
+
+    .course-summary-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 16px;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+    }
+
+    .course-summary-item strong {
+        display: block;
+        font-size: 1.35rem;
+        font-weight: 700;
+        line-height: 1.2;
+        color: var(--text);
+    }
+
+    .course-summary-item small {
+        display: block;
+        font-size: 12.5px;
+        color: var(--muted);
+    }
+
+    .course-summary-icon {
+        display: inline-flex;
+        flex: 0 0 42px;
+        align-items: center;
+        justify-content: center;
+        width: 42px;
+        height: 42px;
+        border-radius: 10px;
+        font-size: 16px;
+    }
+
+    .course-summary-icon.is-blue { background: #eef7fc; color: #0568a0; }
+    .course-summary-icon.is-sky { background: #f0f9ff; color: #0284c7; }
+    .course-summary-icon.is-indigo { background: #eef2ff; color: #4f46e5; }
+    .course-summary-icon.is-amber { background: #fffbeb; color: #d97706; }
+
+    @media (max-width: 991.98px) {
+        .course-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
 
     /* =========================================================
@@ -205,9 +268,9 @@
     }
 
     .course-page .alert-success {
-        color: #166534;
-        background: #f0fdf4;
-        border-color: #bbf7d0;
+        color: #0a3d63;
+        background: #eef7fc;
+        border-color: #a9d6ef;
     }
 
     .course-page .alert-danger {
@@ -261,7 +324,7 @@
     .course-toolbar .form-control:focus,
     .course-toolbar .custom-select:focus {
         border-color: var(--green);
-        box-shadow: 0 0 0 3px rgba(16, 185, 129, .10);
+        box-shadow: 0 0 0 3px rgba(5, 104, 160, .15);
     }
 
     .course-toolbar .input-group .form-control {
@@ -339,45 +402,66 @@
         display: flex;
         flex-direction: column;
         justify-content: space-between;
+        flex: 0 0 auto;
+        width: 100%;
         height: 132px;
         padding: 12px;
+        box-sizing: border-box;
         overflow: hidden;
         color: #fff;
     }
 
+    .course-thumb-image {
+        position: absolute;
+        inset: 0;
+        z-index: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .course-thumb.has-image::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        background: linear-gradient(90deg, rgba(15, 23, 42, .55), rgba(15, 23, 42, .08));
+    }
+
+    .course-thumb.has-image::after {
+        display: none;
+    }
+
     .course-thumb-green {
-        background: linear-gradient(135deg, #34d399, #059669);
+        background: linear-gradient(135deg, #1584c4, #0c1e5b);
     }
 
     .course-thumb-teal {
-        background: linear-gradient(135deg, #2dd4bf, #0f766e);
+        background: linear-gradient(135deg, #0ea5e9, #0369a1);
     }
 
     .course-thumb-blue {
-        background: linear-gradient(135deg, #4ade80, #16a34a);
+        background: linear-gradient(135deg, #1584c4, #0568a0);
     }
 
     .course-thumb-emerald {
-        background: linear-gradient(135deg, #6ee7b7, #047857);
+        background: linear-gradient(135deg, #6366f1, #312e81);
     }
 
     .course-thumb-sage {
-        background: linear-gradient(135deg, #86efac, #15803d);
+        background: linear-gradient(135deg, #3b82f6, #1e3a8a);
     }
 
     .course-thumb-darkgreen {
-        background: linear-gradient(135deg, #34d399, #065f46);
+        background: linear-gradient(135deg, #475569, #0f172a);
     }
 
     .course-thumb::after {
         content: "";
         position: absolute;
-        right: -35px;
-        bottom: -55px;
-        width: 145px;
-        height: 145px;
-        border-radius: 50%;
-        background: rgba(255,255,255,.09);
+        inset: 0;
+        background: radial-gradient(circle at 85% 120%, rgba(255,255,255,.16), transparent 55%);
+        pointer-events: none;
     }
 
     .course-thumb-top {
@@ -394,9 +478,11 @@
         padding: 4px 9px;
         overflow: hidden;
         border-radius: 20px;
-        background: rgba(255,255,255,.18);
-        font-size: 11px;
+        background: rgba(15,23,42,.28);
+        backdrop-filter: blur(4px);
+        font-size: 11.5px;
         font-weight: 600;
+        letter-spacing: .03em;
         white-space: nowrap;
         text-overflow: ellipsis;
     }
@@ -410,14 +496,15 @@
         padding: 4px 8px;
         border-radius: 20px;
         background: rgba(255,255,255,.95) !important;
-        font-size: 10.5px;
+        font-size: 11px;
         font-weight: 600;
         line-height: 1.4;
         white-space: normal;
+        box-shadow: 0 1px 3px rgba(15,23,42,.15);
     }
 
     .course-status-badge.badge-success {
-        color: #166534;
+        color: #0a3d63;
     }
 
     .course-status-badge.badge-warning {
@@ -435,16 +522,17 @@
     .course-thumb-initials {
         position: relative;
         z-index: 2;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 46px;
-        height: 46px;
-        border-radius: 10px;
-        background: rgba(255,255,255,.18);
-        font-size: 16px;
+        align-self: flex-start;
+        font-size: 34px;
         font-weight: 700;
-        letter-spacing: .04em;
+        line-height: 1;
+        letter-spacing: .02em;
+        color: rgba(255,255,255,.92);
+        text-shadow: 0 2px 10px rgba(0,0,0,.15);
+    }
+
+    .course-thumb.has-image .course-thumb-initials {
+        display: none;
     }
 
     .course-thumb-icon {
@@ -474,8 +562,9 @@
         margin: 0 0 10px;
         overflow: hidden;
         color: var(--text);
+        font-family: var(--app-font);
         font-size: 16px;
-        font-weight: 650;
+        font-weight: 600;
         line-height: 1.5;
         overflow-wrap: anywhere;
         -webkit-box-orient: vertical;
@@ -501,9 +590,9 @@
         min-width: 0;
         padding: 4px 8px;
         border-radius: 5px;
-        background: #f3f4f6;
-        color: var(--muted);
-        font-size: 11.5px;
+        background: #f1f5f9;
+        color: var(--text-secondary);
+        font-size: 12px;
     }
 
     .course-meta-item i {
@@ -539,13 +628,13 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: 28px;
-        height: 28px;
+        width: 30px;
+        height: 30px;
         border: 2px solid #fff;
         border-radius: 50%;
         background: var(--green-light);
         color: var(--green-deep);
-        font-size: 9px;
+        font-size: 11px;
         font-weight: 700;
     }
 
@@ -563,7 +652,7 @@
         min-width: 0;
         overflow: hidden;
         color: var(--text-secondary);
-        font-size: 12.5px;
+        font-size: 13px;
         text-overflow: ellipsis;
         white-space: nowrap;
     }
@@ -582,7 +671,7 @@
         margin: 0 0 10px;
         overflow: hidden;
         color: var(--muted);
-        font-size: 12.5px;
+        font-size: 13px;
         line-height: 1.7;
         overflow-wrap: anywhere;
         -webkit-box-orient: vertical;
@@ -599,9 +688,9 @@
         flex-wrap: wrap;
         gap: 10px 18px;
         margin-top: auto;
-        padding: 8px 0 13px;
+        padding: 10px 0 14px;
         color: var(--muted);
-        font-size: 11.5px;
+        font-size: 13px;
     }
 
     .course-stat i {
@@ -611,7 +700,7 @@
 
     .course-stat strong {
         color: var(--text);
-        font-weight: 650;
+        font-weight: 600;
     }
 
     /* =========================================================
@@ -623,8 +712,8 @@
         align-items: center;
         gap: 5px;
         padding: 9px 10px;
-        border-top: 1px solid #eef0f2;
-        background: #fcfdfd;
+        border-top: 1px solid #eef2f6;
+        background: #fff;
     }
 
     .course-card-actions form {
@@ -688,51 +777,51 @@
     }
 
     .course-card-actions .btn-outline-primary {
-        color: #047857;
-        border-color: #a7f3d0;
+        color: #64748b;
+        border-color: #e2e8f0;
         background: #fff;
     }
 
     .course-card-actions .btn-outline-primary:hover {
-        color: #fff;
-        border-color: var(--green);
-        background: var(--green);
+        color: #0568a0;
+        border-color: #0568a0;
+        background: #eef7fc;
     }
 
     .course-card-actions .btn-outline-info {
-        color: #0f766e;
-        border-color: #99f6e4;
+        color: #64748b;
+        border-color: #e2e8f0;
         background: #fff;
     }
 
     .course-card-actions .btn-outline-info:hover {
-        color: #fff;
-        border-color: #0d9488;
-        background: #0d9488;
+        color: #0284c7;
+        border-color: #0284c7;
+        background: #f0f9ff;
     }
 
     .course-card-actions .btn-outline-success {
-        color: #15803d;
-        border-color: #bbf7d0;
+        color: #64748b;
+        border-color: #e2e8f0;
         background: #fff;
     }
 
     .course-card-actions .btn-outline-success:hover {
-        color: #fff;
-        border-color: #16a34a;
-        background: #16a34a;
+        color: #0568a0;
+        border-color: #0568a0;
+        background: #eef7fc;
     }
 
     .course-card-actions .btn-outline-danger {
-        color: #dc2626;
-        border-color: #fecaca;
+        color: #64748b;
+        border-color: #e2e8f0;
         background: #fff;
     }
 
     .course-card-actions .btn-outline-danger:hover {
-        color: #fff;
+        color: #dc2626;
         border-color: #dc2626;
-        background: #dc2626;
+        background: #fef2f2;
     }
 
     /* =========================================================
@@ -822,7 +911,7 @@
     }
 
     .course-page-btn:hover:not(:disabled):not(.is-active) {
-        border-color: #a7f3d0;
+        border-color: #a9d6ef;
         color: var(--green-dark);
         background: var(--green-soft);
     }
@@ -861,7 +950,7 @@
     #enrollStudentModal .modal-title {
         color: var(--text);
         font-size: 15px;
-        font-weight: 650;
+        font-weight: 600;
     }
 
     #assignTeacherModal .modal-body,
@@ -888,7 +977,7 @@
     #assignTeacherModal .form-control:focus,
     #enrollStudentModal .form-control:focus {
         border-color: var(--green);
-        box-shadow: 0 0 0 3px rgba(16, 185, 129, .10);
+        box-shadow: 0 0 0 3px rgba(5, 104, 160, .15);
     }
 
     #assignTeacherModal .modal-footer,
@@ -1086,6 +1175,20 @@
 
     </section>
 
+
+    @if ($courses->isNotEmpty())
+        <div class="course-summary">
+            @foreach ($courseSummary as $item)
+                <div class="course-summary-item">
+                    <span class="course-summary-icon {{ $item['tint'] }}"><i class="fas {{ $item['icon'] }}" aria-hidden="true"></i></span>
+                    <span>
+                        <strong>{{ number_format($item['value']) }}</strong>
+                        <small>{{ $item['label'] }}</small>
+                    </span>
+                </div>
+            @endforeach
+        </div>
+    @endif
 
     {{-- =========================================================
          SUCCESS MESSAGE
@@ -1463,7 +1566,17 @@
                     <article class="course-card">
 
                         {{-- Course Thumbnail --}}
-                        <div class="course-thumb {{ $courseThumbnail($course) }}">
+                        <div class="course-thumb {{ $courseThumbnail($course) }} {{ $course->thumbnail_url ? 'has-image' : '' }}">
+
+                            @if ($course->thumbnail_url)
+                                <img
+                                    class="course-thumb-image"
+                                    src="{{ $course->thumbnail_url }}"
+                                    alt=""
+                                    loading="lazy"
+                                    aria-hidden="true"
+                                >
+                            @endif
 
                             <div class="course-thumb-top">
 
@@ -1483,11 +1596,6 @@
                                 </span>
 
                             </div>
-
-                            <i
-                                class="fas fa-book-open course-thumb-icon"
-                                aria-hidden="true"
-                            ></i>
 
                             <span
                                 class="course-thumb-initials"
@@ -1528,9 +1636,10 @@
                                 </span>
 
 
+                                @if ($departmentName)
                                 <span
                                     class="course-meta-item"
-                                    title="{{ $departmentName ?: '—' }}"
+                                    title="{{ $departmentName }}"
                                 >
                                     <i
                                         class="fas fa-building"
@@ -1538,9 +1647,10 @@
                                     ></i>
 
                                     <span class="course-meta-text">
-                                        {{ $departmentName ?: '—' }}
+                                        {{ $departmentName }}
                                     </span>
                                 </span>
+                                @endif
 
                             </div>
 
@@ -1718,7 +1828,7 @@
                                     action="{{ route('courses.destroy', $course) }}"
                                     method="POST"
                                     class="d-inline"
-                                    onsubmit="return confirm('Are you sure you want to delete this course?');"
+                                    onsubmit="return confirm('តើអ្នកពិតជាចង់លុបវគ្គសិក្សានេះមែនទេ?\nAre you sure you want to delete this course?');"
                                 >
 
                                     @csrf

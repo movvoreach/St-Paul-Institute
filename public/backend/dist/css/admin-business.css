@@ -13,19 +13,19 @@
    ===================================================================== */
 :root {
     /* Primary ramp (Bootstrap #007bff blue ramp -> Tailwind green ramp) */
-    --brand-primary: #16a34a;           /* was #007bff  primary / links / badges     */
-    --brand-primary-hover: #15803d;     /* was #0069d9  hover / active borders       */
-    --brand-primary-active: #166534;    /* was #0062cc  active / pressed             */
-    --brand-primary-dark: #14532d;      /* was #005cbf  pressed border / deep        */
-    --brand-link-hover: #15803d;        /* was #0056b3  link hover                   */
-    --brand-primary-light: #4ade80;     /* was #0093ff  gradient start / accents     */
-    --brand-primary-border: #86efac;    /* was #80bdff  focus border                 */
-    --brand-primary-200: #bbf7d0;       /* was #b8daff  light border / tints         */
-    --brand-primary-100: #dcfce7;       /* was #cce5ff  soft background / tints      */
-    --brand-primary-50: #f0fdf4;        /* was #eff6ff  faintest tint / hover washes */
-    --brand-primary-soft: #ecfdf5;      /* soft surface tint (chips, icon tiles)     */
-    --brand-primary-900: #14532d;       /* was #004085  text on soft backgrounds     */
-    --brand-primary-950: #052e16;       /* was #002752  strong text on soft bg       */
+    --brand-primary: #0568a0;           /* was #007bff  primary / links / badges     */
+    --brand-primary-hover: #045280;     /* was #0069d9  hover / active borders       */
+    --brand-primary-active: #0a3d63;    /* was #0062cc  active / pressed             */
+    --brand-primary-dark: #0c1e5b;      /* was #005cbf  pressed border / deep        */
+    --brand-link-hover: #045280;        /* was #0056b3  link hover                   */
+    --brand-primary-light: #1584c4;     /* was #0093ff  gradient start / accents     */
+    --brand-primary-border: #a9d6ef;    /* was #80bdff  focus border                 */
+    --brand-primary-200: #a9d6ef;       /* was #b8daff  light border / tints         */
+    --brand-primary-100: #d6ecf8;       /* was #cce5ff  soft background / tints      */
+    --brand-primary-50: #eef7fc;        /* was #eff6ff  faintest tint / hover washes */
+    --brand-primary-soft: #eef7fc;      /* soft surface tint (chips, icon tiles)     */
+    --brand-primary-900: #0c1e5b;       /* was #004085  text on soft backgrounds     */
+    --brand-primary-950: #081540;       /* was #002752  strong text on soft bg       */
     --brand-primary-rgb: 22, 163, 74;   /* was 0, 123, 255                           */
     --brand-primary-dark-rgb: 21, 128, 61;  /* was 67, 56, 202                       */
     --brand-primary-light-rgb: 74, 222, 128;/* was 38, 143, 255                      */
@@ -42,7 +42,7 @@
 .faculty-page *,
 .department-page,
 .department-page * {
-    font-family: 'Battambang', sans-serif !important;
+    font-family: var(--app-font) !important;
 }
 
 .entity-code-badge,
@@ -55,7 +55,7 @@
 }
 
 .empty-state {
-    border: 1px dashed #cfe3d9;
+    border: 1px dashed #cfdeea;
     border-radius: 8px;
     padding: 34px 18px;
     text-align: center;
@@ -129,7 +129,7 @@
 .thumbnail-preview {
     width: 240px;
     height: 150px;
-    border: 2px dashed #cfe3d9;
+    border: 2px dashed #cfdeea;
     border-radius: 8px;
     background: #f8f9fa;
     display: flex;
@@ -542,13 +542,13 @@ body div.dt-button-collection button.dt-btn-split-drop-button:active {
 }
 
 .btn-primary {
-    background: linear-gradient(135deg, #16a34a, #15803d) !important;
+    background: linear-gradient(135deg, #0568a0, #045280) !important;
     border: none !important;
-    box-shadow: 0 2px 4px rgba(22, 163, 74, 0.24);
+    box-shadow: 0 2px 4px rgba(5, 104, 160, 0.24);
 }
 
 .btn-primary:hover {
-    box-shadow: 0 4px 8px rgba(22, 163, 74, 0.35) !important;
+    box-shadow: 0 4px 8px rgba(5, 104, 160, 0.35) !important;
     transform: translateY(-1px);
 }
 
@@ -562,7 +562,7 @@ body div.dt-button-collection button.dt-btn-split-drop-button:active {
 }
 
 .table tbody tr:hover {
-    background-color: #f0fdf4 !important;
+    background-color: #eef7fc !important;
 }
 
 .table th {

@@ -18,8 +18,8 @@
     }
     .page-header-premium h1 i {
         font-size: 1.15rem;
-        color: #16a34a;
-        background: #ecfdf5;
+        color: #0568a0;
+        background: #eef7fc;
         width: 38px;
         height: 38px;
         display: inline-flex;
@@ -38,7 +38,7 @@
         transition: color 0.15s ease;
     }
     .page-header-premium .breadcrumb-item a:hover {
-        color: #16a34a;
+        color: #0568a0;
     }
     .page-header-premium .breadcrumb-item.active {
         color: #1e2432;
@@ -48,9 +48,9 @@
     .alert-premium {
         border: none;
         border-radius: 12px;
-        border-left: 4px solid #16a34a;
-        background: #f0fdf4;
-        color: #15803d;
+        border-left: 4px solid #0568a0;
+        background: #eef7fc;
+        color: #045280;
         font-size: 0.9rem;
         padding: 0.9rem 1.1rem;
     }
@@ -69,7 +69,7 @@
         left: 0;
         right: 0;
         height: 3px;
-        background: linear-gradient(90deg, #16a34a, #4ade80);
+        background: linear-gradient(90deg, #0568a0, #1584c4);
     }
     .card-premium .card-header {
         padding: 1.1rem 1.75rem;
@@ -86,7 +86,7 @@
     }
 
     .btn-premium-primary {
-        background: #16a34a;
+        background: #0568a0;
         border: none;
         border-radius: 10px;
         font-size: 0.83rem;
@@ -95,7 +95,7 @@
         transition: background 0.15s ease;
     }
     .btn-premium-primary:hover {
-        background: #15803d;
+        background: #045280;
         color: #fff;
     }
 
@@ -140,8 +140,8 @@
         font-weight: 600;
     }
     .badge-pill-active {
-        background: #dcfce7;
-        color: #15803d;
+        background: #d6ecf8;
+        color: #045280;
     }
     .badge-pill-inactive {
         background: #f3f4f6;

@@ -47,7 +47,7 @@
     </div>
 
     <div class="lms-card">
-        <div class="lms-card-head"><h3><i class="fas fa-stream text-success mr-1"></i> ប្រកាសថ្មីៗ</h3></div>
+        <div class="lms-card-head"><h3><i class="fas fa-stream text-primary mr-1"></i> ប្រកាសថ្មីៗ</h3></div>
         @forelse ($posts as $post)
             <a href="{{ route('discussions.show', $post) }}" class="post-row">
                 <span class="lms-avatar">{{ mb_substr($personName($post->author), 0, 1) }}</span>

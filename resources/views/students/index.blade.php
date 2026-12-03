@@ -17,8 +17,8 @@
         width: 48px;
         height: 48px;
         border-radius: 8px;
-        background: #ecfdf5;
-        color: #16a34a;
+        background: #eef7fc;
+        color: #0568a0;
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -53,7 +53,7 @@
     }
 
     .students-page-header .breadcrumb-item.active {
-        color: #16a34a;
+        color: #0568a0;
         font-weight: 600;
     }
 
@@ -63,7 +63,7 @@
         padding: 0.9rem 1.1rem;
         font-size: 0.9rem;
         box-shadow: 0 2px 6px rgba(16, 24, 40, 0.06);
-        border-left: 4px solid #16a34a;
+        border-left: 4px solid #0568a0;
     }
 
     /* ---------- Card ---------- */
@@ -108,19 +108,19 @@
 
     /* ---------- Buttons ---------- */
     .btn-add-student {
-        background: #16a34a;
+        background: #0568a0;
         border: none;
         color: #fff;
         font-weight: 600;
         font-size: 0.85rem;
         padding: 0.6rem 1.15rem;
         border-radius: 8px;
-        box-shadow: 0 2px 6px rgba(22, 163, 74, 0.25);
+        box-shadow: 0 2px 6px rgba(5, 104, 160, 0.25);
         transition: background 0.15s ease, transform 0.1s ease;
     }
 
     .btn-add-student:hover {
-        background: #15803d;
+        background: #045280;
         color: #fff;
         transform: translateY(-1px);
     }
@@ -161,7 +161,7 @@
 
     .btn-add-student:focus-visible,
     .btn-icon-action:focus-visible {
-        outline: 2px solid #16a34a;
+        outline: 2px solid #0568a0;
         outline-offset: 2px;
     }
 
@@ -238,8 +238,8 @@
         width: 38px;
         height: 38px;
         border-radius: 10px;
-        background: linear-gradient(135deg, #ecfdf5, #dcfce7);
-        color: #16a34a;
+        background: linear-gradient(135deg, #eef7fc, #d6ecf8);
+        color: #0568a0;
         font-weight: 700;
         font-size: 0.9rem;
         display: flex;

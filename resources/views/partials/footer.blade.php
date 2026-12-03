@@ -14,14 +14,14 @@
     }
 
     .school-footer a {
-        color: #047857;
+        color: #045280;
         font-weight: 600;
         text-decoration: none;
         transition: color 0.15s ease;
     }
 
     .school-footer a:hover {
-        color: #059669;
+        color: #0568a0;
         text-decoration: none;
     }
 

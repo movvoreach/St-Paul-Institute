@@ -15,9 +15,9 @@
         --up-muted: #94a3b8;
         --up-border: #e9ecf2;
         --up-surface: #ffffff;
-        --up-accent: #15803d;
-        --up-accent-soft: #ecfdf5;
-        --up-accent-2: #22c55e;
+        --up-accent: #045280;
+        --up-accent-soft: #eef7fc;
+        --up-accent-2: #1584c4;
         --up-success: #0f9d63;
         --up-success-soft: #e6f7ef;
     }
@@ -38,7 +38,7 @@
         font-size: 1.2rem;
         margin-right: 0.95rem;
         flex-shrink: 0;
-        box-shadow: 0 8px 20px -6px rgba(21, 128, 61, 0.45);
+        box-shadow: 0 8px 20px -6px rgba(4, 82, 128, 0.45);
     }
 
     .users-page-header h1 {
@@ -147,7 +147,7 @@
         font-size: 0.85rem;
         padding: 0.65rem 1.35rem;
         border-radius: 12px;
-        box-shadow: 0 10px 22px -8px rgba(21, 128, 61, 0.5);
+        box-shadow: 0 10px 22px -8px rgba(4, 82, 128, 0.5);
         transition: transform 0.15s ease, box-shadow 0.15s ease;
         letter-spacing: 0.01em;
     }
@@ -155,7 +155,7 @@
     .btn-add-user:hover {
         color: #fff;
         transform: translateY(-2px);
-        box-shadow: 0 14px 26px -8px rgba(21, 128, 61, 0.55);
+        box-shadow: 0 14px 26px -8px rgba(4, 82, 128, 0.55);
     }
 
     .btn-icon-action {
@@ -171,15 +171,15 @@
     }
 
     .btn-icon-role {
-        background: #f0fdf4;
-        color: #16a34a;
-        border-color: #dcfce7;
+        background: #eef7fc;
+        color: #0568a0;
+        border-color: #d6ecf8;
     }
 
     .btn-icon-role:hover {
-        background: #16a34a;
+        background: #0568a0;
         color: #fff;
-        border-color: #16a34a;
+        border-color: #0568a0;
         transform: translateY(-1px);
     }
 
@@ -279,7 +279,7 @@
         align-items: center;
         justify-content: center;
         flex-shrink: 0;
-        box-shadow: 0 6px 14px -5px rgba(21, 128, 61, 0.45);
+        box-shadow: 0 6px 14px -5px rgba(4, 82, 128, 0.45);
         position: relative;
     }
 
@@ -288,7 +288,7 @@
         position: absolute;
         inset: -3px;
         border-radius: 14px;
-        border: 1.5px solid rgba(21, 128, 61, 0.18);
+        border: 1.5px solid rgba(4, 82, 128, 0.18);
     }
 
     .user-names .khmer-name {

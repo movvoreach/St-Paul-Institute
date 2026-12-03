@@ -86,15 +86,15 @@
 
                 <div class="lms-card-head">
                     <h3>
-                        <i class="fas fa-users text-success mr-1"></i> {{ $course->course_code }} · {{ $day->format('d/m/Y') }}
+                        <i class="fas fa-users text-primary"></i> {{ $course->course_code }} · {{ $day->format('d/m/Y') }}
                         @if ($isSaved)
-                            <span class="pill on-time ml-1"><i class="fas fa-cloud"></i> បានរក្សាទុក</span>
+                            <span class="pill on-time"><i class="fas fa-cloud"></i> បានរក្សាទុក</span>
                         @endif
                     </h3>
                     <div class="d-flex flex-wrap" style="gap:8px">
-                        <input type="search" id="att-search" class="form-control" placeholder="ស្វែងរកនិស្សិត..." style="height:38px;border-radius:12px;width:200px">
+                        <input type="search" id="att-search" class="form-control lms-search" placeholder="ស្វែងរកនិស្សិត...">
                         @if ($canEdit)
-                            <button type="button" class="btn-lms-soft" data-mark-all="present"><i class="fas fa-check-double text-success"></i> មកទាំងអស់</button>
+                            <button type="button" class="btn-lms-soft" data-mark-all="present"><i class="fas fa-check-double"></i> មកទាំងអស់</button>
                         @endif
                     </div>
                 </div>
@@ -160,14 +160,14 @@
 
             <!-- Recent days -->
             <div class="lms-card">
-                <div class="lms-card-head"><h3><i class="fas fa-history text-success mr-1"></i> ថ្ងៃថ្មីៗ</h3></div>
+                <div class="lms-card-head"><h3><i class="fas fa-history text-primary mr-1"></i> ថ្ងៃថ្មីៗ</h3></div>
                 <div class="lms-card-body lms-history" style="padding:10px">
                     @forelse ($history as $h)
                         @php $d = \Carbon\Carbon::parse($h['day']); @endphp
                         <a href="{{ route('attendances.index', ['course_id' => $course->course_id, 'date' => $h['day']]) }}" class="{{ $h['day'] === $date ? 'active' : '' }}">
                             <span class="date"><b>{{ $d->format('d') }}</b><span>{{ $d->format('M') }}</span></span>
                             <span style="flex:1;min-width:0">
-                                <span class="d-flex justify-content-between" style="font-size:13px;font-weight:700"><span>{{ $d->format('D') }}</span><span>{{ $h['rate'] }}%</span></span>
+                                <span class="d-flex justify-content-between" style="font-size:13px;font-weight:600"><span>{{ $d->format('D') }}</span><span>{{ $h['rate'] }}%</span></span>
                                 <span class="lms-bar {{ $h['rate'] < 60 ? 'bad' : ($h['rate'] < 80 ? 'warn' : '') }}" style="display:block;margin-top:5px"><span style="width: {{ $h['rate'] }}%"></span></span>
                                 <span class="lms-muted" style="font-size:11px">មក {{ $h['present'] }} · យឺត {{ $h['late'] }} · អវត្តមាន {{ $h['absent'] }}</span>
                             </span>

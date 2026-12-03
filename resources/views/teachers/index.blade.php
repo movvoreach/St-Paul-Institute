@@ -15,9 +15,9 @@
         --tp-muted: #94a3b8;
         --tp-border: #e9ecf2;
         --tp-surface: #ffffff;
-        --tp-accent: #15803d;
-        --tp-accent-soft: #ecfdf5;
-        --tp-accent-2: #22c55e;
+        --tp-accent: #045280;
+        --tp-accent-soft: #eef7fc;
+        --tp-accent-2: #1584c4;
         --tp-success: #0f9d63;
         --tp-success-soft: #e6f7ef;
     }
@@ -38,7 +38,7 @@
         font-size: 1.2rem;
         margin-right: 0.95rem;
         flex-shrink: 0;
-        box-shadow: 0 8px 20px -6px rgba(21, 128, 61, 0.45);
+        box-shadow: 0 8px 20px -6px rgba(4, 82, 128, 0.45);
     }
 
     .teachers-page-header h1 {
@@ -147,7 +147,7 @@
         font-size: 0.85rem;
         padding: 0.6rem 1.15rem;
         border-radius: 8px;
-        box-shadow: 0 10px 22px -8px rgba(21, 128, 61, 0.5);
+        box-shadow: 0 10px 22px -8px rgba(4, 82, 128, 0.5);
         transition: transform 0.15s ease, box-shadow 0.15s ease;
         letter-spacing: 0.01em;
     }
@@ -155,7 +155,7 @@
     .btn-add-teacher:hover {
         color: #fff;
         transform: translateY(-2px);
-        box-shadow: 0 14px 26px -8px rgba(21, 128, 61, 0.55);
+        box-shadow: 0 14px 26px -8px rgba(4, 82, 128, 0.55);
     }
 
     .btn-icon-action {
@@ -284,7 +284,7 @@
         align-items: center;
         justify-content: center;
         flex-shrink: 0;
-        box-shadow: 0 6px 14px -5px rgba(21, 128, 61, 0.45);
+        box-shadow: 0 6px 14px -5px rgba(4, 82, 128, 0.45);
         position: relative;
     }
 
@@ -293,7 +293,7 @@
         position: absolute;
         inset: -3px;
         border-radius: 12px;
-        border: 1.5px solid rgba(21, 128, 61, 0.18);
+        border: 1.5px solid rgba(4, 82, 128, 0.18);
     }
 
     .teacher-names .khmer-name {

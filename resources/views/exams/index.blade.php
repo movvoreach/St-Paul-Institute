@@ -23,7 +23,7 @@
     </div>
 
     <div class="lms-card">
-        <div class="lms-card-head"><h3><i class="fas fa-list text-success mr-1"></i> បញ្ជីតេស្ត <span class="lms-code ml-1">{{ $rows->count() }}</span></h3></div>
+        <div class="lms-card-head"><h3><i class="fas fa-list text-primary mr-1"></i> បញ្ជីតេស្ត <span class="lms-code ml-1">{{ $rows->count() }}</span></h3></div>
         @if ($rows->isEmpty())
             <div class="lms-empty"><i class="fas fa-question"></i>មិនទាន់មានតេស្តទេ។</div>
         @else

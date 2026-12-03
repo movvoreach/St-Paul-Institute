@@ -7,13 +7,13 @@
     ========================================================= */
 
     .course-form {
-        --course-primary: #2e8b57;
-        --course-primary-dark: #256f46;
-        --course-primary-soft: #edf8f1;
-        --course-border: #e3e9e5;
-        --course-text: #26352c;
-        --course-muted: #718078;
-        --course-bg: #f8faf9;
+        --course-primary: #0568a0;
+        --course-primary-dark: #045280;
+        --course-primary-soft: #eef7fc;
+        --course-border: #d8e0ea;
+        --course-text: #1e293b;
+        --course-muted: #64748b;
+        --course-bg: #f5f7fb;
     }
 
     .course-form .form-section {
@@ -62,13 +62,17 @@
     }
 
     .course-form .form-control::placeholder {
-        color: #a0aaa4;
+        color: #94a3b8;
+    }
+
+    .course-form .form-control:hover:not(:focus):not([readonly]) {
+        border-color: #b6c5d6;
     }
 
     .course-form .form-control:focus {
         border-color: var(--course-primary);
         background: #fff;
-        box-shadow: 0 0 0 3px rgba(46, 139, 87, .10);
+        box-shadow: 0 0 0 3px rgba(5, 104, 160, .15);
     }
 
     /* Readonly course code */
@@ -79,7 +83,7 @@
     .course-form .course-code-wrapper .form-control {
         padding-right: 42px;
         background: var(--course-bg);
-        color: #526158;
+        color: #475569;
         font-weight: 600;
         letter-spacing: .02em;
     }
@@ -113,7 +117,7 @@
 
     .course-form .select2-container--bootstrap4 .select2-selection--single {
         height: 44px;
-        padding: .55rem .85rem;
+        padding: 0 2rem 0 .85rem;
     }
 
     .course-form .select2-container--bootstrap4
@@ -121,26 +125,27 @@
     .select2-selection__rendered {
         color: var(--course-text);
         font-size: .9rem;
-        line-height: 30px;
+        line-height: 1.6;
     }
 
     .course-form .select2-container--bootstrap4
     .select2-selection--single
     .select2-selection__placeholder {
-        color: #9aa59e;
+        color: #94a3b8;
     }
 
     .course-form .select2-container--bootstrap4
     .select2-selection--single
     .select2-selection__arrow {
-        height: 42px;
+        top: 0;
+        height: 100%;
         right: 7px;
     }
 
     .course-form .select2-container--bootstrap4.select2-container--focus
     .select2-selection {
         border-color: var(--course-primary);
-        box-shadow: 0 0 0 3px rgba(46, 139, 87, .10);
+        box-shadow: 0 0 0 3px rgba(5, 104, 160, .15);
     }
 
     /* Invalid */
@@ -176,7 +181,7 @@
         gap: .65rem;
         padding-top: 1.25rem;
         margin-top: .5rem;
-        border-top: 1px solid #edf1ee;
+        border-top: 1px solid #e8edf3;
     }
 
     .course-form .btn {
@@ -196,27 +201,27 @@
     }
 
     .course-form .btn-secondary {
-        background: #f1f4f2;
-        border-color: #e1e7e3;
-        color: #526158;
+        background: #fff;
+        border-color: #d8e0ea;
+        color: #475569;
     }
 
     .course-form .btn-secondary:hover {
-        background: #e7ece9;
-        border-color: #d8e0db;
-        color: #35433b;
+        background: #f1f5f9;
+        border-color: #cbd5e1;
+        color: #1e293b;
     }
 
     .course-form .btn-primary {
         background: var(--course-primary);
         border-color: var(--course-primary);
-        box-shadow: 0 3px 8px rgba(46, 139, 87, .16);
+        box-shadow: 0 3px 8px rgba(5, 104, 160, .20);
     }
 
     .course-form .btn-primary:hover {
         background: var(--course-primary-dark);
         border-color: var(--course-primary-dark);
-        box-shadow: 0 5px 12px rgba(46, 139, 87, .20);
+        box-shadow: 0 5px 12px rgba(5, 104, 160, .28);
     }
 
     /* Section heading */
@@ -226,7 +231,7 @@
         gap: .65rem;
         margin-bottom: 1.1rem;
         padding-bottom: .7rem;
-        border-bottom: 1px solid #edf1ee;
+        border-bottom: 1px solid #e8edf3;
     }
 
     .course-form .form-section-title .icon {
@@ -272,16 +277,9 @@
     ====================================================== --}}
     <div class="form-section">
 
-        <div class="form-section-title">
-            <span class="icon">
-                <i class="fas fa-book"></i>
-            </span>
-
-            <h6>ព័ត៌មានវគ្គសិក្សា</h6>
-        </div>
-
+        <div class="row">
         {{-- Course Code --}}
-        <div class="form-group">
+            <div class="col-md-4 form-group">
             <label for="course_code">
                 កូដវគ្គសិក្សា
             </label>
@@ -307,7 +305,7 @@
         </div>
 
         {{-- Course Name --}}
-        <div class="form-group">
+            <div class="col-md-8 form-group">
             <label for="course_name">
                 ឈ្មោះវគ្គសិក្សា
                 <span class="required-mark">*</span>
@@ -329,6 +327,8 @@
                     {{ $message }}
                 </span>
             @enderror
+        </div>
+
         </div>
 
         {{-- Category + Department --}}
@@ -447,8 +447,7 @@
             href="{{ route('courses.index') }}"
             class="btn btn-secondary"
         >
-            <i class="fas fa-arrow-left mr-1"></i>
-            ត្រឡប់ក្រោយ
+            បោះបង់
         </a>
 
         <button

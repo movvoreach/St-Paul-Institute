@@ -15,15 +15,16 @@
     --sb-mini: 4.6rem;
     --sb-brand-h: 72px;
     --sb-gap: 12px;               /* left/right inner padding of the sidebar */
-    --sb-bg: #f3fbf6;
-    --sb-border: #dcefe3;
+    --sb-bg: #f7fafd;
+    --sb-border: #e3ebf3;
     --sb-text: #334155;
     --sb-muted: #7c8a9a;
-    --sb-hover: #e1f5ea;
-    --sb-accent: #16a34a;
-    --sb-accent-dark: #15803d;
-    --app-font: "Battambang", "Khmer OS Siemreap", "Khmer OS", sans-serif;
-    --heading-font: "Khmer OS Muol", "Moul", var(--app-font);
+    --sb-hover: #eaf3fa;
+    --sb-accent: #0568a0;
+    --sb-accent-dark: #045280;
+    --app-font: "Inter", "Khmer OS Siemreap", "Kantumruy Pro", system-ui, sans-serif;
+    --heading-font: "Kantumruy Pro", "Inter", var(--app-font);
+    --brand-font: "Khmer OS Muol", "Moul", var(--app-font);   /* sidebar brand name only */
 }
 
 .main-sidebar,
@@ -102,7 +103,7 @@
     border-radius: 12px !important;
     opacity: 1 !important;
     object-fit: contain;
-    box-shadow: 0 4px 12px -4px rgba(22, 163, 74, 0.45) !important;
+    box-shadow: 0 4px 12px -4px rgba(5, 104, 160, 0.45) !important;
     transition: transform 0.2s ease;
 }
 
@@ -110,11 +111,11 @@
 
 .main-sidebar .brand-text {
     margin: 0 !important;
-    font-family: var(--heading-font) !important;
+    font-family: var(--brand-font) !important;
     font-size: 16px !important;
     font-weight: 400 !important;
     line-height: 1.5;
-    color: #065f46 !important;
+    color: #0a3d63 !important;
     overflow: hidden;
     text-overflow: ellipsis;
 }
@@ -126,11 +127,11 @@
     overflow-x: hidden !important;
     overflow-y: auto !important;
     scrollbar-width: thin;
-    scrollbar-color: #bfe3cd transparent;
+    scrollbar-color: #c5dbea transparent;
 }
 
 .main-sidebar .sidebar::-webkit-scrollbar { width: 6px; }
-.main-sidebar .sidebar::-webkit-scrollbar-thumb { background: #bfe3cd; border-radius: 99px; }
+.main-sidebar .sidebar::-webkit-scrollbar-thumb { background: #c5dbea; border-radius: 99px; }
 
 /* ---------- User card ---------- */
 .main-sidebar .user-panel {
@@ -153,7 +154,7 @@
     height: 44px !important;
     border-radius: 50%;
     object-fit: cover;
-    border: 2px solid #86efac;
+    border: 2px solid #a9d6ef;
     box-shadow: none !important;
 }
 
@@ -165,7 +166,7 @@
     width: 11px;
     height: 11px;
     border-radius: 50%;
-    background: #22c55e;
+    background: #1584c4;
     border: 2px solid #fff;
 }
 
@@ -180,7 +181,7 @@
     font-weight: 700;
     font-size: 14px;
     line-height: 1.4;
-    color: #064e3b !important;
+    color: #0c1e5b !important;
     overflow: hidden;
     text-overflow: ellipsis;
 }
@@ -205,7 +206,7 @@
     border: 1px solid var(--sb-border);
     border-radius: 10px;
     background: #fff;
-    color: #059669;
+    color: #0568a0;
     font-size: 13px;
     transition: all 0.15s ease;
 }
@@ -261,7 +262,7 @@
     justify-content: center;
     border-radius: 10px;
     font-size: 15px !important;
-    color: #059669 !important;
+    color: #0568a0 !important;
     background: #fff;
     border: 1px solid var(--sb-border);
     transition: all 0.2s ease;
@@ -294,7 +295,7 @@
 /* Hover */
 .main-sidebar .nav-sidebar .nav-link:hover {
     background: var(--sb-hover) !important;
-    color: #065f46 !important;
+    color: #0a3d63 !important;
 }
 
 .main-sidebar .nav-sidebar .nav-link:hover .nav-icon {
@@ -312,9 +313,9 @@
 /* Active page */
 .main-sidebar .nav-sidebar > .nav-item > .nav-link.active,
 .main-sidebar .nav-sidebar > .nav-item.menu-open > .nav-link.active {
-    background: linear-gradient(135deg, #22c55e, var(--sb-accent-dark)) !important;
+    background: linear-gradient(135deg, #1584c4, var(--sb-accent-dark)) !important;
     color: #fff !important;
-    box-shadow: 0 8px 18px -8px rgba(22, 163, 74, 0.7) !important;
+    box-shadow: 0 8px 18px -8px rgba(5, 104, 160, 0.7) !important;
 }
 
 .main-sidebar .nav-sidebar > .nav-item > .nav-link.active .nav-icon {
@@ -324,7 +325,7 @@
 }
 
 /* Parent of an open sub-menu */
-.main-sidebar .nav-sidebar > .nav-item.menu-open > .nav-link:not(.active) { background: var(--sb-hover) !important; color: #065f46 !important; }
+.main-sidebar .nav-sidebar > .nav-item.menu-open > .nav-link:not(.active) { background: var(--sb-hover) !important; color: #0a3d63 !important; }
 
 /* ---------- Sub menu ---------- */
 .main-sidebar .nav-treeview {
@@ -361,8 +362,8 @@
 .main-sidebar .nav-treeview .nav-link p { font-size: 14px !important; }
 
 .main-sidebar .nav-treeview .nav-link.active {
-    background: #d1fae5 !important;
-    color: #065f46 !important;
+    background: #d6ecf8 !important;
+    color: #0a3d63 !important;
     font-weight: 700;
     box-shadow: inset 3px 0 0 var(--sb-accent) !important;
 }
@@ -403,23 +404,67 @@
     padding-top: calc(var(--header-h) + 8px) !important;
 }
 
-/* ---------- Khmer Muol headings ----------
-   Moul has a single weight. `font-weight-bold` made the browser fake a bold
-   by drawing every glyph twice, offset — the "duplicated / smudged" look.
-   Keep it at its real weight and give the tall glyphs room to breathe. */
-h1, h2, h3, .h1, .h2, .h3 {
-    font-weight: 400 !important;
-    font-synthesis: none;
-    line-height: 1.75 !important;
-    letter-spacing: 0;
+/* ---------- Headings: Kantumruy Pro (real weights, no faux bold) ---------- */
+h1, h2, h3, h4, h5, h6, .h1, .h2, .h3, .h4, .h5, .h6 {
+    font-family: var(--heading-font);
+    font-weight: 600;
+    line-height: 1.45 !important;
+    letter-spacing: -0.01em;
+    color: #0f172a;
 }
 
 .content-header h1,
 .content-wrapper h1 {
-    font-size: clamp(1.45rem, 1.1rem + 1vw, 1.9rem);
+    font-size: clamp(1.35rem, 1.05rem + 0.9vw, 1.75rem);
+    font-weight: 700;
     margin-bottom: 0.15rem !important;
 }
 
 .content-header { padding-top: 0.25rem !important; }
-/* Beat Bootstrap's `.font-weight-bold { 700 !important }` on Moul headings. */
-:is(h1, h2, h3, .h1, .h2, .h3):is(.font-weight-bold, .font-weight-bolder, .fw-bold) { font-weight: 400 !important; }
+
+/* ---------- Body text ---------- */
+body {
+    font-size: 15px;
+    color: #1e293b;
+    background: #f5f7fb;
+    -webkit-font-smoothing: antialiased;
+}
+.content-wrapper { background: #f5f7fb !important; }
+.text-muted { color: #64748b !important; }
+.table thead th { font-weight: 600; color: #475569; }
+.card { border: 1px solid #e6ebf2; border-radius: 12px; box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04); }
+.card-header { background: transparent; border-bottom-color: #eef2f7; }
+.btn { font-weight: 500; border-radius: 8px; }
+
+/* ---------- Buttons: always centre the label vertically ----------
+   Many pages give buttons a fixed height with `padding: 0`; as inline-block
+   the Khmer label then sat at the top and its upper vowels were clipped. */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.5;
+    white-space: nowrap;
+}
+.btn-block { display: flex; width: 100%; }
+
+/* ---------- Select2: arrow was pushed below taller boxes ---------- */
+.select2-container--bootstrap4 .select2-selection--single {
+    display: flex;
+    align-items: center;
+    padding: 0 2rem 0 .75rem;
+}
+.select2-container--bootstrap4 .select2-selection--single .select2-selection__rendered {
+    flex: 1;
+    min-width: 0;
+    padding-left: 0 !important;
+    line-height: 1.6 !important;
+}
+.select2-container--bootstrap4 .select2-selection--single .select2-selection__arrow {
+    top: 0 !important;
+    height: 100% !important;
+}
+
+/* ---------- Khmer text needs a little more line height ---------- */
+p, li, label, .form-text, small { line-height: 1.7; }
+.badge { font-weight: 600; }

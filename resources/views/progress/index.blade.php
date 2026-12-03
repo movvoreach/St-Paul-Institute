@@ -31,7 +31,7 @@
         </div>
 
         <div class="lms-card">
-            <div class="lms-card-head"><h3><i class="fas fa-layer-group text-success mr-1"></i> វគ្គសិក្សាទាំងអស់</h3></div>
+            <div class="lms-card-head"><h3><i class="fas fa-layer-group text-primary mr-1"></i> វគ្គសិក្សាទាំងអស់</h3></div>
             @if ($rows->isEmpty())
                 <div class="lms-empty"><i class="fas fa-chart-line"></i>មិនទាន់មានការចុះឈ្មោះទេ។</div>
             @else
@@ -73,7 +73,7 @@
         </div>
 
         <div class="lms-card">
-            <div class="lms-card-head"><h3><i class="fas fa-users text-success mr-1"></i> និស្សិតក្នុងវគ្គ</h3></div>
+            <div class="lms-card-head"><h3><i class="fas fa-users text-primary mr-1"></i> និស្សិតក្នុងវគ្គ</h3></div>
             @if ($students->isEmpty())
                 <div class="lms-empty"><i class="fas fa-user-slash"></i>មិនមាននិស្សិតក្នុងវគ្គនេះទេ។</div>
             @else

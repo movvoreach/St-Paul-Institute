@@ -4,9 +4,9 @@
 
 <style>
     :root {
-        --school-green: #10b981;
-        --school-green-dark: #047857;
-        --school-green-soft: #ecfdf5;
+        --school-green: #1584c4;
+        --school-green-dark: #045280;
+        --school-green-soft: #eef7fc;
         --school-border: #e5e7eb;
         --school-text: #374151;
         --school-muted: #6b7280;
@@ -87,7 +87,7 @@
         width: 32px;
         height: 32px;
         object-fit: cover;
-        border: 2px solid #d1fae5;
+        border: 2px solid #d6ecf8;
     }
 
     .school-user-name {

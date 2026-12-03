@@ -10,23 +10,24 @@
     <!-- Theme style -->
     <link rel="stylesheet" href="{{ asset('backend/dist/css/adminlte.min.css') }}">
     <!-- Custom Font for Khmer -->
-    <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@400;700&family=Moul&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ asset('backend/dist/css/khmer-font.css') }}?v={{ filemtime(public_path('backend/dist/css/khmer-font.css')) }}">
 
     <style>
         /* =====================================================
            1. VARIABLES (Light Green palette)
         ===================================================== */
         :root {
-            --green-50:  #F0FDF4;
-            --green-100: #DCFCE7;
-            --green-200: #BBF7D0;
-            --green-300: #86EFAC;
-            --green-400: #4ADE80;
-            --green-500: #22C55E;
-            --green-600: #16A34A;
-            --green-700: #15803D;
-            --green-800: #166534;
-            --green-900: #14532D;
+            --green-50:  #eef7fc;
+            --green-100: #d6ecf8;
+            --green-200: #a9d6ef;
+            --green-300: #a9d6ef;
+            --green-400: #1584c4;
+            --green-500: #1584c4;
+            --green-600: #0568a0;
+            --green-700: #045280;
+            --green-800: #0a3d63;
+            --green-900: #0c1e5b;
             --danger:    #EF4444;
 
             /* Replace this image to change the background (1920x1080 .webp) */
@@ -47,7 +48,7 @@
             align-items: center;
             justify-content: center;
 
-            font-family: 'Battambang', sans-serif;
+            font-family: 'Inter', 'Khmer OS Siemreap', 'Kantumruy Pro', system-ui, sans-serif;
             color: var(--green-900);
 
             background-color: var(--green-50);            /* fallback */
@@ -116,7 +117,7 @@
             margin: 0 0 6px;
             text-align: center;
             color: var(--green-900);
-            font-family: 'Khmer OS Muol', 'Moul', 'Battambang', sans-serif;
+            font-family: 'Kantumruy Pro', 'Inter', sans-serif;
             font-size: 1.5rem;
             font-weight: 700;
             line-height: 1.6;
@@ -176,7 +177,7 @@
         .input-wrap .form-control:focus {
             background-color: var(--green-50);
             border-color: var(--green-400);
-            box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.3);
+            box-shadow: 0 0 0 3px rgba(21, 132, 196, 0.3);
             outline: none;
         }
 
@@ -225,7 +226,7 @@
             background: var(--green-600);
             color: #fff;
             transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(22, 163, 74, 0.35);
+            box-shadow: 0 8px 20px rgba(5, 104, 160, 0.35);
         }
 
         .btn-login:active {
@@ -319,7 +320,7 @@
         <button type="submit" class="btn btn-login btn-block">ចូល</button>
     </form>
 
-    <div style="margin-top: 24px; padding-top: 18px; border-top: 1px dashed rgba(22, 163, 74, 0.3);">
+    <div style="margin-top: 24px; padding-top: 18px; border-top: 1px dashed rgba(5, 104, 160, 0.3);">
         <div style="font-size: 12px; font-weight: 700; color: var(--green-800); margin-bottom: 10px; text-align: center;">
             ⚡ ជ្រើសរើសគណនីសាកល្បង (Demo Quick Login)
         </div>

@@ -17,8 +17,8 @@
         width: 46px;
         height: 46px;
         border-radius: 12px;
-        background: #ecfdf5;
-        color: #16a34a;
+        background: #eef7fc;
+        color: #0568a0;
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -53,7 +53,7 @@
     }
 
     .students-page-header .breadcrumb-item.active {
-        color: #16a34a;
+        color: #0568a0;
         font-weight: 600;
     }
 
@@ -109,8 +109,8 @@
     }
 
     .students-card .card-body .form-control:focus {
-        border-color: #16a34a;
-        box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.12);
+        border-color: #0568a0;
+        box-shadow: 0 0 0 3px rgba(5, 104, 160, 0.12);
         outline: none;
     }
 
@@ -135,19 +135,19 @@
     }
 
     .btn-save-student {
-        background: #16a34a;
+        background: #0568a0;
         border: none;
         color: #fff;
         font-weight: 600;
         font-size: 0.85rem;
         padding: 0.6rem 1.4rem;
         border-radius: 10px;
-        box-shadow: 0 2px 6px rgba(22, 163, 74, 0.25);
+        box-shadow: 0 2px 6px rgba(5, 104, 160, 0.25);
         transition: background 0.15s ease, transform 0.1s ease;
     }
 
     .btn-save-student:hover {
-        background: #15803d;
+        background: #045280;
         color: #fff;
         transform: translateY(-1px);
     }
@@ -212,7 +212,7 @@
 <div class="card students-card">
     <div class="card-header">
         <h3 class="card-title mb-0">
-            <i class="fas fa-id-card" style="color:#16a34a;"></i>
+            <i class="fas fa-id-card" style="color:#0568a0;"></i>
             ព័ត៌មាននិស្សិត
         </h3>
     </div>

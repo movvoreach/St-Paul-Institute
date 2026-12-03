@@ -1,0 +1,36 @@
+/* =====================================================================
+   Khmer OS Siemreap — self-hosted, with corrected vertical metrics.
+
+   The font's own metrics (ascent 2500 / descent 1200 on a 2048 em) make
+   every line box ~181% of the font size, so Khmer text sat off-centre and
+   got clipped in fixed-height buttons and inputs. The overrides keep the
+   same ascent:descent ratio but shrink the box to ~145%.
+
+   unicode-range limits it to Khmer characters: Latin text keeps Inter.
+   Declaring the family as "Khmer OS Siemreap" also applies the fix when
+   the font is installed locally on the user's computer.
+   ===================================================================== */
+@font-face {
+    font-family: "Khmer OS Siemreap";
+    src: local("Khmer OS Siemreap"), local("KhmerOSSiemreap"),
+         url("../fonts/siemreap.ttf") format("truetype");
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+    ascent-override: 98%;
+    descent-override: 47%;
+    line-gap-override: 0%;
+    unicode-range: U+1780-17FF, U+19E0-19FF, U+200B-200D, U+25CC;
+}
+
+/* Siemreap has no bold. Instead of letting the browser smear a fake bold,
+   bold Khmer text (weight 500+) under the same family name uses Kantumruy Pro,
+   which has real weights. Self-hosted Khmer subset of the variable font. */
+@font-face {
+    font-family: "Khmer OS Siemreap";
+    src: url("../fonts/kantumruy-pro-khmer.woff2") format("woff2");
+    font-weight: 500 700;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+1780-17FF, U+19E0-19FF, U+200B-200D, U+25CC;
+}

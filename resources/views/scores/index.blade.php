@@ -74,7 +74,7 @@
         @if ($tab === 'gradebook')
             <div class="lms-card">
                 <div class="lms-card-head">
-                    <h3><i class="fas fa-table text-success mr-1"></i> {{ $course->course_code }} · {{ $course->course_name }}</h3>
+                    <h3><i class="fas fa-table text-primary mr-1"></i> {{ $course->course_code }} · {{ $course->course_name }}</h3>
                     <span class="lms-muted"><i class="fas fa-info-circle"></i> ពិន្ទុសរុប = កិច្ចការ 40% + តេស្ត 40% + វត្តមាន 20%</span>
                 </div>
                 @if ($rows->isEmpty())
@@ -133,7 +133,7 @@
         @else
             <div class="lms-card">
                 <div class="lms-card-head">
-                    <h3><i class="fas fa-pen text-success mr-1"></i> កិច្ចការរង់ចាំដាក់ពិន្ទុ <span class="lms-code ml-1">{{ $queue->count() }}</span></h3>
+                    <h3><i class="fas fa-pen text-primary mr-1"></i> កិច្ចការរង់ចាំដាក់ពិន្ទុ <span class="lms-code ml-1">{{ $queue->count() }}</span></h3>
                 </div>
                 <div class="lms-card-body">
                     @unless ($canGrade)

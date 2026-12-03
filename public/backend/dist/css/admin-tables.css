@@ -76,9 +76,9 @@
 
 .content-wrapper .dataTables_wrapper .dataTables_filter input:focus,
 .content-wrapper .dataTables_wrapper .dataTables_length select:focus {
-    border-color: #86efac;
+    border-color: #a9d6ef;
     background-color: #fff;
-    box-shadow: 0 0 0 4px rgba(22, 163, 74, .12);
+    box-shadow: 0 0 0 4px rgba(5, 104, 160, .12);
     outline: 0;
 }
 
@@ -109,12 +109,12 @@
     background: #fff;
     transition: all .15s ease;
 }
-.content-wrapper .dataTables_wrapper .dataTables_paginate .page-link:hover { border-color: #86efac; color: #15803d; background: #f0fdf4; }
+.content-wrapper .dataTables_wrapper .dataTables_paginate .page-link:hover { border-color: #a9d6ef; color: #045280; background: #eef7fc; }
 .content-wrapper .dataTables_wrapper .dataTables_paginate .page-item.active .page-link {
-    border-color: #16a34a;
-    background: linear-gradient(135deg, #22c55e, #15803d);
+    border-color: #0568a0;
+    background: linear-gradient(135deg, #1584c4, #045280);
     color: #fff;
-    box-shadow: 0 6px 14px -8px rgba(22, 163, 74, .9);
+    box-shadow: 0 6px 14px -8px rgba(5, 104, 160, .9);
 }
 .content-wrapper .dataTables_wrapper .dataTables_paginate .page-item.disabled .page-link { color: #cbd5e1; background: #fff; border-color: #f1f5f9; }
 
@@ -137,9 +137,9 @@
     opacity: .3 !important;
     color: #64748b;
 }
-.content-wrapper table.dataTable thead > tr > th.sorting_asc::after { content: "↑" !important; opacity: 1 !important; color: #16a34a; }
-.content-wrapper table.dataTable thead > tr > th.sorting_desc::after { content: "↓" !important; opacity: 1 !important; color: #16a34a; }
-.content-wrapper table.dataTable thead > tr > th:is(.sorting_asc, .sorting_desc) { color: #15803d !important; }
+.content-wrapper table.dataTable thead > tr > th.sorting_asc::after { content: "↑" !important; opacity: 1 !important; color: #0568a0; }
+.content-wrapper table.dataTable thead > tr > th.sorting_desc::after { content: "↓" !important; opacity: 1 !important; color: #0568a0; }
+.content-wrapper table.dataTable thead > tr > th:is(.sorting_asc, .sorting_desc) { color: #045280 !important; }
 .content-wrapper table.dataTable thead > tr > th.sorting:hover::after { opacity: .7 !important; }
 
 .content-wrapper table.dataTable { margin-top: 0 !important; margin-bottom: 0 !important; }
