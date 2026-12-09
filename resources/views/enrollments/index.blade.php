@@ -268,10 +268,16 @@
 <div class="card card-premium">
     <div class="card-header d-flex align-items-center">
         <h3 class="card-title mb-0">បញ្ជីការចុះឈ្មោះ</h3>
-        <button type="button" class="btn btn-premium-primary text-white ml-auto" data-toggle="modal" data-target="#createModal">
+        @perm('enrollments.create')
+        <button type="button" class="btn btn-outline-primary ml-auto mr-2" data-toggle="modal" data-target="#classModal">
+            <i class="fas fa-users mr-1"></i>
+            ចុះឈ្មោះទាំងថ្នាក់ (Enroll a class)
+        </button>
+        <button type="button" class="btn btn-premium-primary text-white" data-toggle="modal" data-target="#createModal">
             <i class="fas fa-plus mr-1"></i>
             បង្កើតថ្មី
         </button>
+        @endperm
     </div>
     <div class="card-body">
         <div class="table-responsive">
@@ -397,6 +403,50 @@
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-dismiss="modal">បិទ</button>
                     <button type="submit" class="btn btn-premium-primary text-white">រក្សាទុក</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Enroll a whole class -->
+<div class="modal fade modal-premium" id="classModal" tabindex="-1" role="dialog" aria-labelledby="classModalLabel" aria-hidden="true">
+    <div class="modal-dialog" role="document">
+        <form action="{{ route('enrollments.store_class') }}" method="POST">
+            @csrf
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="classModalLabel">ចុះឈ្មោះទាំងថ្នាក់ (Enroll a class)</h5>
+                    <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+                </div>
+                <div class="modal-body">
+                    <p class="text-muted small mb-3">និស្សិតទាំងអស់ក្នុងថ្នាក់នឹងត្រូវចុះឈ្មោះក្នុងវគ្គសិក្សា។ អ្នកដែលបានចុះឈ្មោះរួចនឹងត្រូវរំលង។</p>
+                    <div class="form-group">
+                        <label>ថ្នាក់ (Class) <span class="text-danger">*</span></label>
+                        <select name="class_room_id" class="form-control" required>
+                            <option value="">-- ជ្រើសរើសថ្នាក់ --</option>
+                            @foreach($classRooms as $room)
+                                <option value="{{ $room->class_room_id }}">{{ $room->room_code }} — {{ $room->room_name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>វគ្គសិក្សា (Course) <span class="text-danger">*</span></label>
+                        <select name="course_id" class="form-control" required>
+                            <option value="">-- ជ្រើសរើសវគ្គសិក្សា --</option>
+                            @foreach($courses as $course)
+                                <option value="{{ $course->course_id }}">{{ $course->course_name }} ({{ $course->course_code }})</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>កាលបរិច្ឆេទចុះឈ្មោះ <span class="text-danger">*</span></label>
+                        <input type="date" name="enrollment_date" class="form-control" value="{{ date('Y-m-d') }}" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-dismiss="modal">បិទ</button>
+                    <button type="submit" class="btn btn-premium-primary text-white">ចុះឈ្មោះ</button>
                 </div>
             </div>
         </form>

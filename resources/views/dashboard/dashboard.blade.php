@@ -24,6 +24,16 @@
     $maxEnrollments    = $maxEnrollments ?? 1;
     $recentCourses     = $recentCourses ?? collect();
     $recentStudents    = $recentStudents ?? collect();
+    $dashRole          = $dashRole ?? 'admin';
+    $isTeacherView     = $dashRole === 'teacher';
+    $totalHomework     = $totalHomework ?? 0;
+    $totalQuizzes      = $totalQuizzes ?? 0;
+    $toGrade           = $toGrade ?? 0;
+
+    /* Show a link only when the signed-in user may open it (no 403 pages). */
+    $permSet = auth()->user()?->permissions() ?? [];
+    $permSet = $permSet instanceof \Illuminate\Support\Collection ? $permSet->all() : (array) $permSet;
+    $can = fn (string ...$perms) => (bool) array_intersect($perms, $permSet);
 
     /* Initials for avatar bubbles - multi-byte safe for Khmer names. */
     $initialsOf = function ($name) {
@@ -85,7 +95,7 @@
             'at'      => $enrollment->enrollment_date
                 ? \Carbon\Carbon::parse($enrollment->enrollment_date)
                 : $enrollment->created_at,
-            'url'     => route('enrollments.index'),
+            'url'     => $can('enrollments.view') ? route('enrollments.index') : null,
         ]);
     }
 
@@ -97,7 +107,7 @@
             'message' => 'សិស្សថ្មីត្រូវបានចុះឈ្មោះក្នុងប្រព័ន្ធ',
             'subject' => $student->student_code ?? '',
             'at'      => $student->created_at,
-            'url'     => route('students.index'),
+            'url'     => $can('students.view') ? route('students.index') : null,
         ]);
     }
 
@@ -109,7 +119,7 @@
             'message' => 'វគ្គសិក្សាថ្មីត្រូវបានបង្កើត',
             'subject' => $course->course_code ?? '',
             'at'      => $course->created_at,
-            'url'     => route('courses.index'),
+            'url'     => $can('courses.view') ? route('courses.modules.index', $course->course_id) : null,
         ]);
     }
 
@@ -119,18 +129,11 @@
         ->take(6)
         ->values();
 
-    /* Chart payloads - built only from values the controller provides. */
-    $popularChartLabels = $popularCourses->pluck('course_name')->all();
-    $popularChartValues = $popularCourses->pluck('enrollments_count')
-        ->map(fn ($count) => (int) $count)
-        ->all();
-    $popularChartColors = array_slice(
-        ['#0568a0', '#17a2b8', '#28a745', '#ffc107', '#fd7e14', '#6f42c1'],
-        0,
-        max(count($popularChartLabels), 1)
-    );
-    $completedRate = min(100, max(0, $completionRate));
-    $remainingRate = max(0, 100 - $completedRate);
+    /* Completion figures - real counts, not only a percentage. */
+    $completedRate        = min(100, max(0, $completionRate));
+    $remainingRate        = max(0, 100 - $completedRate);
+    $completedEnrollments = (int) ($completedEnrollments ?? round($totalEnrollments * $completedRate / 100));
+    $openEnrollments      = max(0, $totalEnrollments - $completedEnrollments);
 @endphp
 
 @section('content')
@@ -138,10 +141,19 @@
     <div class="container-fluid px-0">
         <div class="row mb-2 align-items-center">
             <div class="col-sm-7">
-                <h1 class="mb-1 font-weight-bold">ផ្ទាំងគ្រប់គ្រងព័ត៌មានទូទៅ</h1>
-                <p class="text-muted mb-0">ទិដ្ឋភាពទូទៅជាក់ស្តែងនៃប្រព័ន្ធគ្រប់គ្រងការសិក្សា (Real-time system overview)</p>
+                @if($isTeacherView)
+                    <h1 class="mb-1 font-weight-bold">សួស្តី {{ auth()->user()->name }}</h1>
+                    <p class="text-muted mb-0">ទិដ្ឋភាពទូទៅនៃវគ្គសិក្សាដែលអ្នកបង្រៀន (Your teaching overview)</p>
+                @else
+                    <h1 class="mb-1 font-weight-bold">ផ្ទាំងគ្រប់គ្រងព័ត៌មានទូទៅ</h1>
+                    <p class="text-muted mb-0">ទិដ្ឋភាពទូទៅជាក់ស្តែងនៃប្រព័ន្ធគ្រប់គ្រងការសិក្សា (Real-time system overview)</p>
+                @endif
             </div>
             <div class="col-sm-5">
+                <span class="role-chip role-chip-{{ $dashRole }}">
+                    <i class="fas {{ $isTeacherView ? 'fa-chalkboard-teacher' : 'fa-user-shield' }}" aria-hidden="true"></i>
+                    {{ $isTeacherView ? 'គ្រូបង្រៀន · Teacher' : 'អ្នកគ្រប់គ្រង · Administrator' }}
+                </span>
                 <ol class="breadcrumb float-sm-right mb-0">
                     <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">Home</a></li>
                     <li class="breadcrumb-item active">Dashboard</li>
@@ -151,135 +163,82 @@
     </div>
 </section>
 {{-- ======================= KEY STATISTICS ======================= --}}
+@php
+    $kpis = $isTeacherView
+        ? [
+            ['icon' => 'fa-book-open', 'tone' => 'info', 'kh' => 'វគ្គសិក្សារបស់ខ្ញុំ', 'en' => 'My Courses', 'value' => $totalCourses,
+             'perm' => 'courses.view', 'route' => 'courses.index', 'more' => 'មើលវគ្គសិក្សា'],
+            ['icon' => 'fa-user-graduate', 'tone' => 'warning', 'kh' => 'សិស្សរបស់ខ្ញុំ', 'en' => 'My Students', 'value' => $totalStudents,
+             'perm' => 'students.view', 'route' => 'students.index', 'more' => 'មើលបញ្ជីសិស្ស'],
+            ['icon' => 'fa-user-check', 'tone' => 'primary', 'kh' => 'ការចុះឈ្មោះ', 'en' => 'Enrollments', 'value' => $totalEnrollments,
+             'perm' => 'attendance.view', 'route' => 'attendances.index', 'more' => 'កត់វត្តមាន'],
+            ['icon' => 'fa-clipboard-check', 'tone' => 'danger', 'kh' => 'កិច្ចការរង់ចាំដាក់ពិន្ទុ', 'en' => 'Homework to Grade', 'value' => $toGrade,
+             'perm' => 'grades.view', 'route' => 'scores.index', 'more' => 'ដាក់ពិន្ទុ'],
+        ]
+        : [
+            ['icon' => 'fa-user-graduate', 'tone' => 'warning', 'kh' => 'សិស្សសរុប', 'en' => 'Total Students', 'value' => $totalStudents,
+             'perm' => 'students.view', 'route' => 'students.index', 'more' => 'មើលបញ្ជីសិស្ស'],
+            ['icon' => 'fa-chalkboard-teacher', 'tone' => 'danger', 'kh' => 'គ្រូបង្រៀនសរុប', 'en' => 'Total Teachers', 'value' => $totalTeachers,
+             'perm' => 'instructors.view', 'route' => 'teachers.index', 'more' => 'មើលបញ្ជីគ្រូ'],
+            ['icon' => 'fa-book-open', 'tone' => 'info', 'kh' => 'វគ្គសិក្សាសរុប', 'en' => 'Total Courses', 'value' => $totalCourses,
+             'perm' => 'courses.view', 'route' => 'courses.index', 'more' => 'មើលវគ្គសិក្សា'],
+            ['icon' => 'fa-user-check', 'tone' => 'primary', 'kh' => 'ការចុះឈ្មោះរៀន', 'en' => 'Enrollments', 'value' => $totalEnrollments,
+             'perm' => 'enrollments.view', 'route' => 'enrollments.index', 'more' => 'គ្រប់គ្រងការចុះឈ្មោះ'],
+        ];
+
+    $miniStats = $isTeacherView
+        ? [
+            ['icon' => 'fa-check-circle', 'tone' => 'success', 'kh' => 'វគ្គសកម្ម', 'en' => 'Active Courses', 'value' => $activeCourses, 'perm' => 'courses.view', 'route' => 'courses.index'],
+            ['icon' => 'fa-layer-group', 'tone' => 'info', 'kh' => 'ម៉ូឌុល', 'en' => 'Modules', 'value' => $totalModules, 'perm' => 'courses.view', 'route' => 'courses.index'],
+            ['icon' => 'fa-play-circle', 'tone' => 'primary', 'kh' => 'មេរៀន', 'en' => 'Lessons', 'value' => $totalLessons, 'perm' => 'courses.view', 'route' => 'courses.index'],
+            ['icon' => 'fa-tasks', 'tone' => 'warning', 'kh' => 'កិច្ចការផ្ទះ', 'en' => 'Homework', 'value' => $totalHomework, 'perm' => null, 'route' => null],
+            ['icon' => 'fa-question-circle', 'tone' => 'secondary', 'kh' => 'កម្រងសំណួរ', 'en' => 'Quizzes', 'value' => $totalQuizzes, 'perm' => null, 'route' => null],
+            ['icon' => 'fa-graduation-cap', 'tone' => 'danger', 'kh' => 'អត្រាបញ្ចប់', 'en' => 'Completion', 'value' => $completionRate . '%', 'perm' => 'progress.view', 'route' => 'scores.index'],
+        ]
+        : [
+            ['icon' => 'fa-check-circle', 'tone' => 'success', 'kh' => 'វគ្គសកម្ម', 'en' => 'Active Courses', 'value' => $activeCourses, 'perm' => 'courses.view', 'route' => 'courses.index'],
+            ['icon' => 'fa-play-circle', 'tone' => 'primary', 'kh' => 'មេរៀន', 'en' => 'Lessons', 'value' => $totalLessons, 'perm' => 'courses.view', 'route' => 'courses.index'],
+            ['icon' => 'fa-layer-group', 'tone' => 'info', 'kh' => 'ម៉ូឌុល', 'en' => 'Modules', 'value' => $totalModules, 'perm' => 'courses.view', 'route' => 'courses.index'],
+            ['icon' => 'fa-tags', 'tone' => 'warning', 'kh' => 'ប្រភេទវគ្គ', 'en' => 'Categories', 'value' => $totalCategories, 'perm' => 'categories.view', 'route' => 'course-categories.index'],
+            ['icon' => 'fa-university', 'tone' => 'secondary', 'kh' => 'មហាវិទ្យាល័យ', 'en' => 'Faculties', 'value' => $totalFaculties, 'perm' => 'academics.view', 'route' => 'faculties.index'],
+            ['icon' => 'fa-sitemap', 'tone' => 'danger', 'kh' => 'ដេប៉ាតឺម៉ង់', 'en' => 'Departments', 'value' => $totalDepartments, 'perm' => 'academics.view', 'route' => 'departments.index'],
+        ];
+@endphp
 <div class="row">
-    <div class="col-xl-3 col-md-6">
-        <div class="card dash-card kpi-card h-100">
-            <div class="card-body">
-                <div class="kpi-head">
-                    <span class="kpi-icon kpi-icon-warning"><i class="fas fa-user-graduate" aria-hidden="true"></i></span>
+    @foreach($kpis as $kpi)
+        <div class="col-xl-3 col-md-6">
+            <div class="card dash-card kpi-card h-100">
+                <div class="card-body kpi-body">
                     <span class="kpi-titles">
-                        <span class="kpi-label">សិស្សសរុប</span>
-                        <span class="kpi-label-en">Total Students</span>
+                        <span class="kpi-label">{{ $kpi['kh'] }}</span>
+                        <span class="kpi-label-en">{{ $kpi['en'] }}</span>
+                        <span class="kpi-value">{{ number_format($kpi['value']) }}</span>
                     </span>
+                    <span class="kpi-icon kpi-icon-{{ $kpi['tone'] }}"><i class="fas {{ $kpi['icon'] }}" aria-hidden="true"></i></span>
                 </div>
-                <p class="kpi-value">{{ number_format($totalStudents) }}</p>
+                @if($can($kpi['perm']))
+                    <a href="{{ route($kpi['route']) }}" class="kpi-footer">
+                        {{ $kpi['more'] }} <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                    </a>
+                @endif
             </div>
-            <a href="{{ route('students.index') }}" class="kpi-footer">
-                មើលបញ្ជីសិស្ស <i class="fas fa-arrow-right" aria-hidden="true"></i>
-            </a>
         </div>
-    </div>
-
-    <div class="col-xl-3 col-md-6">
-        <div class="card dash-card kpi-card h-100">
-            <div class="card-body">
-                <div class="kpi-head">
-                    <span class="kpi-icon kpi-icon-danger"><i class="fas fa-chalkboard-teacher" aria-hidden="true"></i></span>
-                    <span class="kpi-titles">
-                        <span class="kpi-label">គ្រូបង្រៀនសរុប</span>
-                        <span class="kpi-label-en">Total Teachers</span>
-                    </span>
-                </div>
-                <p class="kpi-value">{{ number_format($totalTeachers) }}</p>
-            </div>
-            <a href="{{ route('teachers.index') }}" class="kpi-footer">
-                មើលបញ្ជីគ្រូ <i class="fas fa-arrow-right" aria-hidden="true"></i>
-            </a>
-        </div>
-    </div>
-
-    <div class="col-xl-3 col-md-6">
-        <div class="card dash-card kpi-card h-100">
-            <div class="card-body">
-                <div class="kpi-head">
-                    <span class="kpi-icon kpi-icon-info"><i class="fas fa-book-open" aria-hidden="true"></i></span>
-                    <span class="kpi-titles">
-                        <span class="kpi-label">វគ្គសិក្សាសរុប</span>
-                        <span class="kpi-label-en">Total Courses</span>
-                    </span>
-                </div>
-                <p class="kpi-value">{{ number_format($totalCourses) }}</p>
-            </div>
-            <a href="{{ route('courses.index') }}" class="kpi-footer">
-                មើលវគ្គសិក្សា <i class="fas fa-arrow-right" aria-hidden="true"></i>
-            </a>
-        </div>
-    </div>
-
-    <div class="col-xl-3 col-md-6">
-        <div class="card dash-card kpi-card h-100">
-            <div class="card-body">
-                <div class="kpi-head">
-                    <span class="kpi-icon kpi-icon-primary"><i class="fas fa-user-check" aria-hidden="true"></i></span>
-                    <span class="kpi-titles">
-                        <span class="kpi-label">ការចុះឈ្មោះរៀន</span>
-                        <span class="kpi-label-en">Enrollments</span>
-                    </span>
-                </div>
-                <p class="kpi-value">{{ number_format($totalEnrollments) }}</p>
-            </div>
-            <a href="{{ route('enrollments.index') }}" class="kpi-footer">
-                គ្រប់គ្រងការចុះឈ្មោះ <i class="fas fa-arrow-right" aria-hidden="true"></i>
-            </a>
-        </div>
-    </div>
+    @endforeach
 </div>
 {{-- ======================= SECONDARY METRICS ======================= --}}
 <div class="row">
-    <div class="col-xl-2 col-md-4 col-6">
-        <a href="{{ route('courses.index') }}" class="mini-stat h-100">
-            <span class="mini-stat-icon text-success bg-success-soft"><i class="fas fa-check-circle" aria-hidden="true"></i></span>
-            <span class="mini-stat-body">
-                <span class="mini-stat-value">{{ number_format($activeCourses) }}</span>
-                <span class="mini-stat-label">វគ្គសកម្ម <em>Active Courses</em></span>
-            </span>
-        </a>
-    </div>
-    <div class="col-xl-2 col-md-4 col-6">
-        <a href="{{ route('lessons.create') }}" class="mini-stat h-100">
-            <span class="mini-stat-icon text-primary bg-primary-soft"><i class="fas fa-play-circle" aria-hidden="true"></i></span>
-            <span class="mini-stat-body">
-                <span class="mini-stat-value">{{ number_format($totalLessons) }}</span>
-                <span class="mini-stat-label">មេរៀន <em>Lessons</em></span>
-            </span>
-        </a>
-    </div>
-    <div class="col-xl-2 col-md-4 col-6">
-        <a href="{{ route('courses.index') }}" class="mini-stat h-100">
-            <span class="mini-stat-icon text-info bg-info-soft"><i class="fas fa-layer-group" aria-hidden="true"></i></span>
-            <span class="mini-stat-body">
-                <span class="mini-stat-value">{{ number_format($totalModules) }}</span>
-                <span class="mini-stat-label">ម៉ូឌុល <em>Modules</em></span>
-            </span>
-        </a>
-    </div>
-    <div class="col-xl-2 col-md-4 col-6">
-        <a href="{{ route('course-categories.index') }}" class="mini-stat h-100">
-            <span class="mini-stat-icon text-warning bg-warning-soft"><i class="fas fa-tags" aria-hidden="true"></i></span>
-            <span class="mini-stat-body">
-                <span class="mini-stat-value">{{ number_format($totalCategories) }}</span>
-                <span class="mini-stat-label">ប្រភេទវគ្គ <em>Categories</em></span>
-            </span>
-        </a>
-    </div>
-    <div class="col-xl-2 col-md-4 col-6">
-        <a href="{{ route('faculties.index') }}" class="mini-stat h-100">
-            <span class="mini-stat-icon text-secondary bg-secondary-soft"><i class="fas fa-university" aria-hidden="true"></i></span>
-            <span class="mini-stat-body">
-                <span class="mini-stat-value">{{ number_format($totalFaculties) }}</span>
-                <span class="mini-stat-label">មហាវិទ្យាល័យ <em>Faculties</em></span>
-            </span>
-        </a>
-    </div>
-    <div class="col-xl-2 col-md-4 col-6">
-        <a href="{{ route('departments.index') }}" class="mini-stat h-100">
-            <span class="mini-stat-icon text-danger bg-danger-soft"><i class="fas fa-sitemap" aria-hidden="true"></i></span>
-            <span class="mini-stat-body">
-                <span class="mini-stat-value">{{ number_format($totalDepartments) }}</span>
-                <span class="mini-stat-label">ដេប៉ាតឺម៉ង់ <em>Departments</em></span>
-            </span>
-        </a>
-    </div>
+    @foreach($miniStats as $stat)
+        @php $statLink = $stat['route'] && $can($stat['perm']) ? route($stat['route']) : null; @endphp
+        <div class="col-xl-2 col-md-4 col-6">
+            <{{ $statLink ? 'a' : 'div' }} @if($statLink) href="{{ $statLink }}" @endif class="mini-stat h-100">
+                <span class="mini-stat-icon text-{{ $stat['tone'] }} bg-{{ $stat['tone'] }}-soft"><i class="fas {{ $stat['icon'] }}" aria-hidden="true"></i></span>
+                <span class="mini-stat-body">
+                    <span class="mini-stat-value">{{ is_numeric($stat['value']) ? number_format($stat['value']) : $stat['value'] }}</span>
+                    <span class="mini-stat-label">{{ $stat['kh'] }} <em>{{ $stat['en'] }}</em></span>
+                </span>
+            </{{ $statLink ? 'a' : 'div' }}>
+        </div>
+    @endforeach
 </div>
 {{-- ======================= CHARTS ======================= --}}
 <div class="row">
@@ -288,17 +247,47 @@
             <div class="dash-card-header">
                 <h3 class="dash-card-title">
                     <i class="fas fa-chart-bar text-primary" aria-hidden="true"></i>
-                    វគ្គសិក្សាពេញនិយម (Top Courses by Enrollments)
+                    {{ $isTeacherView ? 'សិស្សក្នុងវគ្គរបស់ខ្ញុំ (Students per Course)' : 'វគ្គសិក្សាពេញនិយម (Top Courses by Enrollments)' }}
                 </h3>
+                @if($can('courses.view'))
                 <a href="{{ route('courses.index') }}" class="btn btn-sm btn-outline-primary">
                     <i class="fas fa-list mr-1" aria-hidden="true"></i>ទាំងអស់ (All)
                 </a>
+                @endif
             </div>
             <div class="card-body">
                 @if(count($popularCourses) > 0)
-                    <div class="chart-box chart-box-lg">
-                        <canvas id="popularCoursesChart" role="img" aria-label="ការចុះឈ្មោះតាមវគ្គសិក្សា"></canvas>
-                    </div>
+                    @php $popularTotal = max(1, (int) $popularCourses->sum('enrollments_count')); @endphp
+                    <ol class="rank-list">
+                        @foreach($popularCourses as $i => $course)
+                            @php
+                                $count = (int) $course->enrollments_count;
+                                $width = $maxEnrollments > 0 ? round($count / $maxEnrollments * 100) : 0;
+                            @endphp
+                            <li class="rank-item">
+                                <span class="rank-no {{ $i === 0 ? 'rank-no-top' : '' }}">{{ $i + 1 }}</span>
+                                <div class="rank-main">
+                                    <div class="rank-row">
+                                        @if($can('courses.view'))
+                                            <a href="{{ route('courses.modules.index', $course->course_id) }}" class="rank-name" title="{{ $course->course_name }}">{{ $course->course_name }}</a>
+                                        @else
+                                            <span class="rank-name" title="{{ $course->course_name }}">{{ $course->course_name }}</span>
+                                        @endif
+                                        <span class="rank-count">
+                                            <strong>{{ number_format($count) }}</strong>
+                                            <small>នាក់ · {{ round($count / $popularTotal * 100) }}%</small>
+                                        </span>
+                                    </div>
+                                    <div class="rank-track" role="presentation">
+                                        <span class="rank-bar" style="width: {{ max($width, $count > 0 ? 2 : 0) }}%"></span>
+                                    </div>
+                                    @if(! empty($course->course_code))
+                                        <small class="rank-code">{{ $course->course_code }}</small>
+                                    @endif
+                                </div>
+                            </li>
+                        @endforeach
+                    </ol>
                 @else
                     <div class="empty-state">
                         <i class="fas fa-chart-bar d-block mb-2"></i>
@@ -326,18 +315,21 @@
                             <span class="chart-center-label">បានបញ្ចប់</span>
                         </div>
                     </div>
-                    <div class="chart-legend mt-3">
-                        <span class="chart-legend-item">
-                            <i class="fas fa-circle text-success" aria-hidden="true"></i>
-                            បានបញ្ចប់ <strong>{{ $completedRate }}%</strong>
-                        </span>
-                        <span class="chart-legend-item">
-                            <i class="fas fa-circle text-muted" aria-hidden="true"></i>
-                            កំពុងសិក្សា <strong>{{ $remainingRate }}%</strong>
-                        </span>
+                    <div class="split-stats mt-3">
+                        <div class="split-stat">
+                            <span class="split-dot split-dot-done"></span>
+                            <span class="split-label">បានបញ្ចប់ <em>Completed</em></span>
+                            <span class="split-value">{{ number_format($completedEnrollments) }} <small>({{ $completedRate }}%)</small></span>
+                        </div>
+                        <div class="split-stat">
+                            <span class="split-dot split-dot-open"></span>
+                            <span class="split-label">មិនទាន់បញ្ចប់ <em>Not completed</em></span>
+                            <span class="split-value">{{ number_format($openEnrollments) }} <small>({{ $remainingRate }}%)</small></span>
+                        </div>
                     </div>
-                    <p class="dash-note mb-0 mt-3">
-                        គិតលើការចុះឈ្មោះសរុប {{ number_format($totalEnrollments) }} ក្នុងប្រព័ន្ធ។
+                    <p class="dash-note mb-0 mt-auto pt-3">
+                        <i class="fas fa-info-circle mr-1" aria-hidden="true"></i>
+                        គិតលើការចុះឈ្មោះសរុប {{ number_format($totalEnrollments) }} {{ $isTeacherView ? 'ក្នុងវគ្គរបស់អ្នក' : 'ក្នុងប្រព័ន្ធ' }}។
                     </p>
                 @else
                     <div class="empty-state">
@@ -358,9 +350,11 @@
                     <i class="fas fa-user-clock text-primary" aria-hidden="true"></i>
                     ការចុះឈ្មោះថ្មីៗ (Recent Enrollments)
                 </h3>
+                @if($can('enrollments.view'))
                 <a href="{{ route('enrollments.index') }}" class="btn btn-sm btn-primary">
                     <i class="fas fa-list mr-1" aria-hidden="true"></i>មើលទាំងអស់
                 </a>
+                @endif
             </div>
             <div class="table-responsive">
                 <table class="table table-hover dash-table mb-0">
@@ -425,7 +419,7 @@
                     </tbody>
                 </table>
             </div>
-            @if(count($recentEnrollments) > 0)
+            @if(count($recentEnrollments) > 0 && $can('enrollments.view'))
                 <div class="dash-card-footer">
                     <a href="{{ route('enrollments.index') }}" class="dash-link">
                         គ្រប់គ្រងការចុះឈ្មោះទាំងអស់ <i class="fas fa-arrow-right ml-1" aria-hidden="true"></i>
@@ -447,7 +441,7 @@
                 @if($activities->count() > 0)
                     <div class="activity-list">
                         @foreach($activities as $activity)
-                            <a href="{{ $activity['url'] }}" class="activity-item">
+                            <{{ $activity['url'] ? 'a' : 'div' }} @if($activity['url']) href="{{ $activity['url'] }}" @endif class="activity-item">
                                 <span class="activity-dot activity-dot-{{ $activity['tone'] }}">
                                     <i class="{{ $activity['icon'] }}" aria-hidden="true"></i>
                                 </span>
@@ -463,7 +457,7 @@
                                         <i class="far fa-clock" aria-hidden="true"></i> {{ $activityDate($activity['at']) }}
                                     </span>
                                 </span>
-                            </a>
+                            </{{ $activity['url'] ? 'a' : 'div' }}>
                         @endforeach
                     </div>
                 @else
@@ -483,11 +477,13 @@
             <div class="dash-card-header">
                 <h3 class="dash-card-title">
                     <i class="fas fa-book text-info" aria-hidden="true"></i>
-                    វគ្គសិក្សាថ្មីៗ (Recent Courses)
+                    {{ $isTeacherView ? 'វគ្គសិក្សារបស់ខ្ញុំ (My Courses)' : 'វគ្គសិក្សាថ្មីៗ (Recent Courses)' }}
                 </h3>
+                @if($can('courses.create'))
                 <a href="{{ route('courses.create') }}" class="btn btn-sm btn-success">
                     <i class="fas fa-plus mr-1" aria-hidden="true"></i>បន្ថែមវគ្គសិក្សា
                 </a>
+                @endif
             </div>
             <div class="table-responsive">
                 <table class="table table-hover dash-table mb-0">
@@ -561,48 +557,30 @@
             </div>
             <div class="card-body">
                 <div class="quick-action-grid">
-                    <a href="{{ route('courses.create') }}" class="quick-action">
-                        <span class="quick-action-icon qa-primary"><i class="fas fa-plus-circle" aria-hidden="true"></i></span>
-                        <span class="quick-action-text">
-                            <span class="quick-action-title">បន្ថែមវគ្គសិក្សា</span>
-                            <span class="quick-action-sub">Add Course</span>
-                        </span>
-                    </a>
-                    <a href="{{ route('students.create') }}" class="quick-action">
-                        <span class="quick-action-icon qa-warning"><i class="fas fa-user-plus" aria-hidden="true"></i></span>
-                        <span class="quick-action-text">
-                            <span class="quick-action-title">ចុះឈ្មោះសិស្ស</span>
-                            <span class="quick-action-sub">Add Student</span>
-                        </span>
-                    </a>
-                    <a href="{{ route('enrollments.index') }}" class="quick-action">
-                        <span class="quick-action-icon qa-info"><i class="fas fa-user-graduate" aria-hidden="true"></i></span>
-                        <span class="quick-action-text">
-                            <span class="quick-action-title">ការចុះឈ្មោះរៀន</span>
-                            <span class="quick-action-sub">Enrollments</span>
-                        </span>
-                    </a>
-                    <a href="{{ route('teachers.create') }}" class="quick-action">
-                        <span class="quick-action-icon qa-danger"><i class="fas fa-chalkboard-teacher" aria-hidden="true"></i></span>
-                        <span class="quick-action-text">
-                            <span class="quick-action-title">បន្ថែមគ្រូបង្រៀន</span>
-                            <span class="quick-action-sub">Add Teacher</span>
-                        </span>
-                    </a>
-                    <a href="{{ route('lessons.create') }}" class="quick-action">
-                        <span class="quick-action-icon qa-success"><i class="fas fa-video" aria-hidden="true"></i></span>
-                        <span class="quick-action-text">
-                            <span class="quick-action-title">បង្កើតមេរៀន</span>
-                            <span class="quick-action-sub">Create Lesson</span>
-                        </span>
-                    </a>
-                    <a href="{{ route('course-categories.index') }}" class="quick-action">
-                        <span class="quick-action-icon qa-secondary"><i class="fas fa-tags" aria-hidden="true"></i></span>
-                        <span class="quick-action-text">
-                            <span class="quick-action-title">ប្រភេទវគ្គសិក្សា</span>
-                            <span class="quick-action-sub">Course Categories</span>
-                        </span>
-                    </a>
+                    @php
+                        $actions = [
+                            ['perm' => 'courses.create', 'route' => 'courses.create', 'icon' => 'fa-plus-circle', 'tone' => 'primary', 'kh' => 'បន្ថែមវគ្គសិក្សា', 'en' => 'Add Course'],
+                            ['perm' => 'contents.create', 'route' => 'lessons.create', 'icon' => 'fa-video', 'tone' => 'success', 'kh' => 'បង្កើតមេរៀន', 'en' => 'Create Lesson'],
+                            ['perm' => 'students.create', 'route' => 'students.create', 'icon' => 'fa-user-plus', 'tone' => 'warning', 'kh' => 'បន្ថែមនិស្សិត', 'en' => 'Add Student'],
+                            ['perm' => 'enrollments.view', 'route' => 'enrollments.index', 'icon' => 'fa-user-graduate', 'tone' => 'info', 'kh' => 'ការចុះឈ្មោះរៀន', 'en' => 'Enrollments'],
+                            ['perm' => 'instructors.create', 'route' => 'teachers.create', 'icon' => 'fa-chalkboard-teacher', 'tone' => 'danger', 'kh' => 'បន្ថែមគ្រូបង្រៀន', 'en' => 'Add Teacher'],
+                            ['perm' => 'categories.view', 'route' => 'course-categories.index', 'icon' => 'fa-tags', 'tone' => 'secondary', 'kh' => 'ប្រភេទវគ្គសិក្សា', 'en' => 'Course Categories'],
+                            ['perm' => 'attendance.view', 'route' => 'attendances.index', 'icon' => 'fa-calendar-check', 'tone' => 'info', 'kh' => 'កត់វត្តមាន', 'en' => 'Attendance'],
+                            ['perm' => 'grades.view', 'route' => 'scores.index', 'icon' => 'fa-star', 'tone' => 'warning', 'kh' => 'ពិន្ទុសិស្ស', 'en' => 'Scores'],
+                        ];
+                        $actions = array_slice(array_values(array_filter($actions, fn ($a) => $can($a['perm']))), 0, 6);
+                    @endphp
+                    @forelse($actions as $action)
+                        <a href="{{ route($action['route']) }}" class="quick-action">
+                            <span class="quick-action-icon qa-{{ $action['tone'] }}"><i class="fas {{ $action['icon'] }}" aria-hidden="true"></i></span>
+                            <span class="quick-action-text">
+                                <span class="quick-action-title">{{ $action['kh'] }}</span>
+                                <span class="quick-action-sub">{{ $action['en'] }}</span>
+                            </span>
+                        </a>
+                    @empty
+                        <p class="text-muted mb-0">មិនមានសកម្មភាពសម្រាប់គណនីនេះទេ</p>
+                    @endforelse
                 </div>
             </div>
         </div>
@@ -685,31 +663,54 @@
         flex-direction: column;
     }
 
-    .kpi-card .card-body {
-        flex: 1 1 auto;
-        padding: 18px 18px 12px;
+    .kpi-card {
+        position: relative;
+        transition: transform .12s ease, box-shadow .12s ease;
     }
 
-    .kpi-head {
+    .kpi-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 22px rgba(16, 24, 40, .09);
+    }
+
+    .kpi-card .card-body.kpi-body {
         display: flex;
-        align-items: center;
+        flex: 1 1 auto;
+        align-items: flex-start;
+        justify-content: space-between;
         gap: 12px;
-        margin-bottom: 14px;
+        padding: 20px 20px 16px;
     }
 
     .kpi-icon {
         display: flex;
-        flex: 0 0 46px;
+        flex: 0 0 52px;
         align-items: center;
         justify-content: center;
-        width: 46px;
-        height: 46px;
-        border-radius: 8px;
-        font-size: 18px;
+        width: 52px;
+        height: 52px;
+        border-radius: 12px;
+        font-size: 21px;
     }
 
     .kpi-icon-primary { background: #eef7fc; color: #0568a0; }
     .kpi-icon-info    { background: #e5f6fb; color: #0f7f9c; }
+
+    .role-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        float: right;
+        clear: right;
+        margin-bottom: 6px;
+        padding: 4px 12px;
+        border-radius: 999px;
+        font-size: .8rem;
+        font-weight: 600;
+    }
+    .role-chip-admin   { background: #e6f1f8; color: #0568a0; }
+    .role-chip-teacher { background: #fff4e0; color: #b45f06; }
+    .role-chip + .breadcrumb { clear: right; }
     .kpi-icon-success { background: #e7f6ed; color: #1e7e45; }
     .kpi-icon-warning { background: #fdf3e3; color: #a26a09; }
     .kpi-icon-danger  { background: #fdeaea; color: #b3261e; }
@@ -732,11 +733,166 @@
     }
 
     .kpi-value {
-        margin: 0;
+        margin-top: 10px;
         color: #1f2b3a;
-        font-size: 1.95rem;
+        font-size: 2.1rem;
         font-weight: 700;
-        line-height: 1.1;
+        line-height: 1;
+        letter-spacing: -.5px;
+    }
+
+    /* ---------- Top courses ranked list ---------- */
+    .rank-list {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+    }
+
+    .rank-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 14px;
+        padding: 12px 0;
+        border-bottom: 1px dashed #eef1f6;
+    }
+
+    .rank-item:first-child { padding-top: 0; }
+    .rank-item:last-child  { padding-bottom: 0; border-bottom: 0; }
+
+    .rank-no {
+        display: flex;
+        flex: 0 0 30px;
+        align-items: center;
+        justify-content: center;
+        width: 30px;
+        height: 30px;
+        color: #5b6577;
+        background: #f1f4f9;
+        border-radius: 8px;
+        font-size: .85rem;
+        font-weight: 700;
+    }
+
+    .rank-no-top {
+        color: #fff;
+        background: #0568a0;
+    }
+
+    .rank-main {
+        flex: 1 1 auto;
+        min-width: 0;
+    }
+
+    .rank-row {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+        margin-bottom: 6px;
+    }
+
+    .rank-name {
+        overflow: hidden;
+        color: #22303f;
+        font-size: .92rem;
+        font-weight: 600;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    a.rank-name:hover {
+        color: #0568a0;
+        text-decoration: none;
+    }
+
+    .rank-count {
+        flex: 0 0 auto;
+        color: #1f2b3a;
+        white-space: nowrap;
+    }
+
+    .rank-count strong { font-size: 1rem; }
+    .rank-count small  { color: #8a94a6; font-size: .76rem; }
+
+    .rank-track {
+        height: 8px;
+        overflow: hidden;
+        background: #eef1f6;
+        border-radius: 999px;
+    }
+
+    .rank-bar {
+        display: block;
+        height: 100%;
+        background: #0568a0;
+        border-radius: 999px;
+        transition: width .6s ease;
+    }
+
+    .rank-item:not(:first-child) .rank-bar {
+        background: #5aa6d1;
+    }
+
+    .rank-code {
+        display: inline-block;
+        margin-top: 4px;
+        color: #98a2b3;
+        font-size: .74rem;
+    }
+
+    /* ---------- Completion split ---------- */
+    .split-stats {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .split-stat {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 12px;
+        background: #fbfcfe;
+        border: 1px solid #eef1f6;
+        border-radius: 10px;
+    }
+
+    .split-dot {
+        flex: 0 0 10px;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+    }
+
+    .split-dot-done { background: #28a745; }
+    .split-dot-open { background: #cfd7e3; }
+
+    .split-label {
+        flex: 1 1 auto;
+        color: #5b6577;
+        font-size: .85rem;
+        font-weight: 600;
+    }
+
+    .split-label em {
+        margin-left: 4px;
+        color: #98a2b3;
+        font-size: .74rem;
+        font-style: normal;
+        font-weight: 500;
+    }
+
+    .split-value {
+        color: #1f2b3a;
+        font-size: 1rem;
+        font-weight: 700;
+        white-space: nowrap;
+    }
+
+    .split-value small {
+        color: #8a94a6;
+        font-size: .76rem;
+        font-weight: 500;
     }
 
     .kpi-footer {
@@ -1162,73 +1318,11 @@
             return;
         }
 
-        var tickColor = '#8a94a6';
-        var gridColor = '#eef1f6';
         var tooltipStyle = {
             backgroundColor: 'rgba(33, 43, 54, .92)',
             displayColors: false,
             cornerRadius: 4
         };
-
-        /* Top courses by enrollments (existing $popularCourses data) */
-        var popularCanvas = document.getElementById('popularCoursesChart');
-
-        if (popularCanvas) {
-            new Chart(popularCanvas.getContext('2d'), {
-                type: 'horizontalBar',
-                data: {
-                    labels: @json($popularChartLabels),
-                    datasets: [{
-                        label: 'ការចុះឈ្មោះ (Enrollments)',
-                        data: @json($popularChartValues),
-                        backgroundColor: @json($popularChartColors),
-                        hoverBackgroundColor: @json($popularChartColors),
-                        borderWidth: 0,
-                        maxBarThickness: 22
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    legend: { display: false },
-                    scales: {
-                        xAxes: [{
-                            ticks: {
-                                beginAtZero: true,
-                                precision: 0,
-                                fontColor: tickColor,
-                                fontSize: 11
-                            },
-                            gridLines: { color: gridColor, drawBorder: false, zeroLineColor: gridColor }
-                        }],
-                        yAxes: [{
-                            ticks: {
-                                fontColor: '#5b6577',
-                                fontSize: 11,
-                                callback: function (value) {
-                                    var label = String(value);
-
-                                    return label.length > 26 ? label.substring(0, 26) + '…' : label;
-                                }
-                            },
-                            gridLines: { display: false, drawBorder: false }
-                        }]
-                    },
-                    tooltips: Object.assign({}, tooltipStyle, {
-                        callbacks: {
-                            title: function (items) {
-                                return items[0].yLabel;
-                            },
-                            label: function (item, data) {
-                                var value = data.datasets[item.datasetIndex].data[item.index] || 0;
-
-                                return value + ' enrollments';
-                            }
-                        }
-                    })
-                }
-            });
-        }
 
         /* Completion rate split (existing $totalEnrollments + $completionRate) */
         var completionCanvas = document.getElementById('completionChart');
@@ -1248,7 +1342,7 @@
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    cutoutPercentage: 74,
+                    cutoutPercentage: 70,
                     legend: { display: false },
                     tooltips: Object.assign({}, tooltipStyle, {
                         callbacks: {

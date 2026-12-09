@@ -125,36 +125,7 @@
         margin-bottom: 1.1rem;
     }
 
-    .course-form-page .course-form-card label {
-        margin-bottom: .35rem;
-        font-size: .875rem;
-        font-weight: 600;
-        color: var(--cp-text);
-    }
-
-    .course-form-page .course-form-card .form-control,
-    .course-form-page .course-form-card .custom-select {
-        border-color: var(--cp-border);
-        border-radius: .5rem;
-        font-size: .9rem;
-        box-shadow: none;
-    }
-
-    .course-form-page .course-form-card .form-control:focus,
-    .course-form-page .course-form-card .custom-select:focus {
-        border-color: var(--primary, #0568a0);
-        box-shadow: 0 0 0 .2rem rgba(5, 104, 160, .15);
-    }
-
-    .course-form-page .course-form-card .form-control.is-invalid,
-    .course-form-page .course-form-card .custom-select.is-invalid {
-        border-color: #dc3545;
-    }
-
-    .course-form-page .course-form-card .invalid-feedback,
-    .course-form-page .course-form-card .text-danger {
-        font-size: .8125rem;
-    }
+    /* Field look (inputs, dropdowns, focus) lives in courses/_form.blade.php only. */
 
     .course-form-page .course-form-card .btn {
         height: 2.5rem;

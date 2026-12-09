@@ -82,50 +82,7 @@
         margin-bottom: 18px;
     }
 
-    .course-edit-card label {
-        font-size: 13.5px;
-        font-weight: 600;
-        color: #374151;
-        margin-bottom: 6px;
-    }
-
-    .course-edit-card .form-control,
-    .course-edit-card .custom-select,
-    .course-edit-card select,
-    .course-edit-card textarea {
-        border: 1px solid #d1d5db;
-        border-radius: 7px;
-        font-size: 13.5px;
-        color: #374151;
-        min-height: 40px;
-        box-shadow: none;
-        transition: border-color 0.15s ease,
-                    box-shadow 0.15s ease;
-    }
-
-    .course-edit-card .form-control:focus,
-    .course-edit-card .custom-select:focus,
-    .course-edit-card select:focus,
-    .course-edit-card textarea:focus {
-        border-color: #0568a0;
-        box-shadow: 0 0 0 3px rgba(5, 104, 160, 0.15);
-    }
-
-    .course-edit-card textarea {
-        min-height: 100px;
-        resize: vertical;
-    }
-
-    /* Placeholder */
-    .course-edit-card .form-control::placeholder,
-    .course-edit-card textarea::placeholder {
-        color: #9ca3af;
-    }
-
-    /* Validation */
-    .course-edit-card .is-invalid {
-        border-color: #dc2626 !important;
-    }
+    /* Field look (inputs, dropdowns, focus) lives in courses/_form.blade.php only. */
 
     .course-edit-card .invalid-feedback {
         font-size: 12px;
@@ -188,11 +145,6 @@
             border-radius: 8px;
         }
 
-        .course-edit-card .form-control,
-        .course-edit-card .custom-select,
-        .course-edit-card select {
-            min-height: 42px;
-        }
     }
 </style>
 

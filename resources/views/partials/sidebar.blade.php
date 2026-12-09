@@ -21,7 +21,7 @@
                 <span class="user-role">{{ $sidebarRole ?? 'Administrator' }}</span>
             </div>
             <div class="user-actions">
-                <form action="{{ route('logout') }}" method="POST" class="m-0">
+                <form action="{{ route('logout') }}" method="POST" class="m-0" data-logout-form>
                     @csrf
                     <button type="submit" class="user-action is-danger" title="ចាកចេញ" aria-label="ចាកចេញ">
                         <i class="fas fa-sign-out-alt"></i>
@@ -51,9 +51,9 @@
                     $item('discussions.index', 'fa-comments', 'វេទិកាពិភាក្សា', 'discussions.*', ['contents.view']),
                 ]],
                 ['title' => 'រចនាសម្ព័ន្ធសិក្សា', 'items' => [
-                    $item('academic-years.index', 'fa-calendar-alt', 'ឆ្នាំសិក្សា', 'academic-years.*', ['settings.view']),
-                    $item('faculties.index', 'fa-university', 'មហាវិទ្យាល័យ', 'faculties.*', ['settings.view']),
-                    $item('departments.index', 'fa-building', 'ដេប៉ាតឺម៉ង់', 'departments.*', ['settings.view']),
+                    $item('academic-years.index', 'fa-calendar-alt', 'ឆ្នាំសិក្សា', 'academic-years.*', ['academics.view']),
+                    $item('faculties.index', 'fa-university', 'មហាវិទ្យាល័យ', 'faculties.*', ['academics.view']),
+                    $item('departments.index', 'fa-building', 'ដេប៉ាតឺម៉ង់', 'departments.*', ['academics.view']),
                     $item('course-categories.index', 'fa-tags', 'ប្រភេទវគ្គសិក្សា', 'course-categories.*', ['categories.view']),
                     $item('courses.index', 'fa-layer-group', 'វគ្គសិក្សា', 'courses.*', ['courses.view']),
                 ]],
@@ -64,7 +64,7 @@
                     $item('students.index', 'fa-user-graduate', 'និស្សិត', 'students.*', ['students.view']),
                     $item('enrollments.index', 'fa-user-plus', 'ការចុះឈ្មោះ', 'enrollments.*', ['enrollments.view']),
                     $item('scores.index', 'fa-graduation-cap', 'ពិន្ទុ', 'scores.*', ['grades.view']),
-                    $item('attendances.index', 'fa-clipboard-check', 'វត្តមាន', 'attendances.*', ['students.view']),
+                    $item('attendances.index', 'fa-clipboard-check', 'វត្តមាន', 'attendances.*', ['attendance.view']),
                 ]],
                 ['title' => 'ប្រព័ន្ធ', 'items' => [
                     $item('users.index', 'fa-users-cog', 'អ្នកប្រើប្រាស់', 'users.*', ['users.view']),

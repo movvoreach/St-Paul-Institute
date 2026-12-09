@@ -260,7 +260,7 @@
 <div class="card card-premium">
     <div class="card-header d-flex align-items-center">
         <h3 class="card-title mb-0">បញ្ជីមហាវិទ្យាល័យ</h3>
-        @perm('settings.view')
+        @perm('academics.manage')
         <a href="{{ route('faculties.create') }}" class="btn btn-premium-primary text-white ml-auto">
             <i class="fas fa-plus mr-1"></i>
             បង្កើតថ្មី
@@ -295,12 +295,12 @@
                                 <td class="text-muted-soft">{{ $faculty->created_at?->format('Y-m-d') }}</td>
                                 <td>
                                     <div class="action-cell">
-                                        @perm('settings.view')
+                                        @perm('academics.manage')
                                         <a href="{{ route('faculties.edit', $faculty) }}" class="action-btn-premium action-edit-premium" title="កែប្រែ">
                                             <i class="fas fa-edit"></i>
                                         </a>
                                         @endperm
-                                        @perm('settings.view')
+                                        @perm('academics.manage')
                                         <form action="{{ route('faculties.destroy', $faculty) }}" method="POST" onsubmit="return confirm('តើអ្នកពិតជាចង់លុបមហាវិទ្យាល័យនេះមែនទេ?');">
                                             @csrf
                                             @method('DELETE')

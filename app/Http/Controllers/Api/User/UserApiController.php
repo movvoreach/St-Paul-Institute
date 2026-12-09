@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\User;
 
+use App\Http\Controllers\Concerns\ScopesCourseAccess;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreUserRequest;
 use App\Http\Requests\UpdateUserRequest;
@@ -10,10 +11,13 @@ use App\Models\User;
 use App\Services\UserService;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class UserApiController extends Controller
 {
+    use ScopesCourseAccess;
+
     public function __construct(private readonly UserService $userService) {}
 
     public function index(): AnonymousResourceCollection
@@ -40,8 +44,11 @@ class UserApiController extends Controller
         return new UserResource($user->fresh());
     }
 
-    public function destroy(User $user): JsonResponse
+    public function destroy(Request $request, User $user): JsonResponse
     {
+        $this->guardSuperAdminTarget($request->user(), $user);
+        abort_if($user->is($request->user()), 422, 'You cannot delete your own account.');
+
         try {
             $this->userService->delete($user);
         } catch (QueryException) {

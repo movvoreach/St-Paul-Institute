@@ -27,7 +27,7 @@
     $statusStyles = [
         'public'    => ['badge' => 'badge-success', 'icon' => 'fa-globe', 'label' => 'សាធារណៈ (Public)'],
         'published' => ['badge' => 'badge-success', 'icon' => 'fa-check-circle', 'label' => 'បានផ្សព្វផ្សាយ (Published)'],
-        'private'   => ['badge' => 'badge-warning', 'icon' => 'fa-lock', 'label' => 'ឯកជន (Private)'],
+        'private'   => ['badge' => 'badge-warning', 'icon' => 'fa-hourglass-half', 'label' => 'រង់ចាំការអនុម័ត (Pending approval)'],
         'draft'     => ['badge' => 'badge-secondary', 'icon' => 'fa-pencil-alt', 'label' => 'ព្រាង (Draft)'],
     ];
 
@@ -1793,6 +1793,7 @@
 
 
                                 {{-- Assign Teacher --}}
+                                @if ($canAssignTeacher)
                                 <button
                                     type="button"
                                     class="btn btn-sm btn-outline-info course-action-icon btn-assign-teacher"
@@ -1805,9 +1806,11 @@
                                         aria-hidden="true"
                                     ></i>
                                 </button>
+                                @endif
 
 
                                 {{-- Enroll Student --}}
+                                @if ($canEnroll)
                                 <button
                                     type="button"
                                     class="btn btn-sm btn-outline-success course-action-icon btn-enroll-student"
@@ -1820,7 +1823,25 @@
                                         aria-hidden="true"
                                     ></i>
                                 </button>
+                                @endif
 
+
+                                {{-- Approve (private = waiting for approval) / hide from students --}}
+                                @perm('courses.publish')
+                                <form action="{{ route($course->visibility === 'private' ? 'courses.approve' : 'courses.reject', $course) }}" method="POST" class="d-inline">
+                                    @csrf
+                                    @if ($course->visibility === 'private')
+                                        <button type="submit" class="btn btn-sm btn-success course-action-icon" title="អនុម័តវគ្គសិក្សា (Approve)" aria-label="Approve course">
+                                            <i class="fas fa-check" aria-hidden="true"></i>
+                                        </button>
+                                    @else
+                                        <button type="submit" class="btn btn-sm btn-outline-warning course-action-icon" title="លាក់ពីសិស្ស (Reject / hide)" aria-label="Reject course"
+                                            onclick="return confirm('លាក់វគ្គសិក្សានេះពីសិស្ស? Hide this course from students?');">
+                                            <i class="fas fa-eye-slash" aria-hidden="true"></i>
+                                        </button>
+                                    @endif
+                                </form>
+                                @endperm
 
                                 {{-- Delete --}}
                                 @perm('courses.delete')

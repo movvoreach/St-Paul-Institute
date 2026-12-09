@@ -653,8 +653,18 @@
     .md-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
     .md-actions-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
     .md-actions .btn { height: 42px; padding: 0 18px; border-radius: 8px; font-weight: 600; }
-    .md-required-note { font-size: 13px; color: #64748b; }
-    .md-required-note i { color: #dc2626; }
+    .md-actions-status { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 0; }
+    .md-required-note { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: #b45309;
+        background: #fffbeb; border: 1px solid #fde68a; border-radius: 999px; padding: 5px 12px; }
+    .md-required-note i { color: #d97706; }
+    .md-required-note.is-ready { color: #15803d; background: #f0fdf4; border-color: #bbf7d0; }
+    .md-required-note.is-ready i { color: #16a34a; }
+    .md-visibility-pill { font-size: 12px; font-weight: 600; border-radius: 999px; padding: 5px 12px; border: 1px solid #e2e8f0; color: #475569; background: #f8fafc; }
+    .md-visibility-pill.is-published { color: #0568a0; background: #eff8ff; border-color: #bae0f7; }
+    .md-visibility-pill.is-archived { color: #6b7280; background: #f3f4f6; }
+    .md-actions .md-cancel { color: #64748b; font-weight: 600; text-decoration: none; }
+    .md-actions .md-cancel:hover { color: #dc2626; background: #fef2f2; }
+    .md-actions .md-save { box-shadow: 0 4px 12px rgba(5, 104, 160, .25); }
 
     /* Chooser */
     .md-chooser .modal-content { overflow: hidden; }
@@ -1418,11 +1428,16 @@
         <!-- Moodle-style form buttons -->
         <input type="hidden" name="return_to" id="returnTo" value="course">
         <div class="studio-sticky-bar md-actions">
-            <span class="md-required-note"><i class="fas fa-exclamation-circle"></i> ត្រូវតែបំពេញ (Required)</span>
+            <div class="md-actions-status">
+                <span class="md-required-note" id="requiredNote" aria-live="polite">
+                    <i class="fas fa-exclamation-circle"></i> <span id="requiredText">ត្រូវតែបំពេញ (Required)</span>
+                </span>
+                <span class="md-visibility-pill is-draft" id="footerStatusText">សេចក្តីព្រាង (Draft)</span>
+            </div>
             <div class="md-actions-buttons">
-                <button type="submit" class="btn btn-primary" data-return="course">រក្សាទុក ហើយត្រឡប់ទៅវគ្គសិក្សា</button>
-                <button type="submit" class="btn btn-outline-primary" data-return="another">រក្សាទុក ហើយបន្ថែមមួយទៀត</button>
-                <a href="{{ $selectedCourse ? route('courses.modules.index', $selectedCourse) : route('courses.index') }}" class="btn btn-light">បោះបង់</a>
+                <a href="{{ $selectedCourse ? route('courses.modules.index', $selectedCourse) : route('courses.index') }}" class="btn btn-link md-cancel">បោះបង់</a>
+                <button type="submit" class="btn btn-outline-primary" data-return="another"><i class="fas fa-plus mr-1"></i> រក្សាទុក ហើយបន្ថែមមួយទៀត</button>
+                <button type="submit" class="btn btn-primary md-save" data-return="course"><i class="fas fa-check mr-1"></i> រក្សាទុក ហើយត្រឡប់ទៅវគ្គសិក្សា</button>
             </div>
         </div>
     </form>
@@ -1582,6 +1597,19 @@ $(function () {
             state.toggleClass('done', req.length > 0 && missing === 0 && !hasError).toggleClass('error', hasError)
                 .html(hasError ? '!' : '<i class="fas fa-check"></i>');
         });
+        refreshRequiredNote();
+    }
+
+    // Footer: how many required fields are still empty.
+    function refreshRequiredNote() {
+        const left = $('#contentForm').find('[required]').filter(function () {
+            return !$(this).closest('.d-none').length && !$(this).is('[type=hidden]') && !isFilled(this);
+        }).length;
+        $('#requiredNote').toggleClass('is-ready', left === 0)
+            .find('i').attr('class', left === 0 ? 'fas fa-check-circle' : 'fas fa-exclamation-circle');
+        $('#requiredText').text(left === 0
+            ? 'រួចរាល់សម្រាប់រក្សាទុក (Ready to save)'
+            : 'នៅខ្វះ ' + left + ' ចំណុចត្រូវបំពេញ (' + left + ' required left)');
     }
     $('.nav-step-item').each(function () { $(this).append('<span class="step-state" aria-hidden="true"></span>') });
     $('#contentForm').on('input change', refreshProgress);
@@ -1678,23 +1706,22 @@ $(function () {
         $('.video-upload-field').toggleClass('d-none', source !== 'upload');
     }
 
+    // Show only the chosen course's modules. Disabled options look the same as
+    // enabled ones in select2, so other courses' modules are removed, not disabled.
+    const $moduleSelect = $('#moduleSelect');
+    const allModuleOptions = $moduleSelect.find('option[data-course]').clone();
     function filterModules() {
-        const courseId = $('#courseSelect').val();
-        $('#moduleSelect option').each(function () {
-            const optionCourse = $(this).data('course');
-            if (!optionCourse) {
-                $(this).prop('disabled', false);
-            } else if (String(optionCourse) === String(courseId)) {
-                $(this).prop('disabled', false);
-            } else {
-                $(this).prop('disabled', true);
-            }
-        });
-        if ($('#moduleSelect option:selected').is(':disabled')) {
-            $('#moduleSelect').val('').trigger('change');
-        } else {
-            $('#moduleSelect').trigger('change.select2');
-        }
+        const courseId = String($('#courseSelect').val() || '');
+        const current = String($moduleSelect.val() || '');
+        $moduleSelect.find('option[data-course]').remove();
+        const matching = allModuleOptions.filter(function () {
+            return String($(this).data('course')) === courseId;
+        }).clone();
+        $moduleSelect.append(matching);
+        const keep = matching.filter(function () { return this.value === current; }).length;
+        // A course with a single module: pick it for the user.
+        const value = keep ? current : (matching.length === 1 ? matching.val() : '');
+        $moduleSelect.val(value).trigger('change');
     }
 
     function addQuestion() {
@@ -1772,12 +1799,18 @@ $(function () {
     $('#courseSelect').on('change', filterModules);
 
     function refreshPublishFields() { $('.publish-when').toggle($('#statusSelect').val() === 'published'); }
+    function refreshStatusPill() {
+        const val = $('#statusSelect').val();
+        $('#footerStatusText')
+            .text(val === 'published' ? 'បង្ហាញដល់និស្សិត (Published)' : (val === 'archived' ? 'ប័ណ្ណសារ (Archived)' : 'សេចក្តីព្រាង (Draft)'))
+            .removeClass('is-draft is-published is-archived').addClass('is-' + val);
+    }
     refreshPublishFields();
+    refreshStatusPill();
     $('#statusSelect').on('change', function () {
         refreshPublishFields();
-        const val = $(this).val();
-        $('#statusField').val(val);
-        $('#footerStatusText').text(val === 'published' ? 'បោះពុម្ពផ្សាយ (Published)' : (val === 'archived' ? 'ប័ណ្ណសារ (Archived)' : 'សេចក្តីព្រាង (Draft)'));
+        refreshStatusPill();
+        $('#statusField').val($(this).val());
     });
 
     $('#addQuestion').on('click', addQuestion);

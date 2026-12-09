@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Student;
 
+use App\Http\Controllers\Concerns\ScopesCourseAccess;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreStudentRequest;
 use App\Http\Requests\UpdateStudentRequest;
@@ -10,15 +11,20 @@ use App\Models\Student;
 use App\Services\StudentService;
 use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class StudentApiController extends Controller
 {
+    use ScopesCourseAccess;
+
     public function __construct(private readonly StudentService $studentService) {}
 
-    public function index(): AnonymousResourceCollection
+    public function index(Request $request): AnonymousResourceCollection
     {
-        return StudentResource::collection($this->studentService->getAll());
+        return StudentResource::collection(
+            $this->studentService->getAll(null, $this->scopedCourseIds($request->user()))
+        );
     }
 
     public function store(StoreStudentRequest $request): JsonResponse
@@ -29,8 +35,10 @@ class StudentApiController extends Controller
             ->setStatusCode(201);
     }
 
-    public function show(Student $student): StudentResource
+    public function show(Request $request, Student $student): StudentResource
     {
+        abort_unless($this->canSeeStudent($request->user(), $student), 404);
+
         return new StudentResource($student);
     }
 

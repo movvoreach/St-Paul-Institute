@@ -5,8 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>ចូលប្រព័ន្ធ | វិទ្យាស្ថាន សន្តប៉ូល</title>
 
-    <!-- Google Font: Source Sans Pro -->
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700&display=fallback">
     <!-- Theme style -->
     <link rel="stylesheet" href="{{ asset('backend/dist/css/adminlte.min.css') }}">
     <!-- Custom Font for Khmer -->
@@ -67,12 +65,12 @@
     pointer-events: none;
 
     background:
-        radial-gradient(ellipse at center, rgba(255, 255, 255, 0) 30%, rgba(20, 83, 45, 0.25) 100%),
+        radial-gradient(ellipse at center, rgba(255, 255, 255, 0) 30%, rgba(10, 61, 99, 0.35) 100%),
         linear-gradient(
             135deg,
-            rgba(240, 253, 244, 0.45) 0%,
-            rgba(134, 239, 172, 0.30) 55%,
-            rgba(34, 197, 94, 0.35) 100%
+            rgba(238, 247, 252, 0.45) 0%,
+            rgba(169, 214, 239, 0.30) 55%,
+            rgba(5, 104, 160, 0.40) 100%
         );
 }
 
@@ -99,7 +97,7 @@
     border: 1px solid rgba(255, 255, 255, 0.7);
     border-radius: 8px;
     box-shadow:
-        0 20px 50px rgba(20, 83, 45, 0.28),
+        0 20px 50px rgba(10, 61, 99, 0.28),
         inset 0 1px 0 rgba(255, 255, 255, 0.8);
 }
 
@@ -166,7 +164,7 @@
             height: auto;
             padding: 12px 14px 12px 42px;
 
-            background-color: rgba(240, 253, 244, 0.8);
+            background-color: rgba(255, 255, 255, 0.85);
             border: 1px solid var(--green-200);
             border-radius: 8px;
             color: var(--green-900);
@@ -242,6 +240,91 @@
         }
 
 
+        .btn-login:disabled {
+            opacity: .8;
+            transform: none;
+            cursor: wait;
+        }
+
+        /* Show / hide password */
+        .input-wrap .has-toggle { padding-right: 46px; }
+
+        .pw-toggle {
+            position: absolute;
+            top: 50%;
+            right: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 36px;
+            height: 36px;
+            padding: 0;
+            color: var(--green-700);
+            background: transparent;
+            border: 0;
+            border-radius: 6px;
+            transform: translateY(-50%);
+            cursor: pointer;
+        }
+
+        .pw-toggle:hover { background: var(--green-50); }
+        .pw-toggle:focus-visible { outline: 2px solid var(--green-600); }
+        .pw-toggle svg { width: 18px; height: 18px; }
+
+        .remember {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 4px 0 0;
+            color: var(--green-800);
+            font-size: .88rem;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        .remember input { width: 16px; height: 16px; accent-color: var(--green-600); }
+
+        /* Demo quick login (local only) */
+        .demo-box {
+            margin-top: 24px;
+            padding-top: 18px;
+            border-top: 1px dashed rgba(5, 104, 160, 0.3);
+        }
+
+        .demo-title {
+            margin-bottom: 10px;
+            color: var(--green-800);
+            font-size: 12px;
+            font-weight: 700;
+            text-align: center;
+        }
+
+        .demo-buttons { display: flex; gap: 8px; }
+
+        .demo-btn {
+            flex: 1;
+            padding: 7px 4px;
+            color: var(--green-700);
+            background: rgba(255, 255, 255, 0.85);
+            border: 1px solid var(--green-200);
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background .15s ease, border-color .15s ease;
+        }
+
+        .demo-btn:hover { background: var(--green-50); border-color: var(--green-400); }
+
+        .student-note {
+            margin: 18px 0 0;
+            color: var(--green-800);
+            font-size: .85rem;
+            text-align: center;
+        }
+
+        .student-note a { color: var(--green-600); font-weight: 600; }
+
         /* =====================================================
            6. RESPONSIVE
         ===================================================== */
@@ -275,10 +358,10 @@
     <h1 class="login-title">ចូលប្រព័ន្ធ</h1>
 
     <div class="login-subtitle">
-        សូមបញ្ចូលព័ត៌មានអ្នកប្រើប្រាស់របស់អ្នក!!!
+        សូមបញ្ចូលព័ត៌មានគណនីរបស់អ្នក ដើម្បីចូលប្រព័ន្ធគ្រប់គ្រង។
     </div>
 
-    <form action="{{ route('login.post') }}" method="post">
+    <form action="{{ route('login.post') }}" method="post" id="login-form">
         @csrf
         <div class="form-group mb-3">
             <label for="email">ឈ្មោះគណនី (អ៊ីមែល) <span class="text-danger">*</span></label>
@@ -307,42 +390,77 @@
                     <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
                 </svg>
                 <input type="password" id="password" name="password"
-                       class="form-control @error('password') is-invalid @enderror"
+                       class="form-control has-toggle @error('password') is-invalid @enderror"
                        autocomplete="current-password"
                        @error('password') aria-invalid="true" aria-describedby="password-error" @enderror
                        required>
+                <button type="button" class="pw-toggle" id="pw-toggle" aria-label="បង្ហាញលេខសម្ងាត់" aria-pressed="false">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"></path>
+                        <circle cx="12" cy="12" r="3"></circle>
+                    </svg>
+                </button>
             </div>
             @error('password')
                 <span class="error-text" id="password-error" role="alert">{{ $message }}</span>
             @enderror
         </div>
 
-        <button type="submit" class="btn btn-login btn-block">ចូល</button>
+        <label class="remember" for="remember">
+            <input type="checkbox" id="remember" name="remember" value="1" {{ old('remember') ? 'checked' : '' }}>
+            ចងចាំខ្ញុំ (Remember me)
+        </label>
+
+        <button type="submit" class="btn btn-login btn-block" id="login-submit">ចូល</button>
     </form>
 
-    <div style="margin-top: 24px; padding-top: 18px; border-top: 1px dashed rgba(5, 104, 160, 0.3);">
-        <div style="font-size: 12px; font-weight: 700; color: var(--green-800); margin-bottom: 10px; text-align: center;">
-            ⚡ ជ្រើសរើសគណនីសាកល្បង (Demo Quick Login)
+    <p class="student-note">
+        ជានិស្សិត?
+        <a href="{{ rtrim(config('app.frontend_url'), '/') }}/login">ចូលតាមគេហទំព័រនិស្សិត →</a>
+    </p>
+
+    @if(app()->environment('local'))
+        {{-- Demo accounts are only shown on a local machine, never in production. --}}
+        <div class="demo-box">
+            <div class="demo-title">⚡ គណនីសាកល្បង (Demo Quick Login)</div>
+            <div class="demo-buttons">
+                <button type="button" class="demo-btn" data-email="teacher@example.com">👨‍🏫 គ្រូ (Teacher)</button>
+                <button type="button" class="demo-btn" data-email="admin@example.com">👑 អភិបាល (Admin)</button>
+            </div>
         </div>
-        <div style="display: flex; gap: 8px;">
-            <button type="button" class="btn btn-sm btn-outline-success" style="flex: 1; border-radius: 6px; font-size: 11px; font-weight: 600; padding: 6px 4px; background: rgba(255,255,255,0.8);" onclick="fillCreds('student@example.com', 'password')">
-                🎓 និស្សិត (Student)
-            </button>
-            <button type="button" class="btn btn-sm btn-outline-success" style="flex: 1; border-radius: 6px; font-size: 11px; font-weight: 600; padding: 6px 4px; background: rgba(255,255,255,0.8);" onclick="fillCreds('teacher@example.com', 'password')">
-                👨‍🏫 គ្រូ (Teacher)
-            </button>
-            <button type="button" class="btn btn-sm btn-outline-success" style="flex: 1; border-radius: 6px; font-size: 11px; font-weight: 600; padding: 6px 4px; background: rgba(255,255,255,0.8);" onclick="fillCreds('admin@example.com', 'password')">
-                👑 អភិបាល (Admin)
-            </button>
-        </div>
-    </div>
+    @endif
 </div>
 
 <script>
-function fillCreds(email, password) {
-    document.getElementById('email').value = email;
-    document.getElementById('password').value = password;
-}
+(function () {
+    var email = document.getElementById('email');
+    var password = document.getElementById('password');
+    var toggle = document.getElementById('pw-toggle');
+    var form = document.getElementById('login-form');
+    var submit = document.getElementById('login-submit');
+
+    toggle.addEventListener('click', function () {
+        var show = password.type === 'password';
+        password.type = show ? 'text' : 'password';
+        toggle.setAttribute('aria-pressed', show ? 'true' : 'false');
+        toggle.setAttribute('aria-label', show ? 'លាក់លេខសម្ងាត់' : 'បង្ហាញលេខសម្ងាត់');
+        password.focus();
+    });
+
+    /* Prevent double submission */
+    form.addEventListener('submit', function () {
+        submit.disabled = true;
+        submit.textContent = 'កំពុងចូល...';
+    });
+
+    document.querySelectorAll('.demo-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            email.value = btn.getAttribute('data-email');
+            password.value = 'password';
+            submit.focus();
+        });
+    });
+})();
 </script>
 
 </body>

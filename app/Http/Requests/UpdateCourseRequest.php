@@ -2,13 +2,19 @@
 
 namespace App\Http\Requests;
 
+use App\Http\Controllers\Concerns\ScopesCourseAccess;
 use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateCourseRequest extends FormRequest
 {
+    use ScopesCourseAccess;
+
+    /** Teachers may update only the courses they manage. */
     public function authorize(): bool
     {
-        return true;
+        $course = $this->route('course');
+
+        return $course && $this->user() && $this->canOpenCourse($this->user(), (int) $course->course_id);
     }
 
     public function rules(): array

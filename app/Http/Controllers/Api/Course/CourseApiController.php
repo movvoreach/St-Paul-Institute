@@ -33,7 +33,8 @@ class CourseApiController extends Controller
 
     public function store(StoreCourseRequest $request): JsonResponse
     {
-        $course = $this->courseService->create($request->validated(), $request->user()?->id);
+        $data = $this->restrictCourseInput($request->user(), $request->validated(), true);
+        $course = $this->courseService->create($data, $request->user()?->id);
 
         return (new CourseResource($course->load('category')))
             ->response()
@@ -49,13 +50,15 @@ class CourseApiController extends Controller
 
     public function update(UpdateCourseRequest $request, Course $course): CourseResource
     {
-        $this->courseService->update($course, $request->validated());
+        $this->courseService->update($course, $this->restrictCourseInput($request->user(), $request->validated(), false));
 
         return new CourseResource($course->fresh()->load('category'));
     }
 
-    public function destroy(Course $course): JsonResponse
+    public function destroy(Request $request, Course $course): JsonResponse
     {
+        abort_unless($this->canOpenCourse($request->user(), $course->course_id), 403, 'This is not one of your courses.');
+
         try {
             $this->courseService->delete($course);
         } catch (QueryException) {

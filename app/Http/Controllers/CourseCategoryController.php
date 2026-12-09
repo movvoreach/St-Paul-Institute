@@ -27,8 +27,9 @@ class CourseCategoryController extends Controller
     public function create(): View
     {
         $categoryCode = $this->courseCategoryService->generateCode();
+        $existingCategories = $this->existingCategories();
 
-        return view('course_categories.create', compact('categoryCode'));
+        return view('course_categories.create', compact('categoryCode', 'existingCategories'));
     }
 
     public function store(StoreCourseCategoryRequest $request): RedirectResponse
@@ -42,7 +43,10 @@ class CourseCategoryController extends Controller
 
     public function edit(CourseCategory $courseCategory): View
     {
-        return view('course_categories.edit', compact('courseCategory'));
+        $courseCategory->loadCount('courses');
+        $existingCategories = $this->existingCategories($courseCategory->course_category_id);
+
+        return view('course_categories.edit', compact('courseCategory', 'existingCategories'));
     }
 
     public function update(UpdateCourseCategoryRequest $request, CourseCategory $courseCategory): RedirectResponse
@@ -67,5 +71,15 @@ class CourseCategoryController extends Controller
         return redirect()
             ->route('course-categories.index')
             ->with('success', 'បានលុបប្រភេទវគ្គសិក្សាដោយជោគជ័យ។');
+    }
+
+    /** Other categories, for the side list and the live "name already used" check. */
+    private function existingCategories(?int $exceptId = null)
+    {
+        return CourseCategory::query()
+            ->when($exceptId, fn ($q) => $q->where('course_category_id', '!=', $exceptId))
+            ->withCount('courses')
+            ->orderBy('category_name')
+            ->get(['course_category_id', 'category_code', 'category_name']);
     }
 }

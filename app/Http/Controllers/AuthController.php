@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Str;
 
 class AuthController extends Controller
 {
@@ -23,7 +25,20 @@ class AuthController extends Controller
             'password' => ['required'],
         ]);
 
+        // Brute-force guard: 5 failed tries per email + IP, then a short lockout.
+        $throttleKey = Str::lower($credentials['email']).'|'.$request->ip();
+
+        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
+            $seconds = RateLimiter::availableIn($throttleKey);
+
+            return back()->withErrors([
+                'email' => "ព្យាយាមចូលច្រើនដងពេក។ សូមរង់ចាំ {$seconds} វិនាទី រួចព្យាយាមម្តងទៀត។",
+            ])->onlyInput('email');
+        }
+
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
+            RateLimiter::clear($throttleKey);
+
             // The web admin is for staff. Students learn on the student website / mobile app.
             if (! Auth::user()->isStaff()) {
                 Auth::logout();
@@ -39,6 +54,8 @@ class AuthController extends Controller
 
             return redirect()->intended('dashboard');
         }
+
+        RateLimiter::hit($throttleKey, 60);
 
         return back()->withErrors([
             'email' => 'អ៊ីមែល ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវទេ។',

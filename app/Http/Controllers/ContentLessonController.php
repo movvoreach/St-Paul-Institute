@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Controllers\Concerns\ScopesCourseAccess;
 use App\Http\Requests\StoreContentLessonRequest;
 use App\Models\ContentLesson;
 use App\Models\Course;
@@ -11,10 +12,18 @@ use Illuminate\Support\Str;
 
 class ContentLessonController extends Controller
 {
+    use ScopesCourseAccess;
+
     public function create(Request $request)
     {
-        $courses = Course::with('courseModules')->orderBy('course_name')->get();
-        $modules = CourseModule::with('course')->orderBy('course_id')->orderBy('module_number')->get();
+        // Teachers pick only from their own courses.
+        $scope = $this->scopedCourseIds($request->user());
+        $courses = Course::with('courseModules')
+            ->when($scope !== null, fn ($q) => $q->whereIn('course_id', $scope))
+            ->orderBy('course_name')->get();
+        $modules = CourseModule::with('course')
+            ->whereIn('course_id', $courses->pluck('course_id'))
+            ->orderBy('course_id')->orderBy('module_number')->get();
         $existingSlugs = ContentLesson::pluck('slug')->values();
 
         $selectedCourse = $courses->firstWhere('course_id', (int) $request->query('course_id'));
@@ -27,6 +36,7 @@ class ContentLessonController extends Controller
     {
         $validated = $request->validated();
         $module = CourseModule::findOrFail($validated['course_module_id']);
+        abort_unless($this->canOpenCourse($request->user(), $module->course_id), 403);
 
         $thumbnailPath = $request->file('thumbnail')?->store('content/thumbnails', 'public');
         $videoUploadPath = $request->file('video_upload')?->store('content/videos', 'public');
@@ -98,6 +108,8 @@ class ContentLessonController extends Controller
 
     public function store(Request $request, CourseModule $module)
     {
+        abort_unless($this->canOpenCourse($request->user(), $module->course_id), 403);
+
         $validated = $request->validate([
             'title' => 'required|string|max:255',
             'content_type' => 'required|in:lesson,page,video,file,url,assignment,quiz,forum',

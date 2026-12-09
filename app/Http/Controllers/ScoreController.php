@@ -12,6 +12,7 @@ use App\Models\Quiz;
 use App\Models\QuizAttempt;
 use App\Models\Student;
 use App\Models\User;
+use App\Support\GradingPolicy;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -121,9 +122,7 @@ class ScoreController extends Controller
             $attRate = $att && $att->total ? (int) round($att->attended / $att->total * 100) : null;
 
             // Overall: homework 40%, quizzes 40%, attendance 20% — re-weighted over the parts that exist.
-            $parts = array_filter(['hw' => [$hw, 0.4], 'quiz' => [$quiz, 0.4], 'att' => [$attRate, 0.2]], fn ($p) => $p[0] !== null);
-            $weight = array_sum(array_column($parts, 1));
-            $overall = $weight ? (int) round(array_sum(array_map(fn ($p) => $p[0] * $p[1], $parts)) / $weight) : null;
+            $overall = GradingPolicy::overall($hw, $quiz, $attRate);
 
             return [
                 'id' => $s->student_id,
@@ -138,7 +137,7 @@ class ScoreController extends Controller
                 'quiz_total' => $quizIds->count(),
                 'attendance' => $attRate,
                 'overall' => $overall,
-                'letter' => $overall === null ? null : ($overall >= 85 ? 'A' : ($overall >= 70 ? 'B' : ($overall >= 55 ? 'C' : ($overall >= 50 ? 'D' : 'F')))),
+                'letter' => GradingPolicy::letter($overall),
             ];
         });
 
@@ -147,7 +146,7 @@ class ScoreController extends Controller
         return [$rows, [
             'students' => $rows->count(),
             'avg' => $withScore->count() ? (int) round($withScore->avg('overall')) : null,
-            'pass' => $withScore->where('overall', '>=', 50)->count(),
+            'pass' => $withScore->where('overall', '>=', GradingPolicy::PASS_MARK)->count(),
             'graded_students' => $withScore->count(),
             'homeworks' => $homeworks->count(),
             'quizzes' => $quizIds->count(),

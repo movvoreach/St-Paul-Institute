@@ -69,9 +69,11 @@ class WebAdminPermissionTest extends TestCase
         $page = $this->get('/students')->assertOk();
         $this->get('/students/create')->assertForbidden();
         $this->post('/students', [])->assertForbidden();
-        foreach (['/users', '/users/create', '/teachers', '/admin/roles', '/admin/permissions', '/faculties', '/academic-years', '/enrollments'] as $url) {
+        foreach (['/users', '/users/create', '/teachers', '/admin/roles', '/admin/permissions', '/faculties', '/academic-years', '/settings'] as $url) {
             $this->get($url)->assertForbidden();
         }
+        // Teachers enroll students into their own courses (scoped in EnrollmentController).
+        $this->get('/enrollments')->assertOk();
 
         // Sidebar and buttons follow the same rules.
         $page->assertSee(route('students.index'), false)

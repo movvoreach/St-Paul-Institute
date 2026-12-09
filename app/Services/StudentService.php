@@ -7,9 +7,14 @@ use Illuminate\Database\Eloquent\Collection;
 
 class StudentService
 {
-    public function getAll(?string $search = null): Collection
+    /** @param  \Illuminate\Support\Collection|null  $courseIds  only students enrolled in these courses (null = everyone) */
+    public function getAll(?string $search = null, ?\Illuminate\Support\Collection $courseIds = null): Collection
     {
-        return Student::search($search)->latest('student_id')->get();
+        return Student::search($search)
+            ->when($courseIds !== null, fn ($q) => $q->whereIn('student_id',
+                \App\Models\Enrollment::whereIn('course_id', $courseIds)->select('student_id')))
+            ->latest('student_id')
+            ->get();
     }
 
     public function create(array $data): Student

@@ -263,7 +263,7 @@
 <div class="card card-premium">
     <div class="card-header d-flex align-items-center">
         <h3 class="card-title mb-0">បញ្ជីដេប៉ាតឺម៉ង់</h3>
-        @perm('settings.view')
+        @perm('academics.manage')
         <a href="{{ route('departments.create') }}" class="btn btn-premium-primary text-white ml-auto">
             <i class="fas fa-plus mr-1"></i>
             បង្កើតថ្មី
@@ -302,12 +302,12 @@
                                 <td class="text-muted-soft">{{ $department->created_at?->format('Y-m-d') }}</td>
                                 <td>
                                     <div class="action-cell">
-                                        @perm('settings.view')
+                                        @perm('academics.manage')
                                         <a href="{{ route('departments.edit', $department) }}" class="action-btn-premium action-edit-premium" title="កែប្រែ">
                                             <i class="fas fa-edit"></i>
                                         </a>
                                         @endperm
-                                        @perm('settings.view')
+                                        @perm('academics.manage')
                                         <form action="{{ route('departments.destroy', $department) }}" method="POST" onsubmit="return confirm('តើអ្នកពិតជាចង់លុបដេប៉ាតឺម៉ង់នេះមែនទេ?');">
                                             @csrf
                                             @method('DELETE')

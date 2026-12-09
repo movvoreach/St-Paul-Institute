@@ -137,6 +137,17 @@
         transition: all 0.15s ease;
     }
 
+    .btn-icon-view {
+        background: #eff8ff;
+        color: #0568a0;
+        border-color: #bae0f7;
+    }
+
+    .btn-icon-view:hover {
+        background: #dbeefa;
+        color: #045280;
+    }
+
     .btn-icon-edit {
         background: #fff7ed;
         color: #c2760a;
@@ -380,37 +391,200 @@
     </div>
 @endif
 
+<style>
+    /* ---------- Filter panel ---------- */
+    .stu-filter { background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; padding: 16px 18px; margin-bottom: 16px; }
+    .stu-filter .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+    .stu-filter label { display: block; font-size: 12.5px; font-weight: 600; color: #475569; margin-bottom: 4px; }
+    .stu-filter .form-control { height: 40px; border-radius: 8px; font-size: 14px; }
+    .stu-filter .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+    .stu-filter .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-right: auto; }
+    .stu-filter .chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 99px; background: #eff8ff; color: #045280; font-size: 12px; font-weight: 600; }
+    .btn-filter { height: 40px; padding: 0 16px; border-radius: 8px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+
+    /* ---------- Bulk toolbar ---------- */
+    .stu-bulk { position: sticky; top: 8px; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 14px; margin-bottom: 14px; border-radius: 12px; background: #fff; border: 1px solid #e5e7eb; box-shadow: 0 10px 24px -18px rgba(15,23,42,.45); }
+    .stu-bulk.has-selection { border-color: #bae0f7; background: #f7fbff; }
+    .stu-bulk .count { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; color: #0f172a; margin-right: auto; }
+    .stu-bulk .count .n { min-width: 28px; height: 28px; padding: 0 8px; border-radius: 99px; background: #0568a0; color: #fff; display: inline-flex; align-items: center; justify-content: center; }
+    .stu-bulk .count small { font-weight: 500; color: #64748b; }
+    .stu-bulk .btn { height: 38px; border-radius: 8px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+    .btn-transcript { background: #1b2a6b; border-color: #1b2a6b; color: #fff; }
+    .btn-transcript:hover { background: #24378a; color: #fff; }
+    .btn-transcript-gold { background: #b8892b; border-color: #b8892b; color: #fff; }
+    .btn-transcript-gold:hover { background: #a07423; color: #fff; }
+    .stu-bulk .btn:disabled { opacity: .5; cursor: not-allowed; }
+
+    /* ---------- Checkboxes ---------- */
+    .stu-check { width: 18px; height: 18px; accent-color: #0568a0; cursor: pointer; vertical-align: middle; }
+    .students-table tr.is-selected td { background: #f0f8ff; }
+    .students-table td.check-cell, .students-table th.check-cell { width: 44px; text-align: center; }
+    .enroll-count { display: inline-block; min-width: 26px; padding: 2px 8px; border-radius: 99px; background: #f1f5f9; font-size: 12px; font-weight: 700; color: #475569; text-align: center; }
+
+    .stu-pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-top: 14px; }
+    .stu-pagination .summary { color: #64748b; font-size: 13px; }
+    .stu-pagination .pagination { margin: 0; }
+    .stu-loading { display: none; align-items: center; gap: 8px; color: #64748b; font-size: 13px; }
+    .stu-loading.show { display: inline-flex; }
+</style>
+
+@php
+    $f = $filters;
+    $labelFor = function ($key, $value) use ($options) {
+        return match ($key) {
+            'academic_year_id' => optional($options['years']->firstWhere('academic_year_id', (int) $value))->year_name,
+            'semester_id' => optional($options['semesters']->firstWhere('semester_id', (int) $value))->semester_name,
+            'faculty_id' => optional($options['faculties']->firstWhere('faculty_id', (int) $value))->faculty_name,
+            'department_id' => optional($options['departments']->firstWhere('department_id', (int) $value))->department_name,
+            'course_id' => optional($options['courses']->firstWhere('course_id', (int) $value))->course_code,
+            'status' => $value,
+            'q' => '"'.$value.'"',
+            default => $value,
+        };
+    };
+    $selectedCourse = isset($f['course_id']) ? $options['courses']->firstWhere('course_id', (int) $f['course_id']) : null;
+@endphp
+
+{{-- ================= Filters ================= --}}
+<form method="GET" action="{{ route('students.index') }}" class="stu-filter" id="filterForm" aria-label="Filter students">
+    <div class="grid">
+        <div>
+            <label for="f_q">ស្វែងរក (Search)</label>
+            <input type="search" name="q" id="f_q" class="form-control" value="{{ $f['q'] ?? '' }}" placeholder="ឈ្មោះ ឬ កូដ…" maxlength="100">
+        </div>
+        <div>
+            <label for="f_year">ឆ្នាំសិក្សា (Academic year)</label>
+            <select name="academic_year_id" id="f_year" class="form-control">
+                <option value="">— ទាំងអស់ (All) —</option>
+                @foreach ($options['years'] as $y)
+                    <option value="{{ $y->academic_year_id }}" @selected(($f['academic_year_id'] ?? null) == $y->academic_year_id)>{{ $y->year_name }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div>
+            <label for="f_sem">ឆមាស (Semester)</label>
+            <select name="semester_id" id="f_sem" class="form-control">
+                <option value="">— ទាំងអស់ (All) —</option>
+                @foreach ($options['semesters'] as $s)
+                    <option value="{{ $s->semester_id }}" data-year="{{ $s->academic_year_id }}" @selected(($f['semester_id'] ?? null) == $s->semester_id)>{{ $s->semester_name }}{{ $s->year_name ? ' · '.$s->year_name : '' }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div>
+            <label for="f_fac">មហាវិទ្យាល័យ (Faculty)</label>
+            <select name="faculty_id" id="f_fac" class="form-control">
+                <option value="">— ទាំងអស់ (All) —</option>
+                @foreach ($options['faculties'] as $fa)
+                    <option value="{{ $fa->faculty_id }}" @selected(($f['faculty_id'] ?? null) == $fa->faculty_id)>{{ $fa->faculty_name }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div>
+            <label for="f_dep">ដេប៉ាតឺម៉ង់ (Department)</label>
+            <select name="department_id" id="f_dep" class="form-control">
+                <option value="">— ទាំងអស់ (All) —</option>
+                @foreach ($options['departments'] as $d)
+                    <option value="{{ $d->department_id }}" data-faculty="{{ $d->faculty_id }}" @selected(($f['department_id'] ?? null) == $d->department_id)>{{ $d->department_name }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div>
+            <label for="f_course">វគ្គសិក្សា (Course)</label>
+            <select name="course_id" id="f_course" class="form-control">
+                <option value="">— ទាំងអស់ (All) —</option>
+                @foreach ($options['courses'] as $c)
+                    <option value="{{ $c->course_id }}" @selected(($f['course_id'] ?? null) == $c->course_id)>{{ $c->course_code }} — {{ $c->course_name }}</option>
+                @endforeach
+            </select>
+        </div>
+        <div>
+            <label for="f_status">ស្ថានភាព (Status)</label>
+            <select name="status" id="f_status" class="form-control">
+                <option value="">— ទាំងអស់ (All) —</option>
+                @foreach ($options['statuses'] as $st)
+                    <option value="{{ $st }}" @selected(($f['status'] ?? null) === $st)>{{ $st === 'active' ? 'សកម្ម (Active)' : \Illuminate\Support\Str::headline($st) }}</option>
+                @endforeach
+            </select>
+        </div>
+    </div>
+    <div class="actions">
+        <div class="chips" aria-live="polite">
+            @forelse ($f as $key => $value)
+                <span class="chip"><i class="fas fa-filter"></i> {{ $labelFor($key, $value) }}</span>
+            @empty
+                <span class="text-muted" style="font-size:13px">គ្មានតម្រង (No filters) — showing every student{{ $canPrint ? '' : ' you can access' }}.</span>
+            @endforelse
+        </div>
+        <span class="stu-loading" id="filterLoading"><i class="fas fa-spinner fa-spin"></i> កំពុងស្វែងរក…</span>
+        <a href="{{ route('students.index') }}" class="btn btn-light btn-filter" id="btnReset"><i class="fas fa-undo"></i> កំណត់ឡើងវិញ (Reset)</a>
+        <button type="submit" class="btn btn-primary btn-filter"><i class="fas fa-search"></i> ស្វែងរក (Search)</button>
+    </div>
+</form>
+
+{{-- ================= Bulk toolbar (transcript printers only) ================= --}}
+@if ($canPrint)
+    <div class="stu-bulk" id="bulkBar" role="region" aria-label="Selected students">
+        <span class="count"><span class="n" id="selCount">0</span> បានជ្រើស (selected) <small id="selHint"></small></span>
+        <button type="button" class="btn btn-light" id="btnSelectMatching" title="Select every student matching the current filters">
+            <i class="fas fa-check-double"></i> ជ្រើសទាំងអស់ដែលត្រូវតម្រង ({{ $students->total() }})
+        </button>
+        <button type="button" class="btn btn-light" id="btnClearSel" disabled><i class="fas fa-times"></i> សម្អាត (Clear)</button>
+        <button type="button" class="btn btn-transcript" id="btnPrintSelected" disabled><i class="fas fa-print"></i> បោះពុម្ពប្រតិបត្តិពិន្ទុដែលបានជ្រើស (Print Selected Transcripts)</button>
+        <button type="button" class="btn btn-transcript-gold" id="btnPrintCourse" @disabled(! $selectedCourse)
+            title="{{ $selectedCourse ? 'Print every student enrolled in '.$selectedCourse->course_code.' (current filters)' : 'Choose a course in the filters first' }}">
+            <i class="fas fa-book"></i> បោះពុម្ពតាមវគ្គសិក្សា (Print Transcripts by Course){{ $selectedCourse ? ' · '.$selectedCourse->course_code : '' }}
+        </button>
+    </div>
+
+    {{-- Posted to the transcript printer in a new tab. --}}
+    <form method="POST" action="{{ route('students.transcripts') }}" target="_blank" id="printForm" class="d-none">
+        @csrf
+        <input type="hidden" name="print" value="1">
+        @foreach ($f as $key => $value)
+            <input type="hidden" name="{{ $key }}" value="{{ $value }}">
+        @endforeach
+        <div id="printIds"></div>
+    </form>
+@endif
+
 <div class="card students-card">
     <div class="card-header">
         <h3 class="card-title mb-0">
             បញ្ជីនិស្សិត
-            <span class="count-pill">{{ $students->count() }}</span>
+            <span class="count-pill">{{ $students->total() }}</span>
         </h3>
         @perm('students.create')
         <a href="{{ route('students.create') }}" class="btn btn-add-student ml-auto">
             <i class="fas fa-plus mr-1"></i>
-            បង្កើតថ្មី
+            បន្ថែមនិស្សិត
         </a>
         @endperm
     </div>
     <div class="card-body">
         <div class="table-responsive-students">
-            <table class="table students-table datatable">
+            <table class="table students-table">
                 <thead>
                     <tr>
+                        @if ($canPrint)
+                            <th class="check-cell"><input type="checkbox" class="stu-check" id="checkPage" aria-label="Select all students on this page" title="Select all on this page"></th>
+                        @endif
                         <th>ល.រ</th>
                         <th>កូដ</th>
                         <th>និស្សិត</th>
                         <th>ភេទ</th>
                         <th>លេខទូរស័ព្ទ</th>
+                        <th class="text-center">វគ្គ (Courses)</th>
                         <th>ស្ថានភាព</th>
                         <th class="text-center">សកម្មភាព</th>
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach ($students as $student)
-                        <tr>
-                            <td class="row-index">{{ $loop->iteration }}</td>
+                    @forelse ($students as $student)
+                        <tr data-id="{{ $student->student_id }}">
+                            @if ($canPrint)
+                                <td class="check-cell"><input type="checkbox" class="stu-check row-check" value="{{ $student->student_id }}" aria-label="Select {{ $student->student_code }}"></td>
+                            @endif
+                            <td class="row-index">{{ $students->firstItem() + $loop->index }}</td>
                             <td><span class="student-code-pill">{{ $student->student_code }}</span></td>
                             <td>
                                 <div class="student-identity">
@@ -425,6 +599,7 @@
                             </td>
                             <td><span class="gender-tag">{{ $student->gender }}</span></td>
                             <td class="phone-cell"><i class="fas fa-phone-alt"></i>{{ $student->phone }}</td>
+                            <td class="text-center"><span class="enroll-count" title="Course enrollments">{{ $student->enrollments_count }}</span></td>
                             <td>
                                 @if($student->status == 'active')
                                     <span class="status-badge status-active"><span class="dot"></span>សកម្ម</span>
@@ -434,6 +609,14 @@
                             </td>
                             <td>
                                 <div class="actions-cell justify-content-center">
+                                    <a href="{{ route('students.show', $student) }}" class="btn-icon-action btn-icon-view" title="មើលព័ត៌មានលម្អិត (View details)" aria-label="View details">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    @if ($canPrint)
+                                        <a href="{{ route('students.transcript', [$student, 'print' => 1]) }}" target="_blank" rel="noopener" class="btn-icon-action btn-icon-view" title="បោះពុម្ពប្រតិបត្តិពិន្ទុ (Print transcript)" aria-label="Print transcript">
+                                            <i class="fas fa-scroll"></i>
+                                        </a>
+                                    @endif
                                     @perm('students.update')
                                     <a href="{{ route('students.edit', $student) }}" class="btn-icon-action btn-icon-edit" title="កែសម្រួល">
                                         <i class="fas fa-edit"></i>
@@ -451,21 +634,124 @@
                                 </div>
                             </td>
                         </tr>
-                    @endforeach
-
-                    @if ($students->count() === 0)
+                    @empty
                         <tr>
-                            <td colspan="7">
+                            <td colspan="{{ $canPrint ? 9 : 8 }}">
                                 <div class="students-empty">
                                     <i class="fas fa-user-slash"></i>
-                                    <p class="mb-0">មិនទាន់មានទិន្នន័យនិស្សិតនៅឡើយទេ</p>
+                                    @if ($f)
+                                        <p class="mb-1">គ្មាននិស្សិតត្រូវនឹងតម្រងទេ · No students match these filters.</p>
+                                        <a href="{{ route('students.index') }}" class="btn btn-sm btn-light mt-1"><i class="fas fa-undo"></i> កំណត់ឡើងវិញ (Reset filters)</a>
+                                    @else
+                                        <p class="mb-0">មិនទាន់មានទិន្នន័យនិស្សិតនៅឡើយទេ</p>
+                                    @endif
                                 </div>
                             </td>
                         </tr>
-                    @endif
+                    @endforelse
                 </tbody>
             </table>
         </div>
+
+        @if ($students->total() > 0)
+            <div class="stu-pagination">
+                <span class="summary">បង្ហាញ {{ $students->firstItem() }}–{{ $students->lastItem() }} នៃ {{ $students->total() }} (Showing {{ $students->firstItem() }}–{{ $students->lastItem() }} of {{ $students->total() }})</span>
+                {{ $students->onEachSide(1)->links('pagination::bootstrap-4') }}
+            </div>
+        @endif
     </div>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+$(function () {
+    // ---- Filters: dependent dropdowns + loading state ----
+    function narrow($select, attr, parentVal) {
+        $select.find('option[' + attr + ']').each(function () {
+            const show = !parentVal || String($(this).attr(attr)) === String(parentVal);
+            $(this).prop('hidden', !show).prop('disabled', !show);
+        });
+        if ($select.find('option:selected').prop('disabled')) $select.val('');
+    }
+    $('#f_year').on('change', () => narrow($('#f_sem'), 'data-year', $('#f_year').val())).trigger('change');
+    $('#f_fac').on('change', () => narrow($('#f_dep'), 'data-faculty', $('#f_fac').val())).trigger('change');
+    $('#filterForm').on('submit', function () {
+        $(this).find('select, input').filter(function () { return !this.value; }).prop('disabled', true); // clean URLs
+        $('#filterLoading').addClass('show');
+    });
+
+    @if ($canPrint)
+    // ---- Selection: kept across pages (per filter set) in sessionStorage; a Set prevents duplicates ----
+    const key = 'students.selection:' + @json(http_build_query($f));
+    const limit = {{ $printLimit }};
+    const total = {{ $students->total() }};
+    let selected = new Set(JSON.parse(sessionStorage.getItem(key) || '[]'));
+    let allMatching = sessionStorage.getItem(key + ':all') === '1';
+
+    function save() {
+        sessionStorage.setItem(key, JSON.stringify([...selected]));
+        sessionStorage.setItem(key + ':all', allMatching ? '1' : '0');
+    }
+    function render() {
+        const n = allMatching ? total : selected.size;
+        $('#selCount').text(n);
+        $('#selHint').text(allMatching ? '· ទាំងអស់ដែលត្រូវតម្រង (all matching filters)' : (n > limit ? '· max ' + limit : ''));
+        $('#bulkBar').toggleClass('has-selection', n > 0);
+        $('#btnClearSel').prop('disabled', n === 0);
+        $('#btnPrintSelected').prop('disabled', n === 0 || n > limit);
+        $('.row-check').each(function () {
+            const on = allMatching || selected.has(Number(this.value));
+            this.checked = on;
+            $(this).closest('tr').toggleClass('is-selected', on);
+        });
+        const rows = $('.row-check').length, onPage = $('.row-check:checked').length;
+        $('#checkPage').prop('checked', rows > 0 && onPage === rows).prop('indeterminate', onPage > 0 && onPage < rows);
+    }
+    // Leaving "all matching" mode by unticking one student: materialise the visible page minus that one.
+    function leaveAllMode() {
+        if (!allMatching) return;
+        allMatching = false;
+        $('.row-check').each(function () { selected.add(Number(this.value)); });
+    }
+
+    $(document).on('change', '.row-check', function () {
+        leaveAllMode();
+        const id = Number(this.value);
+        this.checked ? selected.add(id) : selected.delete(id);
+        save(); render();
+    });
+    $('#checkPage').on('change', function () {
+        leaveAllMode();
+        const on = this.checked;
+        $('.row-check').each(function () { on ? selected.add(Number(this.value)) : selected.delete(Number(this.value)); });
+        save(); render();
+    });
+    $('#btnSelectMatching').on('click', function () {
+        if (total > limit) { alert('There are ' + total + ' matching students; at most ' + limit + ' transcripts can be printed at once. Narrow the filters.'); return; }
+        allMatching = true; selected.clear(); save(); render();
+    });
+    $('#btnClearSel').on('click', function () { allMatching = false; selected.clear(); save(); render(); });
+
+    function submitPrint(all) {
+        const $ids = $('#printIds').empty();
+        if (all) {
+            $ids.append('<input type="hidden" name="all" value="1">');
+        } else {
+            [...selected].forEach(id => $ids.append($('<input type="hidden" name="student_ids[]">').val(id)));
+        }
+        $('#printForm').trigger('submit');
+    }
+    $('#btnPrintSelected').on('click', () => submitPrint(allMatching));
+    $('#btnPrintCourse').on('click', function () {
+        // A selection (if any) narrows the course print to those students; otherwise everyone in the course.
+        if (!allMatching && selected.size > 0) submitPrint(false);
+        else if (total > limit) alert('There are ' + total + ' students in this course; at most ' + limit + ' can be printed at once. Narrow the filters.');
+        else submitPrint(true);
+    });
+
+    render();
+    @endif
+});
+</script>
+@endpush

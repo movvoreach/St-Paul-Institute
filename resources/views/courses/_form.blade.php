@@ -39,20 +39,37 @@
         font-size: .9rem;
     }
 
-    /* Inputs */
-    .course-form .form-control {
-        min-height: 44px;
-        border: 1px solid var(--course-border);
-        border-radius: 9px;
-        background: #fff;
+    /* =========================================================
+       ONE field style for every input on this form.
+       Text box, dropdown (Select2: closed / focused / open),
+       textarea and error state all share the same height,
+       corners, border and focus ring.
+    ========================================================= */
+    .course-form {
+        --field-h: 44px;
+        /* Same look as every other form in the admin (layouts/master.blade.php). */
+        --field-radius: 4px;
+        --field-border: #ced4da;
+        --field-hover: #a9d6ef;
+        --field-focus: #a9d6ef;
+        --field-ring: 0 0 0 .2rem rgba(5, 104, 160, .25);
+        --field-ring-error: 0 0 0 .2rem rgba(220, 53, 69, .25);
+    }
+
+    .course-form .form-control,
+    .course-form .select2-container--bootstrap4 .select2-selection {
+        min-height: var(--field-h);
+        border: 1px solid var(--field-border);
+        border-radius: var(--field-radius);
+        background-color: #fff;
         color: var(--course-text);
         font-size: .9rem;
-        padding: .65rem .85rem;
         box-shadow: none;
-        transition:
-            border-color .18s ease,
-            box-shadow .18s ease,
-            background-color .18s ease;
+        transition: border-color .18s ease, box-shadow .18s ease, background-color .18s ease;
+    }
+
+    .course-form .form-control {
+        padding: .6rem .85rem;
     }
 
     .course-form textarea.form-control {
@@ -61,31 +78,80 @@
         line-height: 1.6;
     }
 
-    .course-form .form-control::placeholder {
+    .course-form .form-control::placeholder,
+    .course-form .select2-container--bootstrap4 .select2-selection__placeholder {
         color: #94a3b8;
     }
 
-    .course-form .form-control:hover:not(:focus):not([readonly]) {
-        border-color: #b6c5d6;
+    /* Hover */
+    .course-form .form-control:not([readonly]):not(:focus):hover,
+    .course-form .select2-container--bootstrap4:not(.select2-container--focus):not(.select2-container--open) .select2-selection:hover {
+        border-color: var(--field-hover);
     }
 
-    .course-form .form-control:focus {
-        border-color: var(--course-primary);
-        background: #fff;
-        box-shadow: 0 0 0 3px rgba(5, 104, 160, .15);
+    /* Focus - identical for every field */
+    .course-form .form-control:not([readonly]):focus,
+    .course-form .select2-container--bootstrap4.select2-container--focus .select2-selection,
+    .course-form .select2-container--bootstrap4.select2-container--open .select2-selection {
+        border-color: var(--field-focus);
+        background-color: #fff;
+        box-shadow: var(--field-ring);
+        outline: 0;
     }
 
-    /* Readonly course code */
+    /* Keep the open dropdown's corners rounded like the other fields */
+    .course-form .select2-container--bootstrap4.select2-container--open .select2-selection {
+        border-radius: var(--field-radius);
+    }
+
+    /* Select2 single box: text and arrow vertically centred */
+    .course-form .select2-container--bootstrap4 .select2-selection--single {
+        height: var(--field-h);
+        padding: 0 2rem 0 .85rem;
+    }
+
+    .course-form .select2-container--bootstrap4 .select2-selection--single .select2-selection__rendered {
+        color: var(--course-text);
+        font-size: .9rem;
+    }
+
+    .course-form .select2-container--bootstrap4 .select2-selection--single .select2-selection__arrow {
+        right: 8px;
+    }
+
+    /* Errors - same red for every field type */
+    .course-form .form-control.is-invalid,
+    .course-form select.is-invalid + .select2-container--bootstrap4 .select2-selection {
+        border-color: #dc3545;
+    }
+
+    .course-form .form-control.is-invalid:focus,
+    .course-form select.is-invalid + .select2-container--bootstrap4.select2-container--focus .select2-selection,
+    .course-form select.is-invalid + .select2-container--bootstrap4.select2-container--open .select2-selection {
+        border-color: #dc3545;
+        box-shadow: var(--field-ring-error);
+    }
+
+    .course-form .invalid-feedback {
+        margin-top: .4rem;
+        font-size: .78rem;
+    }
+
+    /* Read-only course code: clearly locked, never looks editable or focused */
     .course-form .course-code-wrapper {
         position: relative;
     }
 
-    .course-form .course-code-wrapper .form-control {
+    .course-form .course-code-wrapper .form-control,
+    .course-form .course-code-wrapper .form-control:focus {
         padding-right: 42px;
         background: var(--course-bg);
+        border-color: var(--field-border);
+        box-shadow: none;
         color: #475569;
         font-weight: 600;
         letter-spacing: .02em;
+        cursor: not-allowed;
     }
 
     .course-form .course-code-icon {
@@ -93,7 +159,7 @@
         right: 13px;
         top: 50%;
         transform: translateY(-50%);
-        color: var(--course-primary);
+        color: #94a3b8;
         pointer-events: none;
     }
 
@@ -104,67 +170,40 @@
         font-size: .78rem;
     }
 
-    /* Select2 Bootstrap4 */
-    .course-form .select2-container--bootstrap4 .select2-selection {
-        min-height: 44px;
-        border: 1px solid var(--course-border);
-        border-radius: 9px;
-        box-shadow: none;
-        transition:
-            border-color .18s ease,
-            box-shadow .18s ease;
+    /* Select2 dropdown list (rendered at the end of <body>, so not inside .course-form) */
+    .select2-container--bootstrap4 .select2-dropdown {
+        margin-top: 4px;
+        overflow: hidden;
+        border: 1px solid #a9d6ef;
+        border-radius: 4px;
+        box-shadow: 0 10px 24px rgba(16, 24, 40, .12);
     }
 
-    .course-form .select2-container--bootstrap4 .select2-selection--single {
-        height: 44px;
-        padding: 0 2rem 0 .85rem;
+    .select2-container--bootstrap4 .select2-dropdown--above {
+        margin-top: -4px;
     }
 
-    .course-form .select2-container--bootstrap4
-    .select2-selection--single
-    .select2-selection__rendered {
-        color: var(--course-text);
+    .select2-container--bootstrap4 .select2-search--dropdown .select2-search__field {
+        min-height: 38px;
+        border: 1px solid #ced4da;
+        border-radius: 4px;
+    }
+
+    .select2-container--bootstrap4 .select2-search--dropdown .select2-search__field:focus {
+        border-color: #a9d6ef;
+        box-shadow: 0 0 0 .2rem rgba(5, 104, 160, .25);
+        outline: 0;
+    }
+
+    .select2-container--bootstrap4 .select2-results__option {
+        padding: .5rem .85rem;
         font-size: .9rem;
-        line-height: 1.6;
     }
 
-    .course-form .select2-container--bootstrap4
-    .select2-selection--single
-    .select2-selection__placeholder {
-        color: #94a3b8;
-    }
-
-    .course-form .select2-container--bootstrap4
-    .select2-selection--single
-    .select2-selection__arrow {
-        top: 0;
-        height: 100%;
-        right: 7px;
-    }
-
-    .course-form .select2-container--bootstrap4.select2-container--focus
-    .select2-selection {
-        border-color: var(--course-primary);
-        box-shadow: 0 0 0 3px rgba(5, 104, 160, .15);
-    }
-
-    /* Invalid */
-    .course-form .form-control.is-invalid {
-        border-color: #dc3545;
-    }
-
-    .course-form .form-control.is-invalid:focus {
-        box-shadow: 0 0 0 3px rgba(220, 53, 69, .08);
-    }
-
-    .course-form .select2-container--bootstrap4
-    .select2-selection.is-invalid {
-        border-color: #dc3545;
-    }
-
-    .course-form .invalid-feedback {
-        margin-top: .4rem;
-        font-size: .78rem;
+    .select2-container--bootstrap4 .select2-results__option--highlighted,
+    .select2-container--bootstrap4 .select2-results__option--highlighted[aria-selected] {
+        background-color: #0568a0;
+        color: #fff;
     }
 
     /* Required marker */
@@ -264,8 +303,8 @@
             width: 100%;
         }
 
-        .course-form .form-control {
-            min-height: 42px;
+        .course-form {
+            --field-h: 42px;
         }
     }
 </style>
@@ -291,6 +330,8 @@
                     class="form-control"
                     value="{{ $course->course_code ?? $courseCode ?? '' }}"
                     readonly
+                    tabindex="-1"
+                    aria-readonly="true"
                 >
 
                 <span class="course-code-icon">

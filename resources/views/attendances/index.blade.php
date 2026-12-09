@@ -224,7 +224,7 @@
     let dirty = false;
     form.addEventListener('change', () => { dirty = true });
     form.addEventListener('submit', () => { dirty = false; form.querySelector('button[type=submit]').disabled = true });
-    window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = '' } });
+    window.addEventListener('beforeunload', e => { if (dirty && !window.__skipUnsavedGuard) { e.preventDefault(); e.returnValue = '' } });
 
     update();
 })();

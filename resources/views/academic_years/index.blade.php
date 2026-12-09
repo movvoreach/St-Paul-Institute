@@ -212,7 +212,7 @@
 <div class="card card-premium">
     <div class="card-header d-flex align-items-center">
         <h3 class="card-title mb-0">បញ្ជីឆ្នាំសិក្សា</h3>
-        @perm('settings.view')
+        @perm('academics.manage')
         <a href="{{ route('academic-years.create') }}" class="btn btn-premium-primary text-white ml-auto">
             <i class="fas fa-plus mr-1"></i>
             បង្កើតថ្មី
@@ -247,12 +247,12 @@
                                 @endif
                             </td>
                             <td>
-                                @perm('settings.view')
+                                @perm('academics.manage')
                                 <a href="{{ route('academic-years.edit', $academicYear) }}" class="action-btn-premium action-edit-premium" title="កែប្រែ">
                                     <i class="fas fa-edit"></i>
                                 </a>
                                 @endperm
-                                @perm('settings.view')
+                                @perm('academics.manage')
                                 <form action="{{ route('academic-years.destroy', $academicYear) }}" method="POST" class="d-inline" onsubmit="return confirm('តើអ្នកពិតជាចង់លុបមែនទេ?');">
                                     @csrf
                                     @method('DELETE')

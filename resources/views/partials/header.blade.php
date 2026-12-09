@@ -279,9 +279,10 @@
                 aria-expanded="false"
             >
                 <img
-                    src="{{ asset('backend/dist/img/avatar.png') }}"
+                    src="{{ Auth::user()?->avatar_url ?: asset('backend/dist/img/avatar.png') }}"
                     class="img-circle school-user-avatar"
-                    alt="User"
+                    style="object-fit: cover;"
+                    alt="{{ Auth::user()->name ?? 'User' }}"
                 >
 
                 <span class="school-user-name">
@@ -334,6 +335,7 @@
                     action="{{ route('logout') }}"
                     method="POST"
                     class="d-inline m-0"
+                    data-logout-form
                 >
                     @csrf
 

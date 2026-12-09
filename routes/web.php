@@ -49,12 +49,17 @@ $resource = function (string $name, string $controller, string $perm) use ($crud
 };
 $structure = function (string $name, string $controller) {
     Route::resource($name, $controller)->except(['show'])
-        ->middlewareFor(['index', 'create', 'store', 'edit', 'update', 'destroy'], 'permission:settings.view');
+        ->middlewareFor('index', 'permission:academics.view')
+        ->middlewareFor(['create', 'store', 'edit', 'update', 'destroy'], 'permission:academics.manage');
 };
 
 Route::middleware(['auth', 'role:'.implode(',', App\Models\User::STAFF_ROLES)])->group(function () use ($resource, $structure) {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::put('/profile/password', [ProfileController::class, 'password'])->name('profile.password')->middleware('throttle:6,1');
+    Route::post('/profile/avatar', [ProfileController::class, 'avatar'])->name('profile.avatar')->middleware('throttle:10,1');
+    Route::delete('/profile/avatar', [ProfileController::class, 'destroyAvatar'])->name('profile.avatar.destroy');
+    Route::delete('/profile/sessions', [ProfileController::class, 'destroySessions'])->name('profile.sessions.destroy')->middleware('throttle:6,1');
 
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard')->middleware('permission:dashboard.view');
 
@@ -65,6 +70,8 @@ Route::middleware(['auth', 'role:'.implode(',', App\Models\User::STAFF_ROLES)])-
 
     // Courses & content
     $resource('course-categories', CourseCategoryController::class, 'categories');
+    Route::post('courses/{course}/approve', [CourseController::class, 'approve'])->name('courses.approve')->middleware('permission:courses.publish');
+    Route::post('courses/{course}/reject', [CourseController::class, 'reject'])->name('courses.reject')->middleware('permission:courses.publish');
     Route::post('courses/assign-teacher', [CourseController::class, 'assignTeacher'])->name('courses.assign_teacher')->middleware('permission:courses.update');
     Route::get('courses/{course}/modules', [CourseModuleController::class, 'index'])->name('courses.modules.index')->middleware('permission:chapters.view');
     Route::post('courses/{course}/modules', [CourseModuleController::class, 'store'])->name('courses.modules.store')->middleware('permission:chapters.create');
@@ -79,6 +86,11 @@ Route::middleware(['auth', 'role:'.implode(',', App\Models\User::STAFF_ROLES)])-
     // People
     $resource('teachers', TeacherController::class, 'instructors');
     $resource('students', StudentController::class, 'students');
+    Route::get('students/{student}', [StudentController::class, 'show'])->whereNumber('student')->name('students.show')->middleware('permission:students.view');
+    // Official academic transcripts (single, selected, or everyone matching the Students filters).
+    Route::get('students/{student}/transcript', [App\Http\Controllers\TranscriptController::class, 'show'])->whereNumber('student')->name('students.transcript')->middleware('permission:transcripts.print');
+    Route::match(['get', 'post'], 'students/transcripts', [App\Http\Controllers\TranscriptController::class, 'bulk'])->name('students.transcripts')->middleware('permission:transcripts.print');
+    Route::post('enrollments/class', [App\Http\Controllers\EnrollmentController::class, 'storeClass'])->name('enrollments.store_class')->middleware('permission:enrollments.create');
     $resource('enrollments', App\Http\Controllers\EnrollmentController::class, 'enrollments');
     $resource('users', UserController::class, 'users');
 
@@ -95,8 +107,8 @@ Route::middleware(['auth', 'role:'.implode(',', App\Models\User::STAFF_ROLES)])-
     });
 
     // Attendance (roll call) and scores (gradebook + homework grading)
-    Route::get('attendances', [App\Http\Controllers\AttendanceController::class, 'index'])->name('attendances.index')->middleware('permission:students.view');
-    Route::post('attendances', [App\Http\Controllers\AttendanceController::class, 'store'])->name('attendances.store')->middleware('permission:students.view');
+    Route::get('attendances', [App\Http\Controllers\AttendanceController::class, 'index'])->name('attendances.index')->middleware('permission:attendance.view');
+    Route::post('attendances', [App\Http\Controllers\AttendanceController::class, 'store'])->name('attendances.store')->middleware('permission:attendance.manage');
     Route::get('scores', [App\Http\Controllers\ScoreController::class, 'index'])->name('scores.index')->middleware('permission:grades.view');
     Route::post('scores/{submission}', [App\Http\Controllers\ScoreController::class, 'grade'])->name('scores.grade')->middleware('permission:grades.update');
 

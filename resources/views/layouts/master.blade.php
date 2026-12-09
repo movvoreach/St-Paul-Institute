@@ -145,6 +145,8 @@
         @include('partials.footer')
     </div>
 
+    @include('partials.logout-modal')
+
     <script src="{{ asset('backend/plugins/jquery/jquery.min.js') }}"></script>
     <script src="{{ asset('backend/plugins/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
     <script src="{{ asset('backend/plugins/datatables/jquery.dataTables.min.js') }}"></script>

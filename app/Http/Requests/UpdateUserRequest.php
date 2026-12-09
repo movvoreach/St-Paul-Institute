@@ -6,7 +6,14 @@ use Illuminate\Foundation\Http\FormRequest;
 
 class UpdateUserRequest extends FormRequest
 {
-    public function authorize(): bool { return true; }
+    /** Only a Super Admin may change a Super Admin account (email, password, ...). */
+    public function authorize(): bool
+    {
+        $target = $this->route('user');
+
+        return ! ($target instanceof \App\Models\User && $target->hasRole('super-admin'))
+            || (bool) $this->user()?->hasRole('super-admin');
+    }
     public function rules(): array
     {
         return [

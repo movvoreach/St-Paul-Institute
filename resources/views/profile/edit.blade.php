@@ -4,25 +4,15 @@
 
 @section('content')
 @php
-    /*
-     | Presentation-only values built from the existing $user model data.
-     | No controller / model / route logic is changed by this view.
-     */
     $khmerName   = $user->khmer_name ?: '';
     $latinName   = $user->latin_name ?: '';
     $displayName = $khmerName ?: ($latinName ?: ($user->name ?? ''));
 
     $initialsSource = trim($latinName !== '' ? $latinName : ($khmerName !== '' ? $khmerName : ($user->email ?? '')));
-    $initials = '';
-    if ($initialsSource !== '') {
-        $initials = \Illuminate\Support\Str::upper(
-            collect(preg_split('/[\s._-]+/u', $initialsSource))
-                ->filter()
-                ->map(fn ($part) => mb_substr($part, 0, 1))
-                ->take(2)
-                ->implode('')
-        );
-    }
+    $initials = $initialsSource === '' ? '?' : \Illuminate\Support\Str::upper(
+        collect(preg_split('/[\s._-]+/u', $initialsSource))->filter()
+            ->map(fn ($part) => mb_substr($part, 0, 1))->take(2)->implode('')
+    );
 
     $roleStyles = [
         'super-admin'    => ['badge' => 'badge-danger',    'icon' => 'fa-user-shield'],
@@ -30,73 +20,38 @@
         'instructor'     => ['badge' => 'badge-info',      'icon' => 'fa-chalkboard-teacher'],
         'teacher'        => ['badge' => 'badge-info',      'icon' => 'fa-chalkboard-teacher'],
         'course-manager' => ['badge' => 'badge-warning',   'icon' => 'fa-layer-group'],
-        'student'        => ['badge' => 'badge-success',   'icon' => 'fa-user-graduate'],
         'reviewer'       => ['badge' => 'badge-secondary', 'icon' => 'fa-clipboard-check'],
         'support'        => ['badge' => 'badge-dark',      'icon' => 'fa-headset'],
     ];
-
-    $resolveRoleStyle = function ($slug) use ($roleStyles) {
-        $slug = (string) $slug;
+    $roleStyle = function ($slug) use ($roleStyles) {
         foreach ($roleStyles as $key => $style) {
-            if ($slug !== '' && str_contains($slug, $key)) {
+            if (str_contains((string) $slug, $key)) {
                 return $style;
             }
         }
-
         return ['badge' => 'badge-light border text-dark', 'icon' => 'fa-user-tag'];
     };
 
     $userRoles  = $user->roles;
     $isVerified = ! is_null($user->email_verified_at);
-    $rolesText  = $userRoles->pluck('name')->implode(', ');
 
-    /*
-     | Personal information boxes.
-     | Only fields that really exist on the users table are listed. When the
-     | structured Khmer / Latin name columns hold no value yet (they are
-     | nullable), the existing display name is shown instead of an empty row.
-     */
-    $personalFields = [];
+    /* Which tab to open: ?tab=..., or the tab whose form has errors. */
+    $tab = request('tab', 'profile');
+    if ($errors->getBag('profile')->any()) { $tab = 'profile'; }
+    if ($errors->getBag('password')->any() || $errors->getBag('sessions')->any()) { $tab = 'security'; }
+    if (! in_array($tab, ['profile', 'security', 'permissions'], true)) { $tab = 'profile'; }
 
-    if ($khmerName !== '') {
-        $personalFields[] = [
-            'icon'  => 'fas fa-signature',
-            'label' => 'នាមខ្លួនខ្មែរ (Khmer Name)',
-            'value' => $khmerName,
-        ];
-    }
+    $pe = $errors->getBag('profile');
+    $pw = $errors->getBag('password');
+    $se = $errors->getBag('sessions');
+    $av = $errors->getBag('avatar');
 
-    if ($latinName !== '') {
-        $personalFields[] = [
-            'icon'  => 'fas fa-font',
-            'label' => 'ឈ្មោះឡាតាំង (Latin Name)',
-            'value' => $latinName,
-        ];
-    }
-
-    if ($khmerName === '' && $latinName === '') {
-        $personalFields[] = [
-            'icon'  => 'fas fa-user',
-            'label' => 'ឈ្មោះបង្ហាញ (Display Name)',
-            'value' => ($user->name ?? ''),
-        ];
-    }
-
-    $personalFields[] = [
-        'icon'     => 'far fa-envelope',
-        'label'    => 'អ៊ីមែល (Email)',
-        'value'    => $user->email,
-        'verified' => $isVerified,
+    $actionLabels = [
+        'view' => 'មើល', 'create' => 'បង្កើត', 'update' => 'កែប្រែ', 'delete' => 'លុប',
+        'publish' => 'ផ្សព្វផ្សាយ', 'archive' => 'ទុកក្នុងបណ្ណសារ', 'export' => 'នាំចេញ', 'reorder' => 'តម្រៀប',
+        'download' => 'ទាញយក', 'grade' => 'ដាក់ពិន្ទុ', 'manage' => 'គ្រប់គ្រង', 'assign' => 'ផ្តល់សិទ្ធិ',
+        'verify' => 'ផ្ទៀងផ្ទាត់', 'view_own' => 'មើលផ្ទាល់ខ្លួន',
     ];
-
-    $personalFields[] = [
-        'icon'  => 'fas fa-user-tag',
-        'label' => 'តួនាទី (Role)',
-        'value' => $rolesText,
-        'empty' => 'មិនទាន់កំណត់តួនាទី',
-    ];
-
-    $lastFieldFullWidth = count($personalFields) % 2 === 1;
 @endphp
 
 <section class="content-header px-0">
@@ -104,7 +59,7 @@
         <div class="row mb-2 align-items-center">
             <div class="col-sm-7">
                 <h1 class="mb-1">ប្រវត្តិរូបរបស់ខ្ញុំ (My Profile)</h1>
-                <p class="text-muted mb-0">ព័ត៌មានផ្ទាល់ខ្លួន តួនាទី និងការកំណត់គណនីរបស់អ្នក។</p>
+                <p class="text-muted mb-0">ព័ត៌មានផ្ទាល់ខ្លួន សុវត្ថិភាព និងសិទ្ធិនៃគណនីរបស់អ្នក។</p>
             </div>
             <div class="col-sm-5">
                 <ol class="breadcrumb float-sm-right mb-0">
@@ -118,346 +73,320 @@
 
 @if(session('success'))
     <div class="alert alert-success alert-dismissible fade show" role="alert">
-        <i class="fas fa-check-circle mr-2"></i> {{ session('success') }}
-        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-            <span aria-hidden="true">&times;</span>
-        </button>
-    </div>
-@endif
-
-@if($errors->any())
-    <div class="alert alert-danger alert-dismissible fade show" role="alert">
-        <h2 class="h6 font-weight-bold mb-2">
-            <i class="fas fa-exclamation-triangle mr-2"></i>សូមពិនិត្យព័ត៌មានខាងក្រោមម្តងទៀត
-        </h2>
-        <ul class="mb-0 pl-4">
-            @foreach($errors->all() as $error)
-                <li>{{ $error }}</li>
-            @endforeach
-        </ul>
-        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-            <span aria-hidden="true">&times;</span>
-        </button>
+        <i class="fas fa-check-circle mr-2" aria-hidden="true"></i>{{ session('success') }}
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
     </div>
 @endif
 
 <div class="row">
+    {{-- ================= LEFT: IDENTITY CARD ================= --}}
     <div class="col-xl-4 col-lg-5">
-        {{-- ============ PROFILE HEADER ============ --}}
         <div class="card profile-card mb-4">
-            <div class="profile-hero">
-                <div class="profile-avatar">
-                    @if($initials !== '')
-                        <span class="profile-avatar-initials" aria-hidden="true">{{ $initials }}</span>
-                    @else
-                        <img src="{{ asset('backend/dist/img/avatar.png') }}" alt="រូបភាពប្រវត្តិរូប">
-                    @endif
+            <div class="profile-cover"></div>
+            <div class="profile-identity">
+                <div class="profile-avatar-wrap">
+                    <div class="profile-avatar">
+                        @if($user->avatar_url)
+                            <img src="{{ $user->avatar_url }}" alt="រូបភាពប្រវត្តិរូបរបស់ {{ $displayName }}" id="avatar-preview">
+                        @else
+                            <span class="profile-avatar-initials" id="avatar-initials" aria-hidden="true">{{ $initials }}</span>
+                            <img src="" alt="" id="avatar-preview" class="d-none">
+                        @endif
+                    </div>
+                    <label for="avatar-input" class="avatar-edit" title="ប្តូររូបភាព (Change photo)">
+                        <i class="fas fa-camera" aria-hidden="true"></i>
+                        <span class="sr-only">ប្តូររូបភាព</span>
+                    </label>
                 </div>
-                <h2 class="profile-name">{{ $displayName !== '' ? $displayName : '—' }}</h2>
+
+                <h2 class="profile-name">{{ $displayName ?: '—' }}</h2>
                 @if($latinName !== '' && $latinName !== $khmerName)
-                    <p class="profile-subname mb-0">{{ $latinName }}</p>
+                    <p class="profile-subname">{{ $latinName }}</p>
                 @endif
-            </div>
 
-            <div class="card-body text-center">
-                <p class="profile-email mb-3">
-                    <i class="far fa-envelope mr-1"></i>
-                    <span>{{ $user->email }}</span>
-                    @if($isVerified)
-                        <i class="fas fa-check-circle text-success ml-1" title="បានផ្ទៀងផ្ទាត់អ៊ីមែល"></i>
-                    @endif
-                </p>
-
-                <div class="profile-badge-list mb-3">
+                <div class="profile-badge-list">
                     @forelse($userRoles as $role)
-                        @php $roleStyle = $resolveRoleStyle($role->slug ?? $role->name); @endphp
-                        <span class="badge {{ $roleStyle['badge'] }} profile-role-badge">
-                            <i class="fas {{ $roleStyle['icon'] }} mr-1"></i>{{ $role->name }}
+                        @php $style = $roleStyle($role->slug ?? $role->name); @endphp
+                        <span class="badge {{ $style['badge'] }} profile-role-badge">
+                            <i class="fas {{ $style['icon'] }} mr-1" aria-hidden="true"></i>{{ $role->name }}
                         </span>
                     @empty
-                        <span class="badge badge-light border text-muted profile-role-badge">
-                            <i class="fas fa-user-tag mr-1"></i>មិនទាន់កំណត់តួនាទី
-                        </span>
+                        <span class="badge badge-light border text-muted profile-role-badge">មិនទាន់កំណត់តួនាទី</span>
                     @endforelse
                 </div>
 
-                <div class="profile-badge-list mb-3">
-                    @if($isVerified)
-                        <span class="badge badge-success-soft profile-role-badge">
-                            <i class="fas fa-shield-alt mr-1"></i>គណនីសកម្ម (Verified)
-                        </span>
-                    @else
-                        <span class="badge badge-warning-soft profile-role-badge">
-                            <i class="fas fa-exclamation-circle mr-1"></i>មិនបានផ្ទៀងផ្ទាត់ (Unverified)
-                        </span>
+                {{-- Photo upload: picked file previews instantly, then Save / Cancel appear. --}}
+                <form action="{{ route('profile.avatar') }}" method="POST" enctype="multipart/form-data" id="avatar-form" class="mt-3">
+                    @csrf
+                    <input type="file" name="avatar" id="avatar-input" accept="image/png,image/jpeg,image/webp" class="d-none">
+                    <div id="avatar-actions" class="d-none">
+                        <p class="profile-note mb-2" id="avatar-filename"></p>
+                        <button type="submit" class="btn btn-primary btn-sm px-3"><i class="fas fa-upload mr-1" aria-hidden="true"></i>រក្សាទុករូបភាព</button>
+                        <button type="button" class="btn btn-light border btn-sm" id="avatar-cancel">បោះបង់</button>
+                    </div>
+                    @if($av->any())
+                        <div class="text-danger small mt-2" role="alert">{{ $av->first('avatar') }}</div>
                     @endif
+                </form>
+                @if($user->avatar_url)
+                    <form action="{{ route('profile.avatar.destroy') }}" method="POST" class="mt-2" id="avatar-remove-form"
+                          onsubmit="return confirm('លុបរូបភាពប្រវត្តិរូប?');">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn btn-link btn-sm text-danger p-0"><i class="far fa-trash-alt mr-1" aria-hidden="true"></i>លុបរូបភាព</button>
+                    </form>
+                @else
+                    <p class="profile-note mt-2 mb-0">JPG, PNG ឬ WEBP · មិនលើស 5MB</p>
+                @endif
+            </div>
+
+            <div class="profile-stats">
+                <div class="profile-stat">
+                    <span class="profile-stat-value">{{ count($granted) }}</span>
+                    <span class="profile-stat-label">សិទ្ធិ</span>
                 </div>
-
-                <a href="#edit-profile" class="btn btn-primary btn-block">
-                    <i class="fas fa-user-edit mr-1"></i>កែប្រែប្រវត្តិរូប
-                </a>
-
-                <p class="profile-note mb-0 mt-3">
-                    <i class="fas fa-info-circle mr-1"></i>រូបភាពបង្ហាញត្រូវបានបង្កើតដោយស្វ័យប្រវត្តិពីឈ្មោះរបស់អ្នក។
-                </p>
+                <div class="profile-stat">
+                    <span class="profile-stat-value">{{ $sessions->count() }}</span>
+                    <span class="profile-stat-label">ឧបករណ៍</span>
+                </div>
+                <div class="profile-stat">
+                    <span class="profile-stat-value">{{ $user->created_at ? $user->created_at->diffInDays(now()) >= 365 ? floor($user->created_at->diffInDays(now()) / 365) . 'y' : (int) $user->created_at->diffInDays(now()) . 'd' : '—' }}</span>
+                    <span class="profile-stat-label">សមាជិកភាព</span>
+                </div>
             </div>
-        </div>
 
-        {{-- ============ ACCOUNT INFORMATION ============ --}}
-        <div class="card profile-card mb-4">
-            <div class="card-header profile-card-header">
-                <h3 class="card-title">
-                    <i class="fas fa-shield-alt mr-2 text-primary"></i>ព័ត៌មានគណនី (Account Information)
-                </h3>
-            </div>
             <div class="card-body py-2">
                 <div class="account-row">
-                    <span class="account-label">លេខសម្គាល់ (User ID)</span>
-                    <span class="account-value">#{{ $user->id }}</span>
+                    <span class="account-label"><i class="far fa-envelope" aria-hidden="true"></i> អ៊ីមែល</span>
+                    <span class="account-value">{{ $user->email }}</span>
                 </div>
                 <div class="account-row">
-                    <span class="account-label">តួនាទី (Role)</span>
-                    <span class="account-value">
-                        @if($rolesText !== '')
-                            {{ $rolesText }}
-                        @else
-                            <span class="text-muted font-weight-normal">មិនមាន</span>
-                        @endif
-                    </span>
-                </div>
-                <div class="account-row">
-                    <span class="account-label">ស្ថានភាពគណនី (Status)</span>
+                    <span class="account-label"><i class="fas fa-shield-alt" aria-hidden="true"></i> ស្ថានភាព</span>
                     <span class="account-value">
                         @if($isVerified)
-                            <span class="text-success"><i class="fas fa-check-circle mr-1"></i>បានផ្ទៀងផ្ទាត់</span>
+                            <span class="text-success"><i class="fas fa-check-circle mr-1" aria-hidden="true"></i>បានផ្ទៀងផ្ទាត់</span>
                         @else
-                            <span class="text-warning"><i class="fas fa-exclamation-circle mr-1"></i>មិនបានផ្ទៀងផ្ទាត់</span>
+                            <span class="text-warning"><i class="fas fa-exclamation-circle mr-1" aria-hidden="true"></i>មិនទាន់ផ្ទៀងផ្ទាត់</span>
                         @endif
                     </span>
                 </div>
                 <div class="account-row">
-                    <span class="account-label">ថ្ងៃបង្កើតគណនី (Created)</span>
+                    <span class="account-label"><i class="far fa-calendar-plus" aria-hidden="true"></i> ចូលរួមពី</span>
                     <span class="account-value">{{ $user->created_at ? $user->created_at->format('d/m/Y') : '—' }}</span>
                 </div>
                 <div class="account-row">
-                    <span class="account-label">ធ្វើបច្ចុប្បន្នភាពចុងក្រោយ (Updated)</span>
-                    <span class="account-value">{{ $user->updated_at ? $user->updated_at->format('d/m/Y') : '—' }}</span>
+                    <span class="account-label"><i class="fas fa-history" aria-hidden="true"></i> កែប្រែចុងក្រោយ</span>
+                    <span class="account-value">{{ $user->updated_at ? $user->updated_at->diffForHumans() : '—' }}</span>
                 </div>
             </div>
         </div>
     </div>
 
-    {{-- ================= PERSONAL INFORMATION + EDIT FORM ================= --}}
+    {{-- ================= RIGHT: TABS ================= --}}
     <div class="col-xl-8 col-lg-7">
-        {{-- ============ PERSONAL INFORMATION ============ --}}
         <div class="card profile-card mb-4">
-            <div class="card-header profile-card-header">
-                <h3 class="card-title">
-                    <i class="fas fa-id-card mr-2 text-primary"></i>ព័ត៌មានផ្ទាល់ខ្លួន (Personal Information)
-                </h3>
+            <div class="profile-tabs-wrap">
+                <ul class="nav profile-tabs" role="tablist">
+                    <li class="nav-item">
+                        <a class="nav-link {{ $tab === 'profile' ? 'active' : '' }}" id="tab-profile-link" data-toggle="tab" href="#tab-profile" role="tab" aria-controls="tab-profile" aria-selected="{{ $tab === 'profile' ? 'true' : 'false' }}">
+                            <i class="fas fa-user-edit" aria-hidden="true"></i> ព័ត៌មានផ្ទាល់ខ្លួន
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ $tab === 'security' ? 'active' : '' }}" id="tab-security-link" data-toggle="tab" href="#tab-security" role="tab" aria-controls="tab-security" aria-selected="{{ $tab === 'security' ? 'true' : 'false' }}">
+                            <i class="fas fa-lock" aria-hidden="true"></i> សុវត្ថិភាព
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ $tab === 'permissions' ? 'active' : '' }}" id="tab-permissions-link" data-toggle="tab" href="#tab-permissions" role="tab" aria-controls="tab-permissions" aria-selected="{{ $tab === 'permissions' ? 'true' : 'false' }}">
+                            <i class="fas fa-key" aria-hidden="true"></i> សិទ្ធិរបស់ខ្ញុំ <span class="tab-count">{{ count($granted) }}</span>
+                        </a>
+                    </li>
+                </ul>
             </div>
-            <div class="card-body">
-                <div class="row">
-                    @foreach($personalFields as $index => $field)
-                        @php
-                            $isLastField = $index === count($personalFields) - 1;
-                            $columnClass = ($isLastField && $lastFieldFullWidth) ? 'col-12' : 'col-md-6';
-                        @endphp
-                        <div class="{{ $columnClass }} {{ $isLastField ? 'mb-md-0' : 'mb-3' }}">
-                            <div class="profile-info-box h-100">
-                                <div class="profile-info-icon"><i class="{{ $field['icon'] }}"></i></div>
-                                <div class="profile-info-text">
-                                    <div class="profile-info-label">{{ $field['label'] }}</div>
-                                    <div class="profile-info-value">
-                                        @if(($field['value'] ?? '') !== '')
-                                            {{ $field['value'] }}
-                                        @else
-                                            <span class="text-muted font-weight-normal">{{ $field['empty'] ?? '—' }}</span>
-                                        @endif
-                                        @if(! empty($field['verified']))
-                                            <i class="fas fa-check-circle text-success ml-1" title="បានផ្ទៀងផ្ទាត់អ៊ីមែល"></i>
-                                        @endif
+
+            <div class="tab-content">
+                {{-- ---------- TAB: PERSONAL INFO ---------- --}}
+                <div class="tab-pane fade {{ $tab === 'profile' ? 'show active' : '' }}" id="tab-profile" role="tabpanel" aria-labelledby="tab-profile-link">
+                    <form action="{{ route('profile.update') }}" method="POST" id="profile-form" class="js-dirty-form">
+                        @csrf
+                        @method('PUT')
+                        <div class="card-body">
+                            <h3 class="profile-section-title">ឈ្មោះ (Name)</h3>
+                            <div class="row">
+                                @foreach([
+                                    ['first_name', 'នាមខ្លួនខ្មែរ', 'First name (Khmer)', 'ឧ. សុវណ្ណ', true],
+                                    ['last_name', 'នាមត្រកូលខ្មែរ', 'Last name (Khmer)', 'ឧ. សុខ', false],
+                                    ['first_name_latin', 'នាមខ្លួនឡាតាំង', 'First name (Latin)', 'e.g. Sovann', true],
+                                    ['last_name_latin', 'នាមត្រកូលឡាតាំង', 'Last name (Latin)', 'e.g. Sok', false],
+                                ] as [$field, $kh, $en, $placeholder, $required])
+                                    <div class="col-md-6 form-group">
+                                        <label for="{{ $field }}">{{ $kh }} <small class="text-muted">{{ $en }}</small> @if($required)<span class="text-danger">*</span>@endif</label>
+                                        <input type="text" id="{{ $field }}" name="{{ $field }}" maxlength="100"
+                                               class="form-control {{ $pe->has($field) ? 'is-invalid' : '' }}"
+                                               value="{{ old($field, $user->$field) }}" placeholder="{{ $placeholder }}" @if($required) required @endif>
+                                        @if($pe->has($field))<span class="invalid-feedback">{{ $pe->first($field) }}</span>@endif
+                                    </div>
+                                @endforeach
+                            </div>
+
+                            <hr class="profile-divider">
+                            <h3 class="profile-section-title">ទំនាក់ទំនង (Contact)</h3>
+                            <div class="form-group">
+                                <label for="email">អ៊ីមែល <small class="text-muted">Email · ប្រើសម្រាប់ចូលប្រព័ន្ធ</small> <span class="text-danger">*</span></label>
+                                <input type="email" id="email" name="email" maxlength="255" autocomplete="email" required
+                                       class="form-control {{ $pe->has('email') ? 'is-invalid' : '' }}"
+                                       value="{{ old('email', $user->email) }}" data-original="{{ $user->email }}">
+                                @if($pe->has('email'))<span class="invalid-feedback">{{ $pe->first('email') }}</span>@endif
+                            </div>
+
+                            {{-- Shown only when the email is being changed. --}}
+                            <div class="form-group email-confirm {{ $pe->has('current_password') || strcasecmp((string) old('email', $user->email), (string) $user->email) !== 0 ? '' : 'd-none' }}" id="email-confirm">
+                                <div class="profile-callout">
+                                    <i class="fas fa-shield-alt" aria-hidden="true"></i>
+                                    <div class="flex-grow-1">
+                                        <label for="profile_current_password" class="mb-1">បញ្ជាក់ដោយលេខសម្ងាត់បច្ចុប្បន្ន <span class="text-danger">*</span></label>
+                                        <p class="profile-note mb-2">ការប្តូរអ៊ីមែលចូលប្រព័ន្ធ តម្រូវឲ្យបញ្ជាក់លេខសម្ងាត់ ហើយអ៊ីមែលថ្មីនឹងត្រូវផ្ទៀងផ្ទាត់ម្តងទៀត។</p>
+                                        <input type="password" id="profile_current_password" name="current_password" autocomplete="current-password"
+                                               class="form-control {{ $pe->has('current_password') ? 'is-invalid' : '' }}">
+                                        @if($pe->has('current_password'))<span class="invalid-feedback">{{ $pe->first('current_password') }}</span>@endif
                                     </div>
                                 </div>
                             </div>
                         </div>
-                    @endforeach
+                        <div class="profile-card-footer">
+                            <span class="dirty-hint d-none"><i class="fas fa-circle" aria-hidden="true"></i> មានការកែប្រែមិនទាន់រក្សាទុក</span>
+                            <button type="reset" class="btn btn-light border"><i class="fas fa-undo mr-1" aria-hidden="true"></i>បោះបង់</button>
+                            <button type="submit" class="btn btn-primary px-4"><i class="fas fa-save mr-1" aria-hidden="true"></i>រក្សាទុក</button>
+                        </div>
+                    </form>
                 </div>
-            </div>
-        </div>
 
-        {{-- ============ EDIT PROFILE FORM ============ --}}
-        <div class="card profile-card mb-4" id="edit-profile">
-            <div class="card-header profile-card-header">
-                <h3 class="card-title">
-                    <i class="fas fa-user-edit mr-2 text-primary"></i>កែប្រែព័ត៌មាន (Edit Profile)
-                </h3>
-            </div>
+                {{-- ---------- TAB: SECURITY ---------- --}}
+                <div class="tab-pane fade {{ $tab === 'security' ? 'show active' : '' }}" id="tab-security" role="tabpanel" aria-labelledby="tab-security-link">
+                    <form action="{{ route('profile.password') }}" method="POST" id="password-form">
+                        @csrf
+                        @method('PUT')
+                        <div class="card-body">
+                            <h3 class="profile-section-title">ផ្លាស់ប្តូរលេខសម្ងាត់ (Change Password)</h3>
+                            <p class="profile-note mb-4">
+                                <i class="fas fa-info-circle mr-1" aria-hidden="true"></i>
+                                យ៉ាងតិច ៨ តួ មានទាំងអក្សរ និងលេខ។ បន្ទាប់ពីប្តូរ ឧបករណ៍ផ្សេងទៀតនឹងត្រូវចាកចេញ។
+                            </p>
 
-            <form action="{{ route('profile.update') }}" method="POST">
-                @csrf
-                @method('PUT')
+                            @foreach([
+                                ['current_password', 'លេខសម្ងាត់បច្ចុប្បន្ន', 'Current password', 'current-password'],
+                                ['password', 'លេខសម្ងាត់ថ្មី', 'New password', 'new-password'],
+                                ['password_confirmation', 'បញ្ជាក់លេខសម្ងាត់ថ្មី', 'Confirm new password', 'new-password'],
+                            ] as [$field, $kh, $en, $auto])
+                                <div class="form-group">
+                                    <label for="pw_{{ $field }}">{{ $kh }} <small class="text-muted">{{ $en }}</small> <span class="text-danger">*</span></label>
+                                    <div class="input-group">
+                                        <input type="password" id="pw_{{ $field }}" name="{{ $field }}" autocomplete="{{ $auto }}" required
+                                               class="form-control {{ $pw->has($field) ? 'is-invalid' : '' }}">
+                                        <div class="input-group-append">
+                                            <button type="button" class="btn btn-light border js-toggle-password" data-target="#pw_{{ $field }}" aria-pressed="false" title="បង្ហាញ/លាក់">
+                                                <i class="fas fa-eye" aria-hidden="true"></i><span class="sr-only">បង្ហាញ/លាក់លេខសម្ងាត់</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    @if($pw->has($field))<div class="invalid-feedback d-block">{{ $pw->first($field) }}</div>@endif
 
-                <div class="card-body">
-                    <h4 class="profile-section-title">
-                        <i class="fas fa-user mr-2 text-primary"></i>ព័ត៌មានផ្ទាល់ខ្លួន (Personal Details)
-                    </h4>
+                                    @if($field === 'password')
+                                        <div class="pw-meter mt-2" aria-hidden="true"><span id="pw-meter-bar"></span></div>
+                                        <ul class="pw-rules" id="pw-rules">
+                                            <li data-rule="length"><i class="fas fa-circle" aria-hidden="true"></i> យ៉ាងតិច ៨ តួ</li>
+                                            <li data-rule="letter"><i class="fas fa-circle" aria-hidden="true"></i> មានអក្សរ</li>
+                                            <li data-rule="number"><i class="fas fa-circle" aria-hidden="true"></i> មានលេខ</li>
+                                            <li data-rule="mixed"><i class="fas fa-circle" aria-hidden="true"></i> អក្សរធំ/តូច ឬនិមិត្តសញ្ញា (ល្អបំផុត)</li>
+                                        </ul>
+                                    @endif
+                                    @if($field === 'password_confirmation')
+                                        <small class="form-text" id="pw-match" aria-live="polite"></small>
+                                    @endif
+                                </div>
+                            @endforeach
+                        </div>
+                        <div class="profile-card-footer">
+                            <button type="submit" class="btn btn-primary px-4"><i class="fas fa-key mr-1" aria-hidden="true"></i>ប្តូរលេខសម្ងាត់</button>
+                        </div>
+                    </form>
 
-                    <div class="row">
-                        <div class="col-md-6 form-group">
-                            <label for="first_name">នាមខ្លួនខ្មែរ (First Name) <span class="text-danger">*</span></label>
-                            <input type="text"
-                                class="form-control @error('first_name') is-invalid @enderror"
-                                id="first_name"
-                                name="first_name"
-                                value="{{ old('first_name', $user->first_name) }}"
-                                placeholder="ឧ. សុវណ្ណ"
-                                maxlength="100"
-                                required>
-                            @error('first_name')
-                                <span class="invalid-feedback">{{ $message }}</span>
-                            @enderror
+                    <div class="card-body border-top">
+                        <div class="d-flex align-items-center justify-content-between flex-wrap mb-3" style="gap: 8px;">
+                            <div>
+                                <h3 class="profile-section-title mb-1">ឧបករណ៍ដែលបានចូល (Signed-in devices)</h3>
+                                <p class="profile-note mb-0">
+                                    {{ $sessions->count() }} កម្មវិធីរុករក
+                                    @if($appTokens > 0) · {{ $appTokens }} កម្មវិធីទូរស័ព្ទ/Web portal @endif
+                                </p>
+                            </div>
                         </div>
 
-                        <div class="col-md-6 form-group">
-                            <label for="last_name">នាមត្រកូលខ្មែរ (Last Name)</label>
-                            <input type="text"
-                                class="form-control @error('last_name') is-invalid @enderror"
-                                id="last_name"
-                                name="last_name"
-                                value="{{ old('last_name', $user->last_name) }}"
-                                placeholder="ឧ. សុខ"
-                                maxlength="100">
-                            @error('last_name')
-                                <span class="invalid-feedback">{{ $message }}</span>
-                            @enderror
+                        <div class="device-list">
+                            @forelse($sessions as $session)
+                                <div class="device-item">
+                                    <span class="device-icon"><i class="fas {{ $session->agent['icon'] }}" aria-hidden="true"></i></span>
+                                    <div class="device-body">
+                                        <div class="device-name">
+                                            {{ $session->agent['browser'] }} · {{ $session->agent['platform'] }}
+                                            @if($session->current)
+                                                <span class="badge badge-success-soft ml-1">ឧបករណ៍នេះ</span>
+                                            @endif
+                                        </div>
+                                        <div class="device-meta">
+                                            {{ $session->ip ?: '—' }} ·
+                                            {{ $session->current ? 'សកម្មឥឡូវនេះ' : $session->last_active->diffForHumans() }}
+                                        </div>
+                                    </div>
+                                </div>
+                            @empty
+                                <p class="profile-note mb-0">មិនមានទិន្នន័យឧបករណ៍ទេ។</p>
+                            @endforelse
                         </div>
 
-                        <div class="col-md-6 form-group">
-                            <label for="first_name_latin">First Name (Latin) <span class="text-danger">*</span></label>
-                            <input type="text"
-                                class="form-control @error('first_name_latin') is-invalid @enderror"
-                                id="first_name_latin"
-                                name="first_name_latin"
-                                value="{{ old('first_name_latin', $user->first_name_latin) }}"
-                                placeholder="e.g. Sovann"
-                                maxlength="100"
-                                required>
-                            @error('first_name_latin')
-                                <span class="invalid-feedback">{{ $message }}</span>
-                            @enderror
-                        </div>
-
-                        <div class="col-md-6 form-group">
-                            <label for="last_name_latin">Last Name (Latin)</label>
-                            <input type="text"
-                                class="form-control @error('last_name_latin') is-invalid @enderror"
-                                id="last_name_latin"
-                                name="last_name_latin"
-                                value="{{ old('last_name_latin', $user->last_name_latin) }}"
-                                placeholder="e.g. Sok"
-                                maxlength="100">
-                            @error('last_name_latin')
-                                <span class="invalid-feedback">{{ $message }}</span>
-                            @enderror
-                        </div>
-
-                        <div class="col-md-12 form-group mb-md-0">
-                            <label for="email">អ៊ីមែល (Email) <span class="text-danger">*</span></label>
-                            <input type="email"
-                                class="form-control @error('email') is-invalid @enderror"
-                                id="email"
-                                name="email"
-                                value="{{ old('email', $user->email) }}"
-                                placeholder="name@example.com"
-                                autocomplete="email"
-                                maxlength="255"
-                                required>
-                            @error('email')
-                                <span class="invalid-feedback">{{ $message }}</span>
-                            @enderror
-                            <small class="form-text text-muted">
-                                @if($isVerified)
-                                    <i class="fas fa-check-circle text-success mr-1"></i>អ៊ីមែលនេះបានផ្ទៀងផ្ទាត់រួចហើយ។
-                                @else
-                                    <i class="fas fa-exclamation-circle text-warning mr-1"></i>អ៊ីមែលនេះមិនទាន់បានផ្ទៀងផ្ទាត់ទេ។
-                                @endif
-                            </small>
-                        </div>
+                        @if($sessions->where('current', false)->count() > 0 || $appTokens > 0)
+                            <form action="{{ route('profile.sessions.destroy') }}" method="POST" class="logout-others mt-3">
+                                @csrf
+                                @method('DELETE')
+                                <label for="sessions_password" class="mb-1">ចាកចេញពីឧបករណ៍ផ្សេងទៀតទាំងអស់</label>
+                                <p class="profile-note mb-2">បញ្ចូលលេខសម្ងាត់ដើម្បីបញ្ជាក់។ ឧបករណ៍នេះនៅតែចូលដដែល។</p>
+                                <div class="input-group">
+                                    <input type="password" id="sessions_password" name="password" autocomplete="current-password" required
+                                           placeholder="លេខសម្ងាត់" class="form-control {{ $se->has('password') ? 'is-invalid' : '' }}">
+                                    <div class="input-group-append">
+                                        <button type="submit" class="btn btn-outline-danger"><i class="fas fa-sign-out-alt mr-1" aria-hidden="true"></i>ចាកចេញ</button>
+                                    </div>
+                                </div>
+                                @if($se->has('password'))<div class="invalid-feedback d-block">{{ $se->first('password') }}</div>@endif
+                            </form>
+                        @endif
                     </div>
+                </div>
 
-                    <hr class="profile-divider">
-
-                    <h4 class="profile-section-title">
-                        <i class="fas fa-lock mr-2 text-primary"></i>ផ្លាស់ប្តូរលេខសម្ងាត់ (Change Password)
-                    </h4>
-                    <p class="profile-note mb-4">
-                        <i class="fas fa-info-circle mr-1"></i>ទុកប្រអប់លេខសម្ងាត់ឲ្យនៅទទេ ប្រសិនបើអ្នកមិនចង់ផ្លាស់ប្តូរវា។
-                    </p>
-
-                    <div class="row">
-                        <div class="col-md-6 form-group">
-                            <label for="password">លេខសម្ងាត់ថ្មី (New Password)</label>
-                            <div class="input-group">
-                                <input type="password"
-                                    class="form-control @error('password') is-invalid @enderror"
-                                    id="password"
-                                    name="password"
-                                    autocomplete="new-password"
-                                    minlength="8">
-                                <div class="input-group-append">
-                                    <button type="button"
-                                        class="btn btn-light border js-toggle-password"
-                                        data-target="#password"
-                                        aria-pressed="false"
-                                        title="បង្ហាញ/លាក់លេខសម្ងាត់">
-                                        <i class="fas fa-eye" aria-hidden="true"></i>
-                                        <span class="sr-only">បង្ហាញ/លាក់លេខសម្ងាត់</span>
-                                    </button>
+                {{-- ---------- TAB: PERMISSIONS ---------- --}}
+                <div class="tab-pane fade {{ $tab === 'permissions' ? 'show active' : '' }}" id="tab-permissions" role="tabpanel" aria-labelledby="tab-permissions-link">
+                    <div class="card-body">
+                        <p class="profile-note mb-3">
+                            <i class="fas fa-info-circle mr-1" aria-hidden="true"></i>
+                            សិទ្ធិទាំងនេះមកពីតួនាទីរបស់អ្នក ({{ $userRoles->pluck('name')->implode(', ') ?: '—' }})។ មានតែ Super Admin ទេដែលអាចផ្លាស់ប្តូរបាន។
+                        </p>
+                        @forelse($permissionGroups as $group => $slugs)
+                            <div class="perm-group">
+                                <div class="perm-group-name">{{ $group }} <span>{{ count($slugs) }}</span></div>
+                                <div class="perm-chips">
+                                    @foreach($slugs as $slug)
+                                        @php $action = \Illuminate\Support\Str::after($slug, '.'); @endphp
+                                        <span class="perm-chip" title="{{ $slug }}"><i class="fas fa-check" aria-hidden="true"></i>{{ $actionLabels[$action] ?? $action }}</span>
+                                    @endforeach
                                 </div>
                             </div>
-                            @error('password')
-                                <div class="invalid-feedback d-block">{{ $message }}</div>
-                            @enderror
-                            <small class="form-text text-muted">យ៉ាងតិច ៨ តួអក្សរ។</small>
-                        </div>
-
-                        <div class="col-md-6 form-group">
-                            <label for="password_confirmation">បញ្ជាក់លេខសម្ងាត់ថ្មី (Confirm Password)</label>
-                            <div class="input-group">
-                                <input type="password"
-                                    class="form-control"
-                                    id="password_confirmation"
-                                    name="password_confirmation"
-                                    autocomplete="new-password"
-                                    minlength="8">
-                                <div class="input-group-append">
-                                    <button type="button"
-                                        class="btn btn-light border js-toggle-password"
-                                        data-target="#password_confirmation"
-                                        aria-pressed="false"
-                                        title="បង្ហាញ/លាក់លេខសម្ងាត់">
-                                        <i class="fas fa-eye" aria-hidden="true"></i>
-                                        <span class="sr-only">បង្ហាញ/លាក់លេខសម្ងាត់</span>
-                                    </button>
-                                </div>
-                            </div>
-                            <small class="form-text text-muted">ត្រូវដូចគ្នានឹងលេខសម្ងាត់ថ្មីខាងលើ។</small>
-                        </div>
+                        @empty
+                            <div class="text-center text-muted py-4">គណនីនេះមិនទាន់មានសិទ្ធិណាមួយទេ។</div>
+                        @endforelse
                     </div>
                 </div>
-
-                <div class="card-footer bg-white profile-card-footer">
-                    <div class="d-flex flex-column flex-sm-row justify-content-sm-end align-items-stretch align-items-sm-center">
-                        <button type="reset" class="btn btn-light border mb-2 mb-sm-0 mr-sm-2">
-                            <i class="fas fa-undo mr-1"></i>បោះបង់ការកែប្រែ
-                        </button>
-                        <button type="submit" class="btn btn-primary px-4">
-                            <i class="fas fa-save mr-1"></i>រក្សាទុកការផ្លាស់ប្តូរ
-                        </button>
-                    </div>
-                </div>
-            </form>
+            </div>
         </div>
     </div>
 </div>
@@ -465,7 +394,6 @@
 
 @push('styles')
 <style>
-    /* ---------- Profile page (presentation only) ---------- */
     .profile-card {
         background: #fff;
         border: 1px solid #eef1f6;
@@ -474,49 +402,34 @@
         overflow: hidden;
     }
 
-    .profile-card-header {
-        background: #fff;
-        border-bottom: 1px solid #eef1f6;
-        padding: 14px 18px;
+    /* ---------- Identity card ---------- */
+    .profile-cover {
+        height: 92px;
+        background: linear-gradient(135deg, #0568a0 0%, #0a3d63 100%);
     }
 
-    .profile-card-header .card-title {
-        font-size: 1rem;
-        font-weight: 600;
-        color: #22303f;
-    }
-
-    .profile-card-footer {
-        border-top: 1px solid #eef1f6;
-        padding: 14px 18px;
-    }
-
-    .profile-hero {
-        background: linear-gradient(135deg, #eef7fc 0%, #eef7fc 100%);
-        border-bottom: 1px solid #eef1f6;
-        padding: 28px 20px 22px;
+    .profile-identity {
+        padding: 0 20px 20px;
         text-align: center;
     }
 
+    .profile-avatar-wrap {
+        position: relative;
+        width: 116px;
+        margin: -58px auto 12px;
+    }
+
     .profile-avatar {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 118px;
-        height: 118px;
-        margin: 0 auto 14px;
+        width: 116px;
+        height: 116px;
         overflow: hidden;
         background: #fff;
         border: 4px solid #fff;
         border-radius: 50%;
-        box-shadow: 0 8px 20px rgba(16, 24, 40, .12);
+        box-shadow: 0 8px 20px rgba(16, 24, 40, .14);
     }
 
-    .profile-avatar img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-    }
+    .profile-avatar img { width: 100%; height: 100%; object-fit: cover; }
 
     .profile-avatar-initials {
         display: flex;
@@ -524,247 +437,384 @@
         justify-content: center;
         width: 100%;
         height: 100%;
-        background: #eef7fc;
         color: #0568a0;
-        font-size: 40px;
+        background: #eef7fc;
+        font-size: 38px;
         font-weight: 600;
-        letter-spacing: 1px;
     }
 
+    .avatar-edit {
+        position: absolute;
+        right: 2px;
+        bottom: 4px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        margin: 0;
+        color: #fff;
+        background: #0568a0;
+        border: 3px solid #fff;
+        border-radius: 50%;
+        cursor: pointer;
+        font-size: 13px;
+        transition: transform .15s ease, background .15s ease;
+    }
+
+    .avatar-edit:hover { background: #045280; transform: scale(1.08); }
+
     .profile-name {
-        margin-bottom: 4px;
+        margin-bottom: 2px;
         color: #1f2b3a;
         font-size: 1.2rem;
         font-weight: 600;
         word-break: break-word;
     }
 
-    .profile-subname {
-        color: #6b7688;
-        font-size: .95rem;
-        word-break: break-word;
-    }
-
-    .profile-email {
-        margin-bottom: 0;
-        color: #5b6577;
-        font-size: .93rem;
-        word-break: break-word;
-    }
+    .profile-subname { margin-bottom: 10px; color: #6b7688; font-size: .95rem; }
 
     .profile-role-badge {
-        margin: 0 2px 6px;
-        padding: 7px 11px;
+        margin: 0 2px 4px;
+        padding: 6px 11px;
         border-radius: 999px;
-        font-size: .8rem;
+        font-size: .78rem;
         font-weight: 600;
     }
 
-    .profile-note {
-        color: #8a94a6;
-        font-size: .82rem;
-        line-height: 1.6;
+    .profile-stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        border-top: 1px solid #eef1f6;
+        border-bottom: 1px solid #eef1f6;
     }
 
-    .badge-success-soft {
-        background: #e7f6ed;
-        color: #1e7e45;
+    .profile-stat {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        padding: 12px 6px;
     }
 
-    .badge-warning-soft {
-        background: #fdf3e3;
-        color: #a26a09;
-    }
+    .profile-stat + .profile-stat { border-left: 1px solid #eef1f6; }
+    .profile-stat-value { color: #1f2b3a; font-size: 1.2rem; font-weight: 700; line-height: 1.2; }
+    .profile-stat-label { color: #8a94a6; font-size: .76rem; }
 
     .account-row {
         display: flex;
-        align-items: flex-start;
+        align-items: center;
         justify-content: space-between;
         gap: 10px;
-        padding: 11px 0;
+        padding: 10px 0;
         border-bottom: 1px dashed #edf1f7;
     }
 
-    .account-row:last-child {
-        border-bottom: 0;
-    }
-
-    .account-label {
-        flex: 0 0 auto;
-        color: #7b8698;
-        font-size: .85rem;
-    }
+    .account-row:last-child { border-bottom: 0; }
+    .account-label { flex: 0 0 auto; color: #7b8698; font-size: .85rem; }
+    .account-label i { width: 16px; color: #a3adbd; }
 
     .account-value {
-        max-width: 62%;
+        min-width: 0;
         color: #2b3646;
-        font-size: .9rem;
+        font-size: .88rem;
         font-weight: 600;
         text-align: right;
         word-break: break-word;
     }
 
-    .profile-info-box {
+    /* ---------- Tabs ---------- */
+    .profile-tabs-wrap {
+        padding: 0 12px;
+        border-bottom: 1px solid #eef1f6;
+        overflow-x: auto;
+    }
+
+    .profile-tabs { flex-wrap: nowrap; }
+
+    .profile-tabs .nav-link {
         display: flex;
-        align-items: flex-start;
+        align-items: center;
+        gap: 7px;
+        padding: 15px 14px 13px;
+        color: #6b7688;
+        border-bottom: 2px solid transparent;
+        font-size: .92rem;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .profile-tabs .nav-link:hover { color: #0568a0; }
+    .profile-tabs .nav-link.active { color: #0568a0; border-bottom-color: #0568a0; }
+
+    .tab-count {
+        padding: 1px 8px;
+        color: #0568a0;
+        background: #eef7fc;
+        border-radius: 999px;
+        font-size: .74rem;
+    }
+
+    /* ---------- Forms ---------- */
+    .profile-section-title { margin-bottom: 14px; color: #22303f; font-size: .98rem; font-weight: 600; }
+    .profile-divider { margin: 6px 0 20px; border-top: 1px solid #eef1f6; }
+    .profile-note { color: #8a94a6; font-size: .82rem; line-height: 1.6; }
+
+    .profile-card .form-group label { margin-bottom: 6px; color: #334155; font-size: .9rem; font-weight: 600; }
+    .profile-card .form-group label small { font-weight: 500; }
+
+    .profile-card .form-control {
+        height: auto;
+        min-height: 44px;
+        padding: .5rem .8rem;
+        border-radius: 8px;
+        font-size: .95rem;
+    }
+
+    .profile-card .input-group .form-control { border-radius: 8px 0 0 8px; }
+    .profile-card .input-group .btn { min-height: 44px; border-radius: 0 8px 8px 0; color: #6b7688; }
+    .profile-card .invalid-feedback { font-size: .84rem; font-weight: 600; }
+
+    .profile-card-footer {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 14px 20px;
+        background: #fbfcfe;
+        border-top: 1px solid #eef1f6;
+    }
+
+    .dirty-hint { margin-right: auto; color: #a26a09; font-size: .82rem; font-weight: 600; }
+    .dirty-hint i { font-size: .5rem; vertical-align: middle; }
+
+    .profile-callout {
+        display: flex;
         gap: 12px;
-        height: 100%;
         padding: 14px 16px;
+        background: #fffaf0;
+        border: 1px solid #f6e3b8;
+        border-radius: 10px;
+    }
+
+    .profile-callout > i { margin-top: 4px; color: #a26a09; }
+
+    /* Password strength */
+    .pw-meter { height: 6px; overflow: hidden; background: #eef1f6; border-radius: 999px; }
+    .pw-meter span { display: block; width: 0; height: 100%; border-radius: 999px; transition: width .25s ease, background .25s ease; }
+
+    .pw-rules {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 14px;
+        margin: 8px 0 0;
+        padding: 0;
+        list-style: none;
+        color: #8a94a6;
+        font-size: .8rem;
+    }
+
+    .pw-rules i { font-size: .45rem; vertical-align: middle; margin-right: 3px; }
+    .pw-rules li.ok { color: #1e7e45; }
+    .pw-rules li.ok i::before { content: "\f00c"; font-size: .7rem; }
+
+    /* Devices */
+    .device-list { display: flex; flex-direction: column; gap: 8px; }
+
+    .device-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 11px 14px;
         background: #fbfcfe;
         border: 1px solid #eef1f6;
         border-radius: 10px;
     }
 
-    .profile-info-icon {
+    .device-icon {
         display: flex;
-        flex: 0 0 40px;
+        flex: 0 0 38px;
         align-items: center;
         justify-content: center;
-        width: 40px;
-        height: 40px;
-        background: #eef7fc;
+        width: 38px;
+        height: 38px;
         color: #0568a0;
+        background: #eef7fc;
         border-radius: 10px;
-        font-size: 15px;
     }
 
-    .profile-info-text {
-        min-width: 0;
+    .device-body { min-width: 0; }
+    .device-name { color: #22303f; font-size: .9rem; font-weight: 600; }
+    .device-meta { color: #8a94a6; font-size: .8rem; }
+
+    .logout-others {
+        padding: 14px 16px;
+        background: #fff7f7;
+        border: 1px solid #f6d6d6;
+        border-radius: 10px;
     }
 
-    .profile-info-label {
-        margin-bottom: 2px;
-        color: #8a94a6;
-        font-size: .82rem;
-    }
+    .logout-others label { color: #8a1c1c !important; }
+    .logout-others .input-group { max-width: 420px; }
 
-    .profile-info-value {
-        color: #2b3646;
-        font-size: .95rem;
-        font-weight: 600;
-        word-break: break-word;
-    }
+    /* Permissions */
+    .perm-group { padding: 12px 0; border-bottom: 1px dashed #eef1f6; }
+    .perm-group:last-child { border-bottom: 0; }
+    .perm-group-name { margin-bottom: 8px; color: #22303f; font-size: .9rem; font-weight: 600; }
 
-    .profile-section-title {
-        margin-bottom: 16px;
-        color: #22303f;
-        font-size: .98rem;
-        font-weight: 600;
-    }
-
-    .profile-divider {
-        margin: 8px 0 24px;
-        border-top: 1px solid #eef1f6;
-    }
-
-    /* Roomier, clearly readable form fields inside the edit card */
-    #edit-profile {
-        /* keeps the card title visible under the fixed AdminLTE top bar */
-        scroll-margin-top: 80px;
-    }
-
-    #edit-profile .form-group {
-        margin-bottom: 1.25rem;
-    }
-
-    #edit-profile label {
-        margin-bottom: 6px;
-        color: #334155;
-        font-size: .9rem;
-        font-weight: 600;
-    }
-
-    #edit-profile .form-control {
-        height: auto;
-        min-height: 46px;
-        padding: .55rem .8rem;
-        border-radius: 8px;
-        font-size: .95rem;
-    }
-
-    #edit-profile .form-control.is-invalid {
-        border-color: #dc3545;
-    }
-
-    #edit-profile .input-group .btn {
-        min-height: 46px;
-        border-radius: 0 8px 8px 0;
+    .perm-group-name span {
+        margin-left: 4px;
+        padding: 1px 7px;
         color: #6b7688;
+        background: #f1f4f9;
+        border-radius: 999px;
+        font-size: .72rem;
     }
 
-    #edit-profile .input-group .form-control {
-        border-radius: 8px 0 0 8px;
-    }
+    .perm-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 
-    #edit-profile .invalid-feedback {
-        font-size: .85rem;
+    .perm-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 4px 10px;
+        color: #1e7e45;
+        background: #e7f6ed;
+        border-radius: 999px;
+        font-size: .78rem;
         font-weight: 600;
     }
 
-    #edit-profile .form-text {
-        font-size: .8rem;
-        line-height: 1.6;
-    }
+    .perm-chip i { font-size: .65rem; }
+
+    .badge-success-soft { color: #1e7e45; background: #e7f6ed; }
 
     @media (max-width: 575.98px) {
-        .profile-hero {
-            padding: 22px 16px 18px;
-        }
-
-        .profile-avatar {
-            width: 92px;
-            height: 92px;
-        }
-
-        .profile-avatar-initials {
-            font-size: 32px;
-        }
-
-        .profile-name {
-            font-size: 1.08rem;
-        }
-
-        .profile-card-header,
-        .profile-card-footer {
-            padding: 12px 14px;
-        }
-
-        .account-value {
-            max-width: 58%;
-            font-size: .85rem;
-        }
-
-        #edit-profile .card-body {
-            padding: 16px;
-        }
+        .profile-card .card-body { padding: 16px; }
+        .profile-card-footer { padding: 12px 16px; }
+        .profile-card-footer .btn { flex: 1 1 auto; }
+        .dirty-hint { flex-basis: 100%; }
     }
 </style>
 @endpush
 
 @push('scripts')
 <script>
-    document.addEventListener('DOMContentLoaded', function () {
-        document.querySelectorAll('.js-toggle-password').forEach(function (button) {
-            button.addEventListener('click', function () {
-                var input = document.querySelector(button.getAttribute('data-target'));
-
-                if (!input) {
-                    return;
-                }
-
-                var reveal = input.getAttribute('type') === 'password';
-                input.setAttribute('type', reveal ? 'text' : 'password');
-                button.setAttribute('aria-pressed', reveal ? 'true' : 'false');
-
-                var icon = button.querySelector('i');
-
-                if (icon) {
-                    icon.classList.toggle('fa-eye', !reveal);
-                    icon.classList.toggle('fa-eye-slash', reveal);
-                }
-            });
+document.addEventListener('DOMContentLoaded', function () {
+    /* Show / hide password fields */
+    document.querySelectorAll('.js-toggle-password').forEach(function (button) {
+        button.addEventListener('click', function () {
+            var input = document.querySelector(button.getAttribute('data-target'));
+            if (!input) { return; }
+            var reveal = input.type === 'password';
+            input.type = reveal ? 'text' : 'password';
+            button.setAttribute('aria-pressed', reveal ? 'true' : 'false');
+            var icon = button.querySelector('i');
+            icon.classList.toggle('fa-eye', !reveal);
+            icon.classList.toggle('fa-eye-slash', reveal);
         });
     });
+
+    /* Keep the open tab in the URL so a refresh stays on it */
+    if (window.jQuery) {
+        jQuery('.profile-tabs a[data-toggle="tab"]').on('shown.bs.tab', function (e) {
+            var url = new URL(window.location);
+            url.searchParams.set('tab', e.target.getAttribute('href').replace('#tab-', ''));
+            history.replaceState(null, '', url);
+        });
+    }
+
+    /* Avatar: instant preview before uploading */
+    var avatarInput = document.getElementById('avatar-input');
+    var preview = document.getElementById('avatar-preview');
+    var initials = document.getElementById('avatar-initials');
+    var actions = document.getElementById('avatar-actions');
+    var originalSrc = preview ? preview.getAttribute('src') : '';
+
+    avatarInput.addEventListener('change', function () {
+        var file = avatarInput.files[0];
+        if (!file) { return; }
+        if (file.size > 5 * 1024 * 1024) {
+            alert('រូបភាពមិនអាចធំជាង 5MB ទេ។');
+            avatarInput.value = '';
+            return;
+        }
+        preview.src = URL.createObjectURL(file);
+        preview.classList.remove('d-none');
+        if (initials) { initials.classList.add('d-none'); }
+        document.getElementById('avatar-filename').textContent = file.name;
+        actions.classList.remove('d-none');
+    });
+
+    document.getElementById('avatar-cancel').addEventListener('click', function () {
+        avatarInput.value = '';
+        actions.classList.add('d-none');
+        if (initials) {
+            initials.classList.remove('d-none');
+            preview.classList.add('d-none');
+        } else {
+            preview.src = originalSrc;
+        }
+    });
+
+    /* Email change needs the current password */
+    var email = document.getElementById('email');
+    var emailConfirm = document.getElementById('email-confirm');
+    email.addEventListener('input', function () {
+        var changed = email.value.trim().toLowerCase() !== email.dataset.original.toLowerCase();
+        emailConfirm.classList.toggle('d-none', !changed);
+    });
+
+    /* "Unsaved changes" hint + warning before leaving */
+    var profileForm = document.getElementById('profile-form');
+    var dirtyHint = profileForm.querySelector('.dirty-hint');
+    var dirty = false;
+    profileForm.addEventListener('input', function () { dirty = true; dirtyHint.classList.remove('d-none'); });
+    profileForm.addEventListener('reset', function () {
+        dirty = false;
+        dirtyHint.classList.add('d-none');
+        setTimeout(function () { email.dispatchEvent(new Event('input')); dirty = false; dirtyHint.classList.add('d-none'); });
+    });
+    profileForm.addEventListener('submit', function () { dirty = false; });
+    window.addEventListener('beforeunload', function (e) {
+        if (dirty && !window.__skipUnsavedGuard) { e.preventDefault(); e.returnValue = ''; }
+    });
+
+    /* Password strength + match */
+    var pw = document.getElementById('pw_password');
+    var pw2 = document.getElementById('pw_password_confirmation');
+    var bar = document.getElementById('pw-meter-bar');
+    var match = document.getElementById('pw-match');
+
+    function checkPassword() {
+        var v = pw.value;
+        var rules = {
+            length: v.length >= 8,
+            letter: /[A-Za-z]/.test(v),
+            number: /\d/.test(v),
+            mixed: (/[a-z]/.test(v) && /[A-Z]/.test(v)) || /[^A-Za-z0-9]/.test(v)
+        };
+        var score = 0;
+        Object.keys(rules).forEach(function (key) {
+            document.querySelector('#pw-rules [data-rule="' + key + '"]').classList.toggle('ok', rules[key]);
+            if (rules[key]) { score++; }
+        });
+        if (v.length >= 12 && score === 4) { score = 5; }
+        var colors = ['#e9edf3', '#dc3545', '#fd7e14', '#ffc107', '#28a745', '#1e7e45'];
+        bar.style.width = (v ? score * 20 : 0) + '%';
+        bar.style.background = colors[score];
+
+        if (!pw2.value) {
+            match.textContent = '';
+        } else if (pw2.value === v) {
+            match.innerHTML = '<span class="text-success"><i class="fas fa-check-circle mr-1"></i>ត្រូវគ្នា</span>';
+        } else {
+            match.innerHTML = '<span class="text-danger"><i class="fas fa-times-circle mr-1"></i>មិនត្រូវគ្នាទេ</span>';
+        }
+    }
+
+    pw.addEventListener('input', checkPassword);
+    pw2.addEventListener('input', checkPassword);
+});
 </script>
 @endpush
-
