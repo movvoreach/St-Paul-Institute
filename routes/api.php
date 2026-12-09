@@ -192,3 +192,34 @@ Route::middleware('auth:sanctum')->name('api.')->group(function () {
     Route::match(['put', 'patch'], 'users/{user}', [UserApiController::class, 'update'])->middleware('permission:users.update')->name('users.update');
     Route::delete('users/{user}', [UserApiController::class, 'destroy'])->middleware('permission:users.delete')->name('users.destroy');
 });
+
+// Discussion forum (student website / app). Each action is also checked by the forum policies.
+Route::middleware(['auth:sanctum', 'permission:discussions.view'])->controller(App\Http\Controllers\Api\Discussion\DiscussionApiController::class)->group(function () {
+    Route::get('discussions/courses', 'courses')->name('api.discussions.courses');
+    Route::get('discussions', 'index')->name('api.discussions.index');
+    Route::post('discussions', 'store')->middleware(['permission:discussions.create', 'throttle:10,1'])->name('api.discussions.store');
+    Route::get('discussions/{discussion}', 'show')->whereNumber('discussion')->name('api.discussions.show');
+    Route::put('discussions/{discussion}', 'update')->whereNumber('discussion')->name('api.discussions.update');
+    Route::delete('discussions/{discussion}', 'destroy')->whereNumber('discussion')->name('api.discussions.destroy');
+    Route::post('discussions/{discussion}/comments', 'reply')->whereNumber('discussion')->middleware('throttle:20,1')->name('api.discussions.reply');
+    Route::post('discussions/{discussion}/resolve', 'resolve')->whereNumber('discussion')->name('api.discussions.resolve');
+    Route::post('discussions/{discussion}/moderate', 'moderate')->whereNumber('discussion')->name('api.discussions.moderate');
+    Route::post('discussions/{discussion}/report', 'report')->whereNumber('discussion')->middleware('throttle:10,1')->name('api.discussions.report');
+    Route::put('discussion-comments/{comment}', 'updateComment')->name('api.discussions.comments.update');
+    Route::delete('discussion-comments/{comment}', 'destroyComment')->name('api.discussions.comments.destroy');
+    Route::post('discussion-comments/{comment}/report', 'reportComment')->middleware('throttle:10,1')->name('api.discussions.comments.report');
+});
+
+// The signed-in user's own notifications.
+Route::middleware('auth:sanctum')->controller(App\Http\Controllers\Api\Notification\NotificationApiController::class)->group(function () {
+    Route::get('notifications', 'index')->name('api.notifications.index');
+    Route::post('notifications/read-all', 'readAll')->name('api.notifications.read_all');
+    Route::post('notifications/{id}/read', 'read')->name('api.notifications.read');
+});
+
+// Personal academic calendar (events + own courses' deadlines + semester periods).
+Route::middleware('auth:sanctum')->controller(App\Http\Controllers\Api\Event\CalendarApiController::class)->group(function () {
+    Route::get('calendar', 'index')->name('api.calendar.index');
+    Route::get('calendar/upcoming', 'upcoming')->name('api.calendar.upcoming');
+    Route::get('calendar/filters', 'filters')->name('api.calendar.filters');
+});

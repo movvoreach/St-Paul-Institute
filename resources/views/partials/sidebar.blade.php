@@ -48,10 +48,12 @@
                     $item('exams.index', 'fa-question-circle', 'តេស្ត និងប្រឡង', 'exams.*', ['quizzes.view']),
                     $item('assignments.index', 'fa-tasks', 'កិច្ចការ', 'assignments.*', ['assignments.view']),
                     $item('progress.index', 'fa-chart-line', 'វឌ្ឍនភាពសិក្សា', 'progress.*', ['progress.view']),
-                    $item('discussions.index', 'fa-comments', 'វេទិកាពិភាក្សា', 'discussions.*', ['contents.view']),
+                    $item('discussions.index', 'fa-comments', 'វេទិកាពិភាក្សា', 'discussions.*', ['discussions.view']),
+                    $item('calendar.index', 'fa-calendar-week', 'ប្រតិទិនសិក្សា', 'calendar.*', ['calendar.view']),
                 ]],
                 ['title' => 'រចនាសម្ព័ន្ធសិក្សា', 'items' => [
                     $item('academic-years.index', 'fa-calendar-alt', 'ឆ្នាំសិក្សា', 'academic-years.*', ['academics.view']),
+                    $item('semesters.index', 'fa-columns', 'ឆមាស', 'semesters.*', ['academics.view']),
                     $item('faculties.index', 'fa-university', 'មហាវិទ្យាល័យ', 'faculties.*', ['academics.view']),
                     $item('departments.index', 'fa-building', 'ដេប៉ាតឺម៉ង់', 'departments.*', ['academics.view']),
                     $item('course-categories.index', 'fa-tags', 'ប្រភេទវគ្គសិក្សា', 'course-categories.*', ['categories.view']),
@@ -72,6 +74,7 @@
                     $item('admin.roles.index', 'fa-user-shield', 'តួនាទី', 'admin.roles.*', ['roles.view']),
                     $item('admin.permissions.index', 'fa-key', 'សិទ្ធិអនុញ្ញាត', 'admin.permissions.*', ['permissions.view']),
                     $item('settings.index', 'fa-cogs', 'ការកំណត់', 'settings.*', ['settings.view']),
+                    $item('audit-logs.index', 'fa-history', 'កំណត់ហេតុសកម្មភាព', 'audit-logs.*', ['audit.view']),
                 ]],
             ];
 

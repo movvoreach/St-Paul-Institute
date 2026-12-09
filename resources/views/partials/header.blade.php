@@ -172,6 +172,22 @@
         background: #fef2f2 !important;
         color: #b91c1c !important;
     }
+    .school-bell { position: relative; }
+    .school-bell-count { position: absolute; top: 14px; right: 10px; min-width: 17px; height: 17px; padding: 0 4px; border-radius: 99px; background: #dc2626; color: #fff; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center; border: 2px solid #fff; }
+    .school-header .school-bell-menu { width: 340px; padding: 0; overflow: hidden; }
+    .school-bell-head { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; border-bottom: 1px solid #eef0f2; font-size: 14px; }
+    .school-bell-item { display: flex; gap: 10px; padding: 10px 14px; border-bottom: 1px solid #f4f5f7; color: var(--school-text); text-decoration: none; }
+    .school-bell-item:hover { background: #f8fafc; text-decoration: none; color: var(--school-text); }
+    .school-bell-item.unread { background: #f5faff; }
+    .school-bell-item > i { width: 30px; height: 30px; flex: 0 0 30px; border-radius: 9px; background: var(--school-green-soft); color: var(--school-green-dark); display: flex; align-items: center; justify-content: center; font-size: 12px; }
+    .school-bell-item span { display: flex; flex-direction: column; min-width: 0; font-size: 13px; }
+    .school-bell-item b { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .school-bell-item small { color: var(--school-muted); white-space: normal; }
+    .school-bell-item em { color: #9ca3af; font-style: normal; font-size: 11.5px; }
+    .school-bell-empty { padding: 22px; text-align: center; color: var(--school-muted); font-size: 13px; }
+    .school-bell-all { display: block; text-align: center; padding: 10px; font-size: 13px; font-weight: 600; color: var(--school-green-dark); }
+    .school-bell-all:hover { background: #f8fafc; text-decoration: none; }
+
     @media (max-width: 767.98px) {
         .school-header {
             min-height: 58px;
@@ -254,6 +270,43 @@
 
     {{-- Right: User Controls --}}
     <ul class="navbar-nav ml-auto">
+
+        {{-- Notifications bell --}}
+        @php
+            $bellUser = Auth::user();
+            $bellUnread = $bellUser ? $bellUser->unreadNotifications()->count() : 0;
+            $bellItems = $bellUser ? $bellUser->notifications()->limit(6)->get() : collect();
+        @endphp
+        <li class="nav-item dropdown">
+            <a class="nav-link header-icon-link school-bell" href="#" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"
+               aria-label="ការជូនដំណឹង{{ $bellUnread ? ' ('.$bellUnread.' មិនទាន់អាន)' : '' }}">
+                <i class="far fa-bell"></i>
+                @if ($bellUnread)<span class="school-bell-count">{{ $bellUnread > 9 ? '9+' : $bellUnread }}</span>@endif
+            </a>
+            <div class="dropdown-menu dropdown-menu-right school-bell-menu">
+                <div class="school-bell-head">
+                    <strong>ការជូនដំណឹង</strong>
+                    @if ($bellUnread)
+                        <form method="POST" action="{{ route('notifications.read_all') }}" class="m-0">@csrf
+                            <button type="submit" class="btn btn-link btn-sm p-0">អានទាំងអស់</button>
+                        </form>
+                    @endif
+                </div>
+                @forelse ($bellItems as $n)
+                    <a href="{{ route('notifications.open', $n->id) }}" class="school-bell-item {{ $n->read_at ? '' : 'unread' }}">
+                        <i class="fas {{ $n->data['icon'] ?? 'fa-bell' }}"></i>
+                        <span>
+                            <b>{{ $n->data['title'] ?? 'ការជូនដំណឹង' }}</b>
+                            <small>{{ \Illuminate\Support\Str::limit($n->data['body'] ?? '', 80) }}</small>
+                            <em>{{ $n->created_at->diffForHumans() }}</em>
+                        </span>
+                    </a>
+                @empty
+                    <div class="school-bell-empty"><i class="far fa-bell-slash"></i> មិនទាន់មានការជូនដំណឹងទេ</div>
+                @endforelse
+                <a href="{{ route('notifications.index') }}" class="school-bell-all">មើលទាំងអស់ →</a>
+            </div>
+        </li>
 
         {{-- Fullscreen --}}
         <li class="nav-item">

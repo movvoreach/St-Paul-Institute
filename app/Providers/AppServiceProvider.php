@@ -53,6 +53,9 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(ContentLesson::class, ContentLessonPolicy::class);
         Gate::policy(Enrollment::class, EnrollmentPolicy::class);
         Gate::policy(Student::class, StudentPolicy::class);
+        Gate::policy(\App\Models\DiscussionPost::class, \App\Policies\DiscussionPostPolicy::class);
+        Gate::policy(\App\Models\DiscussionComment::class, \App\Policies\DiscussionCommentPolicy::class);
+        Gate::policy(\App\Models\Event::class, \App\Policies\AcademicEventPolicy::class);
 
         // @perm('users.view', 'users.create') … @endperm — true if the user has ANY of them.
         // The permission list is loaded once per request (not one query per check).

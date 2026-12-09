@@ -35,6 +35,7 @@ return [
                 'reports.view', 'reports.export',
                 'discussions.view', 'discussions.create', 'discussions.reply', 'discussions.report', 'discussions.moderate',
                 'calendar.view', 'calendar.manage',
+                'audit.view',
                 // Read-only: only Super Admin changes roles, permissions and system settings.
                 'roles.view',
                 'permissions.view',
@@ -167,6 +168,7 @@ return [
         'Reports' => ['reports.view', 'reports.export'],
         'Discussions' => ['discussions.view', 'discussions.create', 'discussions.reply', 'discussions.report', 'discussions.moderate'],
         'Academic Calendar' => ['calendar.view', 'calendar.manage'],
+        'Audit Log' => ['audit.view'],
         'Roles' => ['roles.view', 'roles.create', 'roles.update', 'roles.delete'],
         'Permissions' => ['permissions.view', 'permissions.assign'],
         'Settings' => ['settings.view', 'settings.update'],

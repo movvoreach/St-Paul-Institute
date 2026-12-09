@@ -56,6 +56,13 @@ class EventApiController extends Controller
             'image_url' => $e->coverImageUrl(),
             'photos_count' => $e->media_count ?? $e->media()->count(),
             'is_going' => $viewer ? $e->rsvps()->where('user_id', $viewer->id)->exists() : false,
+            'event_type' => $e->event_type ?: 'event',
+            'type_label' => $e->typeInfo()['label'],
+            'color' => $e->typeInfo()['color'],
+            'all_day' => (bool) $e->all_day,
+            'audience' => $e->audience ?? 'all',
+            'course_id' => $e->course_id,
+            'semester_id' => $e->semester_id,
         ];
 
         if ($detail) {
@@ -75,7 +82,11 @@ class EventApiController extends Controller
     public function index(Request $request): JsonResponse
     {
         $viewer = $this->viewer($request);
-        $query = Event::query()->withCount(['rsvps', 'media']);
+        // Course-only and staff/student-only items follow the same rules as the calendar.
+        $query = app(\App\Services\CalendarService::class)->visibleEvents($viewer)->withCount(['rsvps', 'media']);
+        if ($request->filled('type') && isset(Event::TYPES[$request->type])) {
+            $query->where('event_type', $request->type);
+        }
 
         if ($request->filled('category') && strtolower($request->category) !== 'all') {
             $query->where('category', $request->category);
@@ -102,9 +113,10 @@ class EventApiController extends Controller
 
     public function show(Request $request, int $id): JsonResponse
     {
-        $event = Event::withCount(['rsvps', 'media'])->findOrFail($id);
+        $viewer = $this->viewer($request);
+        $event = app(\App\Services\CalendarService::class)->visibleEvents($viewer)->withCount(['rsvps', 'media'])->findOrFail($id);
 
-        return response()->json(['status' => 'success', 'data' => $this->row($event, $this->viewer($request), true)]);
+        return response()->json(['status' => 'success', 'data' => $this->row($event, $viewer, true)]);
     }
 
     public function cover(int $id): BinaryFileResponse
@@ -120,7 +132,7 @@ class EventApiController extends Controller
     public function rsvp(Request $request, int $id): JsonResponse
     {
         $user = $request->user();
-        $event = Event::findOrFail($id);
+        $event = app(\App\Services\CalendarService::class)->visibleEvents($user)->findOrFail($id);
         $end = $event->ends_at ?? $event->starts_at->copy()->addHours(2);
         abort_if($end->lt(now()), 422, 'This event has already finished.');
 
@@ -165,6 +177,7 @@ class EventApiController extends Controller
         $data = collect($v)->except(['cover', 'agenda'])->all();
         $data['agenda'] = isset($v['agenda']) ? (json_decode($v['agenda'], true) ?: null) : null;
         $data['created_by'] = $request->user()->id;
+        $data['event_type'] = ['Exam' => 'exam', 'Deadline' => 'academic'][$v['category']] ?? 'event';
         $data['event_code'] = 'EVT-'.strtoupper(Str::random(6));
         if ($request->hasFile('cover')) {
             $data['cover_path'] = $request->file('cover')->store('events/covers', 'public');

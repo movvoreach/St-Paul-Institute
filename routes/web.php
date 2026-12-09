@@ -125,17 +125,53 @@ Route::middleware(['auth', 'role:'.implode(',', App\Models\User::STAFF_ROLES)])-
     Route::get('exams/{quiz}', [App\Http\Controllers\ExamController::class, 'show'])->name('exams.show')->middleware('permission:quizzes.view');
     Route::delete('exams/{quiz}', [App\Http\Controllers\ExamController::class, 'destroy'])->name('exams.destroy')->middleware('permission:quizzes.delete');
     Route::get('progress', [App\Http\Controllers\ProgressController::class, 'index'])->name('progress.index')->middleware('permission:progress.view');
-    Route::get('discussions', [App\Http\Controllers\DiscussionController::class, 'index'])->name('discussions.index')->middleware('permission:contents.view');
-    Route::get('discussions/{discussion}', [App\Http\Controllers\DiscussionController::class, 'show'])->name('discussions.show')->middleware('permission:contents.view');
-    Route::post('discussions/{discussion}/reply', [App\Http\Controllers\DiscussionController::class, 'reply'])->name('discussions.reply')->middleware('permission:contents.view');
-    Route::patch('discussions/{discussion}', [App\Http\Controllers\DiscussionController::class, 'update'])->name('discussions.update')->middleware('permission:contents.update');
-    Route::delete('discussions/{discussion}', [App\Http\Controllers\DiscussionController::class, 'destroy'])->name('discussions.destroy')->middleware('permission:contents.delete');
-    Route::delete('discussion-comments/{comment}', [App\Http\Controllers\DiscussionController::class, 'destroyComment'])->name('discussions.comments.destroy')->middleware('permission:contents.delete');
+    // Discussion forum: every action is also checked by DiscussionPostPolicy / DiscussionCommentPolicy.
+    Route::middleware('permission:discussions.view')->controller(App\Http\Controllers\DiscussionController::class)->group(function () {
+        Route::get('discussions', 'index')->name('discussions.index');
+        Route::post('discussions', 'store')->name('discussions.store')->middleware('permission:discussions.create');
+        Route::get('discussions/reports', 'reports')->name('discussions.reports');
+        Route::post('discussions/reports/{report}', 'handleReport')->name('discussions.reports.handle');
+        Route::get('discussions/{discussion}', 'show')->whereNumber('discussion')->name('discussions.show');
+        Route::post('discussions/{discussion}/reply', 'reply')->whereNumber('discussion')->name('discussions.reply');
+        Route::post('discussions/{discussion}/resolve', 'resolve')->whereNumber('discussion')->name('discussions.resolve');
+        Route::post('discussions/{discussion}/report', 'report')->whereNumber('discussion')->name('discussions.report');
+        Route::patch('discussions/{discussion}', 'update')->whereNumber('discussion')->name('discussions.update');
+        Route::delete('discussions/{discussion}', 'destroy')->whereNumber('discussion')->name('discussions.destroy');
+        Route::patch('discussion-comments/{comment}', 'updateComment')->name('discussions.comments.update');
+        Route::delete('discussion-comments/{comment}', 'destroyComment')->name('discussions.comments.destroy');
+    });
 
     // Sections not built yet in the web admin (they live in the app / API) — gated like the real pages would be.
     Route::get('lessons', fn () => redirect()->route('lessons.create'))->name('lessons.index')->middleware('permission:contents.view');
     Route::get('subjects', fn () => redirect()->route('courses.index'))->name('subjects.index')->middleware('permission:courses.view');
 
-    Route::get('notifications', fn () => redirect()->route('dashboard'))->name('notifications.index');
-    Route::get('settings', fn () => redirect()->route('dashboard'))->name('settings.index')->middleware('permission:settings.view');
+    // Academic calendar (events, exams, holidays + live assignment/quiz deadlines and semester periods)
+    Route::controller(App\Http\Controllers\CalendarController::class)->middleware('permission:calendar.view')->group(function () {
+        Route::get('calendar', 'index')->name('calendar.index');
+        Route::get('calendar/feed', 'feed')->name('calendar.feed');
+        Route::get('calendar/events/create', 'create')->name('calendar.events.create')->middleware('permission:calendar.manage');
+        Route::post('calendar/events', 'store')->name('calendar.events.store')->middleware('permission:calendar.manage');
+        Route::get('calendar/events/{event}', 'show')->name('calendar.events.show');
+        Route::get('calendar/events/{event}/edit', 'edit')->name('calendar.events.edit')->middleware('permission:calendar.manage');
+        Route::put('calendar/events/{event}', 'update')->name('calendar.events.update')->middleware('permission:calendar.manage');
+        Route::delete('calendar/events/{event}', 'destroy')->name('calendar.events.destroy')->middleware('permission:calendar.manage');
+    });
+
+    // Semesters inside academic years
+    Route::controller(App\Http\Controllers\SemesterController::class)->group(function () {
+        Route::get('semesters', 'index')->name('semesters.index')->middleware('permission:academics.view');
+        Route::post('semesters', 'store')->name('semesters.store')->middleware('permission:academics.manage');
+        Route::put('semesters/{semester}', 'update')->name('semesters.update')->middleware('permission:academics.manage');
+        Route::post('semesters/{semester}/activate', 'activate')->name('semesters.activate')->middleware('permission:academics.manage');
+        Route::delete('semesters/{semester}', 'destroy')->name('semesters.destroy')->middleware('permission:academics.manage');
+    });
+
+    Route::get('notifications', [App\Http\Controllers\NotificationController::class, 'index'])->name('notifications.index');
+    Route::post('notifications/read-all', [App\Http\Controllers\NotificationController::class, 'readAll'])->name('notifications.read_all');
+    Route::get('notifications/{id}', [App\Http\Controllers\NotificationController::class, 'open'])->name('notifications.open');
+
+    Route::get('settings', [App\Http\Controllers\SettingsController::class, 'index'])->name('settings.index')->middleware('permission:settings.view');
+    Route::put('settings', [App\Http\Controllers\SettingsController::class, 'update'])->name('settings.update')->middleware('permission:settings.update');
+
+    Route::get('audit-logs', [App\Http\Controllers\AuditLogController::class, 'index'])->name('audit-logs.index')->middleware('permission:audit.view');
 });

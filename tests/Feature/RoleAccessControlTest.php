@@ -79,7 +79,7 @@ class RoleAccessControlTest extends TestCase
         $this->get('/admin/roles')->assertOk(); // read-only view is fine
         $this->get('/academic-years')->assertOk(); // academic operations stay with Admin
 
-        $this->actingAs($this->superAdmin())->get('/settings')->assertRedirect();
+        $this->actingAs($this->superAdmin())->get('/settings')->assertOk();
         $this->get('/admin/roles/create')->assertOk();
     }
 

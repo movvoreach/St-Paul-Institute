@@ -31,7 +31,7 @@ class WebLearningPagesTest extends TestCase
     public function test_every_learning_page_opens(): void
     {
         $this->actingAs($this->admin);
-        foreach (['/assignments' => 'បញ្ជីកិច្ចការ', '/exams' => 'បញ្ជីតេស្ត', '/progress' => 'វគ្គសិក្សាទាំងអស់', '/discussions' => 'ប្រកាសថ្មីៗ'] as $url => $text) {
+        foreach (['/assignments' => 'បញ្ជីកិច្ចការ', '/exams' => 'បញ្ជីតេស្ត', '/progress' => 'វគ្គសិក្សាទាំងអស់', '/discussions' => 'វេទិកាពិភាក្សា'] as $url => $text) {
             $this->get($url)->assertOk()->assertSee($text);
         }
         $course = Course::firstOrFail();
@@ -85,7 +85,8 @@ class WebLearningPagesTest extends TestCase
         $this->get('/progress')->assertOk();
         $this->get('/assignments')->assertForbidden();
         $this->get('/exams')->assertForbidden();
-        $this->get('/discussions')->assertForbidden();
+        $this->get('/discussions')->assertOk(); // support may read the forum (read-only)…
+        $this->post('/discussions', [])->assertForbidden(); // …but not post
 
         // instructor can read the forum but not hide or delete posts.
         $teacher = User::where('email', 'teacher@example.com')->firstOrFail();

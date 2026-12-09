@@ -3,96 +3,222 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\AdminCoursePicker;
+use App\Http\Requests\ReportDiscussionRequest;
+use App\Http\Requests\StoreDiscussionCommentRequest;
+use App\Http\Requests\StoreDiscussionPostRequest;
+use App\Models\Course;
 use App\Models\DiscussionComment;
 use App\Models\DiscussionPost;
+use App\Models\DiscussionReport;
+use App\Services\DiscussionAccessService;
+use App\Services\DiscussionService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\Rule;
 
-/** Web admin: course discussion forum — read, reply, pin, hide/show, delete. */
+/**
+ * Web admin forum: admins moderate every course, teachers their assigned courses,
+ * support / reviewers read. Students take part through the student website.
+ */
 class DiscussionController extends Controller
 {
     use AdminCoursePicker;
 
+    public function __construct(
+        private readonly DiscussionAccessService $access,
+        private readonly DiscussionService $forum,
+    ) {}
+
+    private function forumCourses(Request $request)
+    {
+        $ids = $this->access->readableCourseIds($request->user());
+
+        return Course::query()->when($ids !== null, fn ($q) => $q->whereIn('course_id', $ids))
+            ->orderBy('course_code')->get(['course_id', 'course_code', 'course_name', 'archived_at']);
+    }
+
     public function index(Request $request)
     {
-        $request->validate(['course_id' => ['nullable', 'integer'], 'q' => ['nullable', 'string', 'max:100'], 'status' => ['nullable', 'in:published,hidden']]);
-        $courses = $this->pickerCourses($request);
+        Gate::authorize('viewAny', DiscussionPost::class);
+        $filters = $request->validate([
+            'course_id' => ['nullable', 'integer'],
+            'q' => ['nullable', 'string', 'max:100'],
+            'type' => ['nullable', Rule::in(DiscussionPost::TYPES)],
+            'state' => ['nullable', Rule::in(['unanswered', 'open', 'solved', 'locked', 'hidden', 'mine'])],
+        ]);
+        $user = $request->user();
+        $courses = $this->forumCourses($request);
         $courseId = $request->integer('course_id') ?: null;
-        abort_if($courseId && ! $courses->contains('course_id', $courseId), 403);
+        abort_if($courseId && ! $courses->contains('course_id', $courseId), 403, 'This is not one of your classes.');
+        $scope = $courseId ? collect([$courseId]) : $courses->pluck('course_id');
 
-        $posts = DiscussionPost::with(['course:course_id,course_code,course_name', 'lesson:content_lesson_id,title', 'author'])
-            ->withCount('comments')
-            ->whereIn('course_id', $courseId ? [$courseId] : $courses->pluck('course_id'))
-            ->when($request->filled('status'), fn ($q) => $q->where('status', $request->input('status')))
-            ->when($request->filled('q'), fn ($q) => $q->where(fn ($w) => $w->where('title', 'like', '%'.$request->input('q').'%')->orWhere('body', 'like', '%'.$request->input('q').'%')))
-            ->orderByDesc('is_pinned')->latest()
+        $posts = DiscussionPost::with(['course:course_id,course_code,course_name', 'lesson:content_lesson_id,title', 'author.roles', 'acceptedComment'])
+            ->withCount(['comments as replies_count' => fn ($q) => $q->where('status', 'published')])
+            ->withCount(['reports as open_reports_count' => fn ($q) => $q->where('status', 'open')])
+            ->whereIn('course_id', $scope)
+            ->when($filters['type'] ?? null, fn ($q, $t) => $q->where('type', $t))
+            ->filterState($filters['state'] ?? null, $user)
+            ->search($filters['q'] ?? null)
+            ->orderByDesc('is_pinned')->orderByDesc('last_activity_at')->orderByDesc('discussion_post_id')
             ->paginate(15)->withQueryString();
 
         $base = DiscussionPost::whereIn('course_id', $courses->pluck('course_id'));
+        $moderated = $this->access->moderatedCourseIds($user);
 
         return view('discussions.index', [
-            'courses' => $courses, 'courseId' => $courseId, 'posts' => $posts,
-            'filters' => $request->only('q', 'status'),
+            'courses' => $courses,
+            'courseId' => $courseId,
+            'posts' => $posts,
+            'filters' => $filters,
             'personName' => fn ($u) => $this->personName($u),
+            'postableCourses' => $courses->filter(fn ($c) => Gate::allows('create', [DiscussionPost::class, $c]))->values(),
+            'isModerator' => $this->access->isModerator($user),
             'stats' => [
                 'posts' => (clone $base)->count(),
-                'comments' => DiscussionComment::whereIn('discussion_post_id', (clone $base)->select('discussion_post_id'))->count(),
-                'unanswered' => (clone $base)->doesntHave('comments')->count(),
-                'pinned' => (clone $base)->where('is_pinned', true)->count(),
+                'questions' => (clone $base)->where('type', 'question')->count(),
+                'unanswered' => (clone $base)->whereDoesntHave('comments', fn ($c) => $c->where('status', 'published'))->count(),
+                'solved' => (clone $base)->whereNotNull('resolved_at')->count(),
+                'reports' => DiscussionReport::where('status', 'open')
+                    ->when($moderated !== null, fn ($q) => $q->whereHas('post', fn ($p) => $p->whereIn('course_id', $moderated)))->count(),
             ],
         ]);
     }
 
-    public function show(Request $request, DiscussionPost $discussion)
+    public function store(StoreDiscussionPostRequest $request)
     {
-        $this->authorizeCourse($request, $discussion);
-        $discussion->load(['course', 'lesson', 'author', 'comments' => fn ($q) => $q->with('author')->oldest()]);
+        $course = Course::findOrFail($request->integer('course_id'));
+        Gate::authorize('create', [DiscussionPost::class, $course]);
+        $post = $this->forum->createPost($request->user(), $course, $request->validated());
 
-        return view('discussions.show', ['post' => $discussion, 'personName' => fn ($u) => $this->personName($u)]);
+        return redirect()->route('discussions.show', $post)->with('success', 'បានបង្ហោះការពិភាក្សា ✓');
     }
 
-    public function reply(Request $request, DiscussionPost $discussion)
+    public function show(Request $request, DiscussionPost $discussion)
     {
-        $this->authorizeCourse($request, $discussion);
-        $data = $request->validate(['body' => ['required', 'string', 'min:2', 'max:5000']]);
-        $discussion->comments()->create($data + ['user_id' => $request->user()->id, 'status' => 'published']);
+        Gate::authorize('view', $discussion);
+        $discussion->load([
+            'course', 'lesson', 'author.roles',
+            'comments' => fn ($q) => $q->with(['author.roles', 'parent.author'])->withCount(['reports as open_reports_count' => fn ($r) => $r->where('status', 'open')])->oldest(),
+        ])->loadCount(['reports as open_reports_count' => fn ($q) => $q->where('status', 'open')]);
 
-        return redirect()->route('discussions.show', $discussion)->with('success', 'បានឆ្លើយតប ✓');
+        return view('discussions.show', [
+            'post' => $discussion,
+            'personName' => fn ($u) => $this->personName($u),
+            'canModerate' => Gate::allows('moderate', $discussion),
+            'canReply' => Gate::allows('reply', $discussion),
+            'canResolve' => Gate::allows('resolve', $discussion),
+            'reasons' => DiscussionReport::REASON_LABELS,
+        ]);
+    }
+
+    public function reply(StoreDiscussionCommentRequest $request, DiscussionPost $discussion)
+    {
+        Gate::authorize('reply', $discussion);
+        $comment = $this->forum->reply($request->user(), $discussion, $request->input('body'), $request->integer('parent_comment_id') ?: null);
+
+        return redirect()->to(route('discussions.show', $discussion).'#comment-'.$comment->discussion_comment_id)->with('success', 'បានឆ្លើយតប ✓');
     }
 
     public function update(Request $request, DiscussionPost $discussion)
     {
-        $this->authorizeCourse($request, $discussion);
-        $data = $request->validate(['action' => ['required', 'in:pin,unpin,hide,publish']]);
-        match ($data['action']) {
-            'pin' => $discussion->update(['is_pinned' => true]),
-            'unpin' => $discussion->update(['is_pinned' => false]),
-            'hide' => $discussion->update(['status' => 'hidden']),
-            'publish' => $discussion->update(['status' => 'published']),
-        };
-        $msg = ['pin' => 'បានខ្ទាស់ប្រកាស 📌', 'unpin' => 'បានដកការខ្ទាស់', 'hide' => 'បានលាក់ប្រកាសពីនិស្សិត', 'publish' => 'បានបង្ហាញប្រកាសវិញ'][$data['action']];
+        Gate::authorize('moderate', $discussion);
+        $data = $request->validate(['action' => ['required', Rule::in(DiscussionService::MODERATION_ACTIONS)]]);
+        $this->forum->moderate($request->user(), $discussion, $data['action']);
+
+        $msg = [
+            'pin' => 'បានខ្ទាស់ប្រកាស 📌', 'unpin' => 'បានដកការខ្ទាស់', 'lock' => 'បានចាក់សោការពិភាក្សា — និស្សិតមិនអាចឆ្លើយបានទៀតទេ',
+            'unlock' => 'បានដោះសោការពិភាក្សា', 'hide' => 'បានលាក់ប្រកាសពីនិស្សិត', 'publish' => 'បានបង្ហាញប្រកាសវិញ',
+        ][$data['action']];
 
         return back()->with('success', $msg);
     }
 
+    public function resolve(Request $request, DiscussionPost $discussion)
+    {
+        Gate::authorize('resolve', $discussion);
+        $data = $request->validate([
+            'accepted_comment_id' => ['nullable', 'integer', Rule::exists('discussion_comments', 'discussion_comment_id')
+                ->where('discussion_post_id', $discussion->discussion_post_id)->where('status', 'published')->whereNull('deleted_at')],
+            'solved' => ['required', 'boolean'],
+        ]);
+        $answer = ! empty($data['accepted_comment_id']) ? DiscussionComment::find($data['accepted_comment_id']) : null;
+        $this->forum->resolve($request->user(), $discussion, $answer, (bool) $data['solved']);
+
+        return back()->with('success', $data['solved'] ? 'បានសម្គាល់ថាបានដោះស្រាយ ✓' : 'បានបើកសំណួរម្តងទៀត');
+    }
+
     public function destroy(Request $request, DiscussionPost $discussion)
     {
-        $this->authorizeCourse($request, $discussion);
-        $discussion->comments()->delete();
-        $discussion->delete();
+        Gate::authorize('delete', $discussion);
+        $this->forum->deletePost($request->user(), $discussion);
 
         return redirect()->route('discussions.index')->with('success', 'បានលុបប្រកាស។');
     }
 
+    public function updateComment(Request $request, DiscussionComment $comment)
+    {
+        Gate::authorize('moderate', $comment);
+        $data = $request->validate(['status' => ['required', Rule::in(['published', 'hidden'])]]);
+        $this->forum->setCommentStatus($request->user(), $comment, $data['status']);
+
+        return back()->with('success', $data['status'] === 'hidden' ? 'បានលាក់មតិ' : 'បានបង្ហាញមតិវិញ');
+    }
+
     public function destroyComment(Request $request, DiscussionComment $comment)
     {
-        $this->authorizeCourse($request, $comment->post);
-        $comment->delete();
+        Gate::authorize('delete', $comment);
+        $this->forum->deleteComment($request->user(), $comment);
 
         return back()->with('success', 'បានលុបមតិ។');
     }
 
-    private function authorizeCourse(Request $request, DiscussionPost $post): void
+    public function report(ReportDiscussionRequest $request, DiscussionPost $discussion)
     {
-        abort_unless($this->pickerCourses($request)->contains('course_id', $post->course_id), 403, 'This is not one of your classes.');
+        $comment = $request->filled('comment_id')
+            ? DiscussionComment::where('discussion_post_id', $discussion->discussion_post_id)->findOrFail($request->integer('comment_id'))
+            : null;
+        Gate::authorize('report', $comment ?? $discussion);
+        $report = $this->forum->report($request->user(), $discussion, $comment, $request->input('reason'), $request->input('details'));
+
+        return back()->with('success', $report ? 'បានរាយការណ៍ ✓' : 'អ្នកបានរាយការណ៍រួចហើយ។');
+    }
+
+    /** Reports queue: open reports in the courses this person moderates. */
+    public function reports(Request $request)
+    {
+        $user = $request->user();
+        abort_unless($this->access->isModerator($user), 403);
+        $filters = $request->validate(['status' => ['nullable', Rule::in(DiscussionReport::STATUSES)], 'course_id' => ['nullable', 'integer']]);
+        $status = $filters['status'] ?? 'open';
+        $moderated = $this->access->moderatedCourseIds($user);
+        $courses = Course::query()->when($moderated !== null, fn ($q) => $q->whereIn('course_id', $moderated))->orderBy('course_code')->get(['course_id', 'course_code', 'course_name']);
+        $courseId = $request->integer('course_id') ?: null;
+        abort_if($courseId && ! $courses->contains('course_id', $courseId), 403);
+
+        $scope = fn ($q) => $q->whereHas('post', fn ($p) => $p->withTrashed()->whereIn('course_id', $courseId ? [$courseId] : $courses->pluck('course_id')));
+
+        $reports = DiscussionReport::with(['reporter', 'handler', 'post.course', 'post.author', 'comment.author'])
+            ->where($scope)->where('status', $status)
+            ->latest()->paginate(15)->withQueryString();
+
+        return view('discussions.reports', [
+            'reports' => $reports,
+            'status' => $status,
+            'courses' => $courses,
+            'courseId' => $courseId,
+            'counts' => DiscussionReport::where($scope)->selectRaw('status, count(*) as n')->groupBy('status')->pluck('n', 'status'),
+            'personName' => fn ($u) => $this->personName($u),
+        ]);
+    }
+
+    public function handleReport(Request $request, DiscussionReport $report)
+    {
+        $post = $report->post;
+        abort_unless($post && $this->access->canModerate($request->user(), (int) $post->course_id), 403);
+        $data = $request->validate(['action' => ['required', Rule::in(['hide', 'delete', 'dismiss'])]]);
+        abort_if($report->status !== 'open', 422, 'This report was already handled.');
+        $this->forum->handleReport($request->user(), $report, $data['action']);
+
+        return back()->with('success', ['hide' => 'បានលាក់ខ្លឹមសារ និងបិទការរាយការណ៍', 'delete' => 'បានលុបខ្លឹមសារ និងបិទការរាយការណ៍', 'dismiss' => 'បានច្រានចោលការរាយការណ៍'][$data['action']]);
     }
 }
