@@ -39,6 +39,16 @@ class AuthController extends Controller
         if (Auth::attempt($credentials, $request->boolean('remember'))) {
             RateLimiter::clear($throttleKey);
 
+            // Archived or not-yet-approved accounts cannot sign in.
+            if (! Auth::user()->isActiveAccount()) {
+                $message = Auth::user()->inactiveAccountMessage();
+                Auth::logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+
+                return back()->withErrors(['email' => $message])->onlyInput('email');
+            }
+
             // The web admin is for staff. Students learn on the student website / mobile app.
             if (! Auth::user()->isStaff()) {
                 Auth::logout();

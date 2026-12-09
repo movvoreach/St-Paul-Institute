@@ -9,7 +9,6 @@ use App\Http\Requests\UpdateStudentRequest;
 use App\Http\Resources\StudentResource;
 use App\Models\Student;
 use App\Services\StudentService;
-use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -48,18 +47,13 @@ class StudentApiController extends Controller
         return new StudentResource($student->fresh());
     }
 
-    public function destroy(Student $student): JsonResponse
+    /** Archives the student; their enrollments, attendance and results are kept. */
+    public function destroy(Request $request, Student $student): JsonResponse
     {
-        try {
-            $this->studentService->delete($student);
-        } catch (QueryException) {
-            return response()->json([
-                'message' => 'Student cannot be deleted because they are used by other records.',
-            ], 409);
-        }
+        $this->studentService->archive($student, $request->user());
 
         return response()->json([
-            'message' => 'Student deleted successfully.',
+            'message' => 'Student archived. Their academic history is kept and they can be restored.',
         ]);
     }
 }

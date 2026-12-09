@@ -37,7 +37,18 @@ class Course extends Model
         'in_app_purchase' => 'boolean',
         'drip_content' => 'boolean',
         'access_days' => 'integer',
+        'archived_at' => 'datetime',
     ];
+
+    public function isArchived(): bool
+    {
+        return $this->archived_at !== null;
+    }
+
+    public function scopeNotArchived($query)
+    {
+        return $query->whereNull('archived_at');
+    }
 
     /**
      * Thumbnails we store ourselves are saved as relative paths ("storage/...") so

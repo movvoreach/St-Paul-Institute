@@ -19,6 +19,7 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Sanctum\Sanctum;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -41,6 +42,11 @@ class AppServiceProvider extends ServiceProvider
         // Password-reset emails link to the web portal's reset page.
         ResetPassword::createUrlUsing(fn ($user, string $token) => rtrim(config('app.frontend_url', 'http://localhost:5173'), '/')
             .'/reset-password?token='.$token.'&email='.urlencode($user->getEmailForPasswordReset()));
+
+        // An API token stops working as soon as its account is archived or not yet approved.
+        Sanctum::authenticateAccessTokensUsing(
+            fn ($accessToken, bool $isValid) => $isValid && ($accessToken->tokenable?->isActiveAccount() ?? false)
+        );
 
         Gate::policy(Course::class, CoursePolicy::class);
         Gate::policy(CourseModule::class, CourseModulePolicy::class);

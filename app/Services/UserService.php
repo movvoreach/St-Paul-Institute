@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\AuditLog;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Hash;
@@ -52,8 +53,28 @@ class UserService
         return $user->update($updateData);
     }
 
-    public function delete(User $user): bool
+    /**
+     * Accounts are never deleted (that would erase submissions, quiz attempts and progress):
+     * archiving signs the person out everywhere and stops future sign-ins.
+     */
+    public function archive(User $user, ?User $by = null): void
     {
-        return $user->delete();
+        $old = $user->account_status;
+        $user->archive();
+        AuditLog::record('user.archived', $user, "Archived account {$user->email}", ['account_status' => $old], ['account_status' => User::ACCOUNT_ARCHIVED], $by);
+    }
+
+    public function restore(User $user, ?User $by = null): void
+    {
+        $old = $user->account_status;
+        $user->activate();
+        AuditLog::record('user.restored', $user, "Restored account {$user->email}", ['account_status' => $old], ['account_status' => User::ACCOUNT_ACTIVE], $by);
+    }
+
+    /** A self-registered account waiting for approval becomes active. */
+    public function approve(User $user, ?User $by = null): void
+    {
+        $user->activate();
+        AuditLog::record('user.approved', $user, "Approved registration {$user->email}", ['account_status' => User::ACCOUNT_PENDING], ['account_status' => User::ACCOUNT_ACTIVE], $by);
     }
 }

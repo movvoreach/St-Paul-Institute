@@ -33,6 +33,8 @@ return [
                 'grades.view', 'grades.view_own', 'grades.update', 'grades.export',
                 'certificates.view', 'certificates.create', 'certificates.download', 'certificates.verify',
                 'reports.view', 'reports.export',
+                'discussions.view', 'discussions.create', 'discussions.reply', 'discussions.report', 'discussions.moderate',
+                'calendar.view', 'calendar.manage',
                 // Read-only: only Super Admin changes roles, permissions and system settings.
                 'roles.view',
                 'permissions.view',
@@ -59,6 +61,9 @@ return [
                 'quiz_results.view', 'quiz_results.view_own',
                 'grades.view', 'grades.view_own', 'grades.update',
                 'reports.view',
+                // Forum moderation is limited to the teacher's assigned courses (DiscussionPostPolicy).
+                'discussions.view', 'discussions.create', 'discussions.reply', 'discussions.report', 'discussions.moderate',
+                'calendar.view',
             ],
         ],
         'course-manager' => [
@@ -78,6 +83,8 @@ return [
                 'enrollments.view', 'enrollments.create',
                 'attendance.view',
                 'academics.view', 'academics.manage',
+                'discussions.view', 'discussions.create', 'discussions.reply', 'discussions.report', 'discussions.moderate',
+                'calendar.view',
             ],
         ],
         'student' => [
@@ -96,6 +103,8 @@ return [
                 'quiz_results.view_own',
                 'grades.view_own',
                 'certificates.view', 'certificates.download', 'certificates.verify',
+                'discussions.view', 'discussions.create', 'discussions.reply', 'discussions.report',
+                'calendar.view',
             ],
         ],
         'reviewer' => [
@@ -112,6 +121,7 @@ return [
                 'questions.view',
                 'progress.view', 'progress.view_own',
                 'reports.view',
+                'discussions.view', 'calendar.view',
             ],
         ],
         'support' => [
@@ -127,6 +137,7 @@ return [
                 'progress.view', 'progress.view_own',
                 'quiz_results.view',
                 'grades.view',
+                'discussions.view', 'calendar.view',
             ],
         ],
     ],
@@ -154,6 +165,8 @@ return [
         'Grades' => ['grades.view', 'grades.view_own', 'grades.update', 'grades.export'],
         'Certificates' => ['certificates.view', 'certificates.create', 'certificates.download', 'certificates.verify'],
         'Reports' => ['reports.view', 'reports.export'],
+        'Discussions' => ['discussions.view', 'discussions.create', 'discussions.reply', 'discussions.report', 'discussions.moderate'],
+        'Academic Calendar' => ['calendar.view', 'calendar.manage'],
         'Roles' => ['roles.view', 'roles.create', 'roles.update', 'roles.delete'],
         'Permissions' => ['permissions.view', 'permissions.assign'],
         'Settings' => ['settings.view', 'settings.update'],

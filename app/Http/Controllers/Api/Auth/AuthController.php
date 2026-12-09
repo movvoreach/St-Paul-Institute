@@ -4,9 +4,12 @@ namespace App\Http\Controllers\Api\Auth;
 
 use App\Http\Controllers\Api\Profile\ProfileApiController;
 use App\Http\Controllers\Controller;
+use App\Models\AuditLog;
 use App\Models\Role;
+use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 
@@ -42,7 +45,14 @@ class AuthController extends Controller
             ]);
         }
 
-        $primaryRole = self::primaryRole($user);
+        // Archived or not-yet-approved accounts cannot sign in (checked only after the password,
+        // so this does not reveal which e-mail addresses exist).
+        if (! $user->isActiveAccount()) {
+            return response()->json([
+                'message' => $user->inactiveAccountMessage(),
+                'account_status' => $user->account_status,
+            ], 403);
+        }
 
         return response()->json(['token' => $user->createToken('auth_token')->plainTextToken] + ProfileApiController::payload($user));
     }
@@ -55,14 +65,32 @@ class AuthController extends Controller
             'password' => 'required|string|min:8|max:255|confirmed',
         ]);
 
-        $user = User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'password' => Hash::make($request->password),
-        ]);
+        // Administrators choose: open sign-up, sign-up that waits for approval, or no sign-up.
+        $mode = Setting::registrationMode();
+        abort_if($mode === 'closed', 403, 'ការចុះឈ្មោះបើកគណនីដោយខ្លួនឯងត្រូវបានបិទ។ សូមទាក់ទងការិយាល័យសិក្សា។ (Self-registration is closed. Please contact the academic office.)');
 
-        if ($studentRole = Role::where('slug', 'student')->first()) {
-            $user->roles()->syncWithoutDetaching([$studentRole->id]);
+        $user = DB::transaction(function () use ($request, $mode) {
+            $user = User::create([
+                'name' => $request->name,
+                'email' => strtolower($request->email),
+                'password' => Hash::make($request->password),
+            ]);
+            $user->forceFill(['account_status' => $mode === 'approval' ? User::ACCOUNT_PENDING : User::ACCOUNT_ACTIVE])->save();
+
+            if ($studentRole = Role::where('slug', 'student')->first()) {
+                $user->roles()->syncWithoutDetaching([$studentRole->id]);
+            }
+            AuditLog::record('user.registered', $user, "Self-registered {$user->email} ({$mode})", by: $user);
+
+            return $user;
+        });
+
+        if ($mode === 'approval') {
+            return response()->json([
+                'message' => 'បានចុះឈ្មោះ។ គណនីរបស់អ្នកកំពុងរង់ចាំការអនុម័តពីអ្នកគ្រប់គ្រង។ (Registered. Your account is waiting for administrator approval.)',
+                'status' => 'pending_approval',
+                'user' => $user->only(['id', 'name', 'email']),
+            ], 202);
         }
 
         return response()->json([

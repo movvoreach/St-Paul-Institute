@@ -161,7 +161,9 @@ class ApiSecurityAndTeachingTest extends TestCase
     public function test_self_enrolment_creates_a_unique_student_code(): void
     {
         $course = Course::where('visibility', '!=', 'private')->firstOrFail();
+        // A self-registered portal account: student role, no student record yet.
         $user = User::factory()->create();
+        $user->roles()->sync([\App\Models\Role::where('slug', 'student')->value('id')]);
         Sanctum::actingAs($user);
 
         $this->postJson("/api/courses/{$course->course_id}/enroll")->assertCreated();

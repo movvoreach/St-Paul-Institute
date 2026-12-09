@@ -502,7 +502,7 @@
             <select name="status" id="f_status" class="form-control">
                 <option value="">— ទាំងអស់ (All) —</option>
                 @foreach ($options['statuses'] as $st)
-                    <option value="{{ $st }}" @selected(($f['status'] ?? null) === $st)>{{ $st === 'active' ? 'សកម្ម (Active)' : \Illuminate\Support\Str::headline($st) }}</option>
+                    <option value="{{ $st }}" @selected(($f['status'] ?? null) === $st)>{{ ['active' => 'សកម្ម (Active)', 'inactive' => 'ផ្អាក (Inactive)', 'archived' => 'បណ្ណសារ (Archived)'][$st] ?? \Illuminate\Support\Str::headline($st) }}</option>
                 @endforeach
             </select>
         </div>
@@ -601,7 +601,9 @@
                             <td class="phone-cell"><i class="fas fa-phone-alt"></i>{{ $student->phone }}</td>
                             <td class="text-center"><span class="enroll-count" title="Course enrollments">{{ $student->enrollments_count }}</span></td>
                             <td>
-                                @if($student->status == 'active')
+                                @if($student->archived_at)
+                                    <span class="status-badge status-inactive" title="បានរក្សាទុកក្នុងបណ្ណសារ {{ $student->archived_at->format('d/m/Y') }}"><i class="fas fa-archive mr-1"></i>បណ្ណសារ</span>
+                                @elseif($student->status == 'active')
                                     <span class="status-badge status-active"><span class="dot"></span>សកម្ម</span>
                                 @else
                                     <span class="status-badge status-inactive"><span class="dot"></span>ផ្អាក</span>
@@ -623,13 +625,24 @@
                                     </a>
                                     @endperm
                                     @perm('students.delete')
-                                    <form action="{{ route('students.destroy', $student) }}" method="POST" class="d-inline" onsubmit="return confirm('តើអ្នកពិតជាចង់លុបមែនទេ?');">
+                                    @if ($student->archived_at)
+                                    <form action="{{ route('students.restore', $student) }}" method="POST" class="d-inline" onsubmit="return confirm('ស្ដារនិស្សិតនេះវិញ? គណនីចូលប្រើនឹងបើកវិញ។ (Restore this student?)');">
                                         @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn-icon-action btn-icon-delete" title="លុប">
-                                            <i class="fas fa-trash"></i>
+                                        <button type="submit" class="btn-icon-action btn-icon-edit" title="ស្ដារវិញ (Restore)" aria-label="Restore">
+                                            <i class="fas fa-undo"></i>
                                         </button>
                                     </form>
+                                    @else
+                                    <form action="{{ route('students.destroy', $student) }}" method="POST" class="d-inline" onsubmit="return confirm('រក្សាទុកនិស្សិតនេះក្នុងបណ្ណសារ?
+ប្រវត្តិសិក្សាទាំងអស់នៅដដែល ហើយអាចស្ដារវិញបាន។ គណនីចូលប្រើនឹងត្រូវបិទ។
+(Archive this student? Their history is kept.)');">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn-icon-action btn-icon-delete" title="រក្សាទុកក្នុងបណ្ណសារ (Archive)" aria-label="Archive">
+                                            <i class="fas fa-archive"></i>
+                                        </button>
+                                    </form>
+                                    @endif
                                     @endperm
                                 </div>
                             </td>

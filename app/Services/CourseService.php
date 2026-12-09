@@ -16,6 +16,45 @@ class CourseService
         return Course::with(['category', 'department', 'teachers', 'lessons'])->latest('course_id')->get();
     }
 
+    /**
+     * Academic records that tie a course to students. A course that has any of
+     * them is never deleted (only archived), so no history is lost.
+     *
+     * @return array<string,int> label => count, only the non-zero ones
+     */
+    public function historyCounts(Course $course): array
+    {
+        $id = $course->course_id;
+        $counts = [
+            'enrollments' => DB::table('enrollments')->where('course_id', $id)->count(),
+            'attendance records' => DB::table('attendances')->where('course_id', $id)->count(),
+            'homework' => DB::table('homeworks')->where('course_id', $id)->count(),
+            'quizzes' => DB::table('quizzes')->where('course_id', $id)->count(),
+            'lesson progress records' => DB::table('lesson_progress')->where('course_id', $id)->count(),
+            'discussion posts' => DB::table('discussion_posts')->where('course_id', $id)->count(),
+        ];
+
+        return array_filter($counts);
+    }
+
+    public function archive(Course $course, ?\App\Models\User $by = null): void
+    {
+        if ($course->isArchived()) {
+            return;
+        }
+        $course->forceFill(['archived_at' => now()])->save();
+        \App\Models\AuditLog::record('course.archived', $course, "Archived {$course->course_code} {$course->course_name}", by: $by);
+    }
+
+    public function restore(Course $course, ?\App\Models\User $by = null): void
+    {
+        if (! $course->isArchived()) {
+            return;
+        }
+        $course->forceFill(['archived_at' => null])->save();
+        \App\Models\AuditLog::record('course.restored', $course, "Restored {$course->course_code} {$course->course_name}", by: $by);
+    }
+
     /** Optional settings columns; only written when the caller sends them. */
     private const SETTINGS = [
         'course_type', 'requirements', 'outcomes', 'price', 'is_sequential', 'in_app_purchase',

@@ -37,7 +37,7 @@ Route::post('/reset-password', [PasswordResetController::class, 'reset'])->middl
 Route::get('courses', [CourseApiController::class, 'index'])->name('api.courses.index');
 Route::get('courses/{course}', [CourseApiController::class, 'show'])->name('api.courses.show');
 Route::get('courses/{course}/lessons', [ElearningApiController::class, 'lessons'])->name('api.courses.lessons');
-Route::get('lessons/{lesson}', [ElearningApiController::class, 'showLesson'])->name('api.lessons.show');
+Route::get('lessons/{lesson}', [ElearningApiController::class, 'showLesson'])->middleware('auth:sanctum')->name('api.lessons.show');
 Route::get('course-categories', [CourseCategoryApiController::class, 'index'])->name('api.course_categories.index');
 Route::get('events', [EventApiController::class, 'index'])->name('api.events.index');
 Route::get('events/{id}', [EventApiController::class, 'show'])->whereNumber('id')->name('api.events.show');

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Api\Media;
 
+use App\Http\Controllers\Concerns\ScopesCourseAccess;
 use App\Http\Controllers\Controller;
 use App\Models\MediaAsset;
 use Illuminate\Http\JsonResponse;
@@ -11,6 +12,19 @@ use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class MediaAssetApiController extends Controller
 {
+    use ScopesCourseAccess;
+
+    /** Campus media (no course) is public; course media follows the course's study rules. */
+    private function mayOpen(?\App\Models\User $user, MediaAsset $asset): bool
+    {
+        if (! $asset->course_id) {
+            return true;
+        }
+        $course = \App\Models\Course::find($asset->course_id);
+
+        return $course && $this->canStudyCourse($user, $course);
+    }
+
     private const PHOTO_MIMES = 'jpg,jpeg,png,webp,gif,heic';
     private const VIDEO_MIMES = 'mp4,mov,m4v,webm,avi,mkv,3gp';
     // 300 MB (value is in kilobytes)
@@ -44,7 +58,10 @@ class MediaAssetApiController extends Controller
             });
         }
 
-        $assets = $query->orderByDesc('is_featured')->latest()->get();
+        // Media attached to a course is listed only for people who may study that course.
+        $user = $request->user('sanctum');
+        $assets = $query->orderByDesc('is_featured')->latest()->get()
+            ->filter(fn (MediaAsset $a) => $this->mayOpen($user, $a))->values();
 
         return response()->json([
             'status' => 'success',
@@ -112,9 +129,10 @@ class MediaAssetApiController extends Controller
     /**
      * Display the specified media asset and increment its views count.
      */
-    public function show(int $id): JsonResponse
+    public function show(Request $request, int $id): JsonResponse
     {
         $asset = MediaAsset::findOrFail($id);
+        abort_unless($this->mayOpen($request->user('sanctum'), $asset), 404);
         $asset->increment('views_count');
 
         return response()->json([

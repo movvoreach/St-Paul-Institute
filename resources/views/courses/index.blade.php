@@ -1616,6 +1616,9 @@
                             >
                                 {{ $course->course_name }}
                             </h3>
+                            @if ($course->archived_at)
+                                <span class="badge badge-secondary" title="Archived {{ $course->archived_at->format('d/m/Y') }}"><i class="fas fa-archive mr-1" aria-hidden="true"></i>បណ្ណសារ (Archived)</span>
+                            @endif
 
 
                             {{-- Category / Department --}}
@@ -1843,7 +1846,19 @@
                                 </form>
                                 @endperm
 
-                                {{-- Delete --}}
+                                {{-- Archive / restore: keeps all history, closes the course for enrolment --}}
+                                @perm('courses.archive')
+                                <form action="{{ route($course->archived_at ? 'courses.restore' : 'courses.archive', $course) }}" method="POST" class="d-inline"
+                                    onsubmit="return confirm({{ $course->archived_at ? "'ស្ដារវគ្គសិក្សានេះវិញ? (Restore this course?)'" : "'រក្សាទុកវគ្គសិក្សានេះក្នុងបណ្ណសារ? វានឹងបាត់ពីកាតាឡុក ហើយបិទការចុះឈ្មោះ។ ប្រវត្តិសិក្សានៅដដែល។\n(Archive this course? History is kept.)'" }});">
+                                    @csrf
+                                    <button type="submit" class="btn btn-sm {{ $course->archived_at ? 'btn-outline-success' : 'btn-outline-secondary' }} course-action-icon"
+                                        title="{{ $course->archived_at ? 'ស្ដារវិញ (Restore)' : 'រក្សាទុកក្នុងបណ្ណសារ (Archive)' }}" aria-label="{{ $course->archived_at ? 'Restore course' : 'Archive course' }}">
+                                        <i class="fas {{ $course->archived_at ? 'fa-undo' : 'fa-archive' }}" aria-hidden="true"></i>
+                                    </button>
+                                </form>
+                                @endperm
+
+                                {{-- Delete (only for courses with no academic history; otherwise the server explains and suggests archiving) --}}
                                 @perm('courses.delete')
                                 <form
                                     action="{{ route('courses.destroy', $course) }}"

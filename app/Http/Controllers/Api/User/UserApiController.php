@@ -9,7 +9,6 @@ use App\Http\Requests\UpdateUserRequest;
 use App\Http\Resources\UserResource;
 use App\Models\User;
 use App\Services\UserService;
-use Illuminate\Database\QueryException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -49,16 +48,10 @@ class UserApiController extends Controller
         $this->guardSuperAdminTarget($request->user(), $user);
         abort_if($user->is($request->user()), 422, 'You cannot delete your own account.');
 
-        try {
-            $this->userService->delete($user);
-        } catch (QueryException) {
-            return response()->json([
-                'message' => 'User cannot be deleted because they are used by other records.',
-            ], 409);
-        }
+        $this->userService->archive($user, $request->user());
 
         return response()->json([
-            'message' => 'User deleted successfully.',
+            'message' => 'Account archived. It can no longer sign in; its records are kept.',
         ]);
     }
 }

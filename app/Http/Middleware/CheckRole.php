@@ -14,6 +14,16 @@ class CheckRole
 
         abort_if(! $user || ! $user->hasRole($roles), Response::HTTP_FORBIDDEN);
 
+        // A session that outlived an archive / pending state is closed here.
+        if (! $user->isActiveAccount()) {
+            if ($request->hasSession()) {
+                auth()->guard('web')->logout();
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+            }
+            abort(Response::HTTP_FORBIDDEN, $user->inactiveAccountMessage());
+        }
+
         return $next($request);
     }
 }

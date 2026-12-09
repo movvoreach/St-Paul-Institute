@@ -107,7 +107,50 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'archived_at' => 'datetime',
         ];
+    }
+
+    /** Account states. Only "active" accounts may sign in (web, API and existing tokens). */
+    public const ACCOUNT_ACTIVE = 'active';
+
+    public const ACCOUNT_PENDING = 'pending';
+
+    public const ACCOUNT_ARCHIVED = 'archived';
+
+    public function isActiveAccount(): bool
+    {
+        return ($this->account_status ?? self::ACCOUNT_ACTIVE) === self::ACCOUNT_ACTIVE;
+    }
+
+    /** Khmer + English message shown when a non-active account tries to sign in. */
+    public function inactiveAccountMessage(): string
+    {
+        return $this->account_status === self::ACCOUNT_PENDING
+            ? 'គណនីរបស់អ្នកកំពុងរង់ចាំការអនុម័តពីអ្នកគ្រប់គ្រង។ (Your account is waiting for administrator approval.)'
+            : 'គណនីនេះត្រូវបានបិទ។ សូមទាក់ទងការិយាល័យសិក្សា។ (This account has been deactivated. Please contact the academic office.)';
+    }
+
+    /** Stops every way back in: API tokens and saved web sessions. */
+    public function revokeAccess(): void
+    {
+        $this->tokens()->delete();
+        // A new remember token invalidates every "remember me" cookie.
+        $this->forceFill(['remember_token' => \Illuminate\Support\Str::random(60)])->saveQuietly();
+        if (\Illuminate\Support\Facades\Schema::hasTable('sessions')) {
+            \Illuminate\Support\Facades\DB::table('sessions')->where('user_id', $this->id)->delete();
+        }
+    }
+
+    public function archive(): void
+    {
+        $this->forceFill(['account_status' => self::ACCOUNT_ARCHIVED, 'archived_at' => now()])->save();
+        $this->revokeAccess();
+    }
+
+    public function activate(): void
+    {
+        $this->forceFill(['account_status' => self::ACCOUNT_ACTIVE, 'archived_at' => null])->save();
     }
 
     public function roles(): BelongsToMany

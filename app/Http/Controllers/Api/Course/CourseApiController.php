@@ -59,13 +59,14 @@ class CourseApiController extends Controller
     {
         abort_unless($this->canOpenCourse($request->user(), $course->course_id), 403, 'This is not one of your courses.');
 
-        try {
-            $this->courseService->delete($course);
-        } catch (QueryException) {
+        if ($history = $this->courseService->historyCounts($course)) {
             return response()->json([
-                'message' => 'Course cannot be deleted because it is used by other records.',
+                'message' => 'This course has academic history and cannot be deleted. Archive it instead.',
+                'history' => $history,
             ], 409);
         }
+
+        $this->courseService->delete($course);
 
         return response()->json([
             'message' => 'Course deleted successfully.',
@@ -74,18 +75,6 @@ class CourseApiController extends Controller
 
     private function canSee(Request $request, Course $course): bool
     {
-        $visibility = $course->visibility ?? 'public';
-        if ($visibility === 'public') {
-            return true;
-        }
-        $user = $request->user('sanctum');
-        if (! $user) {
-            return false;
-        }
-        if ($this->isStaff($user)) {
-            return true;
-        }
-
-        return $visibility === 'university_students' || $this->enrolledCourseIds($user)->contains($course->course_id);
+        return $this->canSeeCourse($request->user('sanctum'), $course);
     }
 }

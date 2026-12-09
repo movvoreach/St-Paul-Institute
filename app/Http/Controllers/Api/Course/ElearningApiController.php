@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\Course;
 
 use App\Models\LessonProgress;
+use App\Http\Controllers\Concerns\ScopesCourseAccess;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\ContentLessonResource;
 use App\Http\Resources\CourseResource;
@@ -16,25 +17,39 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 
 class ElearningApiController extends Controller
 {
+    use ScopesCourseAccess;
+
     /**
-     * Get all lessons for a specific course.
+     * A course's visible lessons. Anyone who may see the course gets the outline
+     * (titles, types, durations); only people who may study it get the content.
      */
-    public function lessons(Course $course): AnonymousResourceCollection
+    public function lessons(Request $request, Course $course): AnonymousResourceCollection
     {
+        $user = $request->user('sanctum');
+        abort_unless($this->canSeeCourse($user, $course), 404);
+        $full = $this->canStudyCourse($user, $course);
+
         $lessons = $course->lessons()
             ->where('visibility', 'visible')
             ->orderBy('module_number')
             ->orderBy('position')
             ->get();
 
-        return ContentLessonResource::collection($lessons);
+        return ContentLessonResource::collection($lessons->map(fn ($l) => $full ? $l : $l->setAttribute('outline_only', true)));
     }
 
     /**
-     * Get a single lesson's full details.
+     * One lesson's full content: signed-in students enrolled in the course,
+     * staff assigned to it, or admins. Hidden lessons are for staff only.
      */
-    public function showLesson(ContentLesson $lesson): ContentLessonResource
+    public function showLesson(Request $request, ContentLesson $lesson): ContentLessonResource
     {
+        $user = $request->user();
+        $course = $lesson->course;
+        abort_unless($course && $this->canSeeCourse($user, $course), 404);
+        abort_unless($this->canStudyCourse($user, $course), 403, 'Enrol in this course to open its lessons.');
+        abort_if($lesson->visibility !== 'visible' && ! $user->isStaff(), 404);
+
         return new ContentLessonResource($lesson->load(['course', 'courseModule']));
     }
 
@@ -175,9 +190,16 @@ class ElearningApiController extends Controller
             return response()->json(['message' => 'Unauthenticated'], 401);
         }
 
+        // Self-enrolment is for student accounts only: staff accounts must never be turned into students.
+        abort_if($user->isStaff() || ! $user->hasRole('student'), 403, 'Only student accounts can enrol themselves. Staff are assigned to courses by an administrator.');
+        abort_unless($this->canSeeCourse($user, $course), 404);
+        abort_if($course->isArchived(), 403, 'This course has been archived and is closed for enrolment.');
         abort_if($course->visibility === 'private', 403, 'This course is private. Ask your teacher to enrol you.');
 
-        $student = Student::where('email', $user->email)->first() ?? Student::create([
+        $existing = Student::where('email', $user->email)->first();
+        abort_if($existing?->isArchived(), 403, 'Your student record is archived. Please contact the academic office.');
+
+        $student = $existing ?? Student::create([
             'email' => $user->email,
             'student_code' => $this->nextStudentCode(),
             'first_name' => $user->name,
@@ -211,13 +233,7 @@ class ElearningApiController extends Controller
     {
         $user = $request->user();
         abort_unless($user, 401);
-        if ($user->hasRole(['super-admin', 'admin', 'instructor', 'teacher', 'course-manager'])) {
-            return;
-        }
-        $student = Student::where('email', $user->email)->first();
-        $enrolled = $student && Enrollment::where('student_id', $student->student_id)
-            ->where('course_id', $lesson->course_id)->exists();
-        abort_unless($enrolled, 403, 'Enrol in this course first.');
+        abort_unless($lesson->course && $this->canStudyCourse($user, $lesson->course), 403, 'Enrol in this course first.');
     }
 
     /** Next free STU-#### code (codes are unique, so never derive them from the user id). */

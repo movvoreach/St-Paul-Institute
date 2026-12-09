@@ -49,6 +49,23 @@
     @include('partials.lms.head', ['icon' => 'fa-user-graduate', 'title' => 'ព័ត៌មាននិស្សិត', 'subtitle' => $student->student_code.' · '.$name,
         'crumbs' => ['និស្សិត' => route('students.index'), $student->student_code => null]])
 
+    @if ($student->archived_at)
+        <div class="alert alert-warning d-flex flex-wrap align-items-center justify-content-between" role="status" style="border-radius:14px;gap:10px">
+            <div>
+                <i class="fas fa-archive mr-1"></i>
+                <b>និស្សិតនេះស្ថិតក្នុងបណ្ណសារ</b> តាំងពី {{ $student->archived_at->format('d/m/Y') }}{{ $student->archivedBy ? ' ដោយ '.$student->archivedBy->name : '' }}។
+                ប្រវត្តិសិក្សាទាំងអស់នៅដដែល ប៉ុន្តែគណនីចូលប្រើត្រូវបានបិទ។
+                <span class="lms-muted">(Archived — all academic history is kept; the login is closed.)</span>
+            </div>
+            @perm('students.delete')
+                <form method="POST" action="{{ route('students.restore', $student) }}" onsubmit="return confirm('ស្ដារនិស្សិតនេះវិញ? (Restore this student?)')">
+                    @csrf
+                    <button type="submit" class="btn-lms"><i class="fas fa-undo"></i> ស្ដារវិញ (Restore)</button>
+                </form>
+            @endperm
+        </div>
+    @endif
+
     {{-- Identity --}}
     <div class="lms-card">
         <div class="lms-card-body">

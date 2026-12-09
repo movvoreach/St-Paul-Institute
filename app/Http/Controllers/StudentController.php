@@ -52,7 +52,8 @@ class StudentController extends Controller
             'departments' => Department::orderBy('department_name')->get(['department_id', 'department_name', 'faculty_id']),
             'courses' => Course::query()->when($scope !== null, fn ($q) => $q->whereIn('course_id', $scope))
                 ->orderBy('course_code')->get(['course_id', 'course_code', 'course_name']),
-            'statuses' => Student::query()->whereNotNull('status')->distinct()->orderBy('status')->pluck('status'),
+            'statuses' => Student::query()->whereNotNull('status')->distinct()->orderBy('status')->pluck('status')
+                ->push('archived')->unique()->values(),
         ];
 
         return view('students.index', [
@@ -146,9 +147,20 @@ class StudentController extends Controller
         return redirect()->route('students.index')->with('success', "បានកែប្រែព័ត៌មាននិស្សិត {$student->student_code} ដោយជោគជ័យ។");
     }
 
-    public function destroy(Student $student): RedirectResponse
+    /** "Delete" archives: the student and all their academic history are kept. */
+    public function destroy(Request $request, Student $student): RedirectResponse
     {
-        $this->studentService->delete($student);
-        return redirect()->route('students.index')->with('success', 'Student deleted successfully.');
+        $this->studentService->archive($student, $request->user());
+
+        return redirect()->route('students.index')
+            ->with('success', "បានរក្សាទុកនិស្សិត {$student->student_code} ក្នុងបណ្ណសារ។ ប្រវត្តិសិក្សាទាំងអស់នៅដដែល ហើយអាចស្ដារវិញបាន។");
+    }
+
+    public function restore(Request $request, Student $student): RedirectResponse
+    {
+        $this->studentService->restore($student, $request->user());
+
+        return redirect()->route('students.show', $student)
+            ->with('success', "បានស្ដារនិស្សិត {$student->student_code} វិញ។ គណនីចូលប្រើអាចប្រើបានវិញ។");
     }
 }

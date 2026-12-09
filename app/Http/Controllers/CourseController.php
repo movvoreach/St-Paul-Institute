@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Controllers\Concerns\ScopesCourseAccess;
 use App\Http\Requests\StoreCourseRequest;
 use App\Http\Requests\UpdateCourseRequest;
+use App\Models\AuditLog;
 use App\Models\Course;
 use App\Models\CourseCategory;
 use App\Services\CourseService;
@@ -147,10 +148,37 @@ class CourseController extends Controller
     {
         abort_unless($this->canOpenCourse($request->user(), $course->course_id), 403);
 
+        // Never delete a course that students have history in: offer archiving instead.
+        if ($history = $this->courseService->historyCounts($course)) {
+            $list = collect($history)->map(fn ($n, $label) => "{$n} {$label}")->implode(', ');
+
+            return back()->withErrors([
+                'course' => "មិនអាចលុបវគ្គសិក្សា {$course->course_code} បានទេ ព្រោះមានប្រវត្តិសិក្សា ({$list})។ សូមប្រើ \"រក្សាទុកក្នុងបណ្ណសារ\" ជំនួសវិញ។ (This course has academic history; archive it instead.)",
+            ]);
+        }
+
         $this->courseService->delete($course);
+        AuditLog::record('course.deleted', null, "Deleted empty course {$course->course_code} {$course->course_name}", ['course_id' => $course->course_id]);
 
         return redirect()
             ->route('courses.index')
             ->with('success', 'បានលុបវគ្គសិក្សាដោយជោគជ័យ។');
+    }
+
+    /** Archive: hidden from the catalogue and closed for enrolment; all history kept. */
+    public function archive(Request $request, Course $course): RedirectResponse
+    {
+        abort_unless($this->canOpenCourse($request->user(), $course->course_id), 403);
+        $this->courseService->archive($course, $request->user());
+
+        return back()->with('success', "បានរក្សាទុកវគ្គសិក្សា {$course->course_code} ក្នុងបណ្ណសារ។ ប្រវត្តិសិក្សាទាំងអស់នៅដដែល។");
+    }
+
+    public function restore(Request $request, Course $course): RedirectResponse
+    {
+        abort_unless($this->canOpenCourse($request->user(), $course->course_id), 403);
+        $this->courseService->restore($course, $request->user());
+
+        return back()->with('success', "បានស្ដារវគ្គសិក្សា {$course->course_code} វិញ។");
     }
 }

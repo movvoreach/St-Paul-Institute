@@ -2,8 +2,11 @@
 
 namespace App\Services;
 
+use App\Models\AuditLog;
 use App\Models\Student;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\DB;
 
 class StudentService
 {
@@ -11,6 +14,7 @@ class StudentService
     public function getAll(?string $search = null, ?\Illuminate\Support\Collection $courseIds = null): Collection
     {
         return Student::search($search)
+            ->notArchived()
             ->when($courseIds !== null, fn ($q) => $q->whereIn('student_id',
                 \App\Models\Enrollment::whereIn('course_id', $courseIds)->select('student_id')))
             ->latest('student_id')
@@ -50,9 +54,40 @@ class StudentService
         ]);
     }
 
-    public function delete(Student $student): bool
+    /**
+     * Students are never deleted: archiving keeps every enrollment, attendance record,
+     * submission and result, and closes the linked student login.
+     */
+    public function archive(Student $student, ?User $by = null): void
     {
-        return $student->delete();
+        if ($student->isArchived()) {
+            return;
+        }
+
+        DB::transaction(function () use ($student, $by) {
+            $student->forceFill(['archived_at' => now(), 'archived_by' => $by?->id])->save();
+            $user = $student->email ? User::where('email', $student->email)->first() : null;
+            if ($user && ! $user->isStaff()) {
+                $user->archive();
+            }
+            AuditLog::record('student.archived', $student, "Archived {$student->student_code} {$student->full_name}", by: $by);
+        });
+    }
+
+    public function restore(Student $student, ?User $by = null): void
+    {
+        if (! $student->isArchived()) {
+            return;
+        }
+
+        DB::transaction(function () use ($student, $by) {
+            $student->forceFill(['archived_at' => null, 'archived_by' => null])->save();
+            $user = $student->email ? User::where('email', $student->email)->first() : null;
+            if ($user && $user->account_status === User::ACCOUNT_ARCHIVED) {
+                $user->activate();
+            }
+            AuditLog::record('student.restored', $student, "Restored {$student->student_code} {$student->full_name}", by: $by);
+        });
     }
 
     public function generateCode(): string

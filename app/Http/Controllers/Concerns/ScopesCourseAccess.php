@@ -14,10 +14,10 @@ use Illuminate\Support\Facades\DB;
 /**
  * Which courses a user may see or manage.
  *
- *  - Admins: every course.
- *  - Teachers / course managers: the courses they are assigned to (course_teacher)
- *    or have authored homework/quizzes for. A teacher with no courses yet may
- *    work with every course so a fresh account is not locked out.
+ *  - Admins and course managers: every course (same rule as CoursePolicy).
+ *  - Teachers: only the courses they are assigned to (course_teacher) or have
+ *    authored homework/quizzes for. A teacher with no course sees no course
+ *    until an admin assigns one.
  *  - Students: the courses they are enrolled in.
  */
 trait ScopesCourseAccess
@@ -62,10 +62,66 @@ trait ScopesCourseAccess
         return Enrollment::where('student_id', $student->student_id)->pluck('course_id')->unique()->values();
     }
 
-    /** Course ids a staff member manages (null = every course). */
+    /** Course ids of the student's enrollments that are not dropped. */
+    protected function activeEnrolledCourseIds(User $u): Collection
+    {
+        $student = Student::where('email', $u->email)->first();
+        if (! $student) {
+            return collect();
+        }
+
+        return Enrollment::where('student_id', $student->student_id)->where('status', '!=', 'dropped')
+            ->pluck('course_id')->map(fn ($id) => (int) $id)->unique()->values();
+    }
+
+    /**
+     * May this person see the course in the catalogue (title, outline)?
+     *  - public: everyone; university_students: any signed-in active account;
+     *  - private or archived: only staff who manage it, read-only staff, and its own students.
+     */
+    protected function canSeeCourse(?User $u, \App\Models\Course $course): bool
+    {
+        $visibility = $course->visibility ?? 'public';
+        if ($visibility === 'public' && ! $course->isArchived()) {
+            return true;
+        }
+        if (! $u || ! $u->isActiveAccount()) {
+            return false;
+        }
+        if ($visibility === 'university_students' && ! $course->isArchived()) {
+            return true;
+        }
+
+        return $this->canStudyCourse($u, $course);
+    }
+
+    /**
+     * May this person open the lessons' content (text, video, files)?
+     *  - admins / course managers: every course; teachers: their assigned courses;
+     *  - support / reviewers: read-only if they hold contents.view;
+     *  - students: courses they are enrolled in and have not dropped.
+     */
+    protected function canStudyCourse(?User $u, \App\Models\Course $course): bool
+    {
+        if (! $u || ! $u->isActiveAccount()) {
+            return false;
+        }
+        if ($this->isStaff($u)) {
+            $ids = $this->managedCourseIds($u);
+
+            return $ids === null || $ids->contains((int) $course->course_id);
+        }
+        if ($u->isStaff()) {
+            return $u->hasPermission('contents.view');
+        }
+
+        return $this->activeEnrolledCourseIds($u)->contains((int) $course->course_id);
+    }
+
+    /** Course ids a staff member manages (null = every course; empty = none yet). */
     protected function managedCourseIds(User $u): ?Collection
     {
-        if ($this->isAdmin($u)) {
+        if ($this->isAdmin($u) || $u->hasRole('course-manager')) {
             return null;
         }
 
@@ -77,9 +133,7 @@ trait ScopesCourseAccess
         $own = Homework::where('created_by', $u->id)->pluck('course_id')
             ->merge(Quiz::where('created_by', $u->id)->pluck('course_id'));
 
-        $all = $ids->merge($own)->map(fn ($id) => (int) $id)->unique()->values();
-
-        return $all->isEmpty() ? null : $all;
+        return $ids->merge($own)->map(fn ($id) => (int) $id)->unique()->values();
     }
 
     /**

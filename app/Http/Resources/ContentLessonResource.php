@@ -9,6 +9,21 @@ class ContentLessonResource extends JsonResource
 {
     public function toArray(Request $request): array
     {
+        $data = $this->fullArray();
+
+        // Catalogue outline for people who may not study the course: no content.
+        if ($this->resource->getAttribute('outline_only')) {
+            foreach (['body', 'content', 'videoUrl', 'video_url', 'metadata', 'max_score', 'passing_score'] as $key) {
+                $data[$key] = null;
+            }
+            $data['isLocked'] = true;
+        }
+
+        return $data;
+    }
+
+    private function fullArray(): array
+    {
         return [
             'id' => $this->content_lesson_id,
             'content_lesson_id' => $this->content_lesson_id,

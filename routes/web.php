@@ -26,8 +26,6 @@ Route::get('login', [AuthController::class, 'showLoginForm'])->name('login');
 Route::post('login', [AuthController::class, 'login'])->name('login.post');
 Route::post('logout', [AuthController::class, 'logout'])->name('logout');
 
-Route::get('courses', [CourseController::class, 'index'])->name('courses.index');
-
 /*
  * Web admin (staff only). Every page checks the same permission slugs the API uses,
  * and the sidebar shows a link only when the user holds that permission.
@@ -78,6 +76,10 @@ Route::middleware(['auth', 'role:'.implode(',', App\Models\User::STAFF_ROLES)])-
     Route::get('lessons/create', [ContentLessonController::class, 'create'])->name('lessons.create')->middleware('permission:contents.create');
     Route::post('lessons', [ContentLessonController::class, 'storeContent'])->name('lessons.store')->middleware('permission:contents.create');
     Route::post('modules/{module}/lessons', [ContentLessonController::class, 'store'])->name('modules.lessons.store')->middleware('permission:contents.create');
+    // Admin course management is staff-only; the public catalogue is the student website (/api/courses).
+    Route::get('courses', [CourseController::class, 'index'])->name('courses.index')->middleware('permission:courses.view');
+    Route::post('courses/{course}/archive', [CourseController::class, 'archive'])->name('courses.archive')->middleware('permission:courses.archive');
+    Route::post('courses/{course}/restore', [CourseController::class, 'restore'])->name('courses.restore')->middleware('permission:courses.archive');
     Route::resource('courses', CourseController::class)->except(['index', 'show'])
         ->middlewareFor(['create', 'store'], 'permission:courses.create')
         ->middlewareFor(['edit', 'update'], 'permission:courses.update')
@@ -86,6 +88,7 @@ Route::middleware(['auth', 'role:'.implode(',', App\Models\User::STAFF_ROLES)])-
     // People
     $resource('teachers', TeacherController::class, 'instructors');
     $resource('students', StudentController::class, 'students');
+    Route::post('students/{student}/restore', [StudentController::class, 'restore'])->whereNumber('student')->name('students.restore')->middleware('permission:students.delete');
     Route::get('students/{student}', [StudentController::class, 'show'])->whereNumber('student')->name('students.show')->middleware('permission:students.view');
     // Official academic transcripts (single, selected, or everyone matching the Students filters).
     Route::get('students/{student}/transcript', [App\Http\Controllers\TranscriptController::class, 'show'])->whereNumber('student')->name('students.transcript')->middleware('permission:transcripts.print');
@@ -93,6 +96,8 @@ Route::middleware(['auth', 'role:'.implode(',', App\Models\User::STAFF_ROLES)])-
     Route::post('enrollments/class', [App\Http\Controllers\EnrollmentController::class, 'storeClass'])->name('enrollments.store_class')->middleware('permission:enrollments.create');
     $resource('enrollments', App\Http\Controllers\EnrollmentController::class, 'enrollments');
     $resource('users', UserController::class, 'users');
+    Route::post('users/{user}/restore', [UserController::class, 'restore'])->name('users.restore')->middleware('permission:users.restore,users.delete');
+    Route::post('users/{user}/approve', [UserController::class, 'approve'])->name('users.approve')->middleware('permission:users.update');
 
     Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('roles', [RoleManagementController::class, 'index'])->name('roles.index')->middleware('permission:roles.view');

@@ -402,6 +402,16 @@
             បញ្ជីអ្នកប្រើប្រាស់
             <span class="count-pill">{{ $users->count() }}</span>
         </h3>
+        <nav class="ml-3 d-flex flex-wrap" style="gap:6px" aria-label="Account status filter">
+            @foreach (['' => 'ទាំងអស់ (All)', 'active' => 'សកម្ម (Active)', 'pending' => 'រង់ចាំអនុម័ត (Pending)', 'archived' => 'បានបិទ (Archived)'] as $value => $label)
+                <a href="{{ route('users.index', array_filter(['account' => $value])) }}"
+                   class="btn btn-sm {{ ($account ?? '') === $value ? 'btn-primary' : 'btn-outline-secondary' }}"
+                   @if (($account ?? '') === $value) aria-current="page" @endif>
+                    {{ $label }}
+                    @if ($value !== '')<span class="badge badge-light ml-1">{{ $accountCounts[$value] ?? 0 }}</span>@endif
+                </a>
+            @endforeach
+        </nav>
         @perm('users.create')
         <a href="{{ route('users.create') }}" class="btn btn-add-user ml-auto">
             <i class="fas fa-plus mr-1"></i>
@@ -436,7 +446,13 @@
                                     </div>
                                 </div>
                             </td>
-                            <td class="email-cell"><i class="fas fa-envelope"></i>{{ $user->email }}</td>
+                            <td class="email-cell"><i class="fas fa-envelope"></i>{{ $user->email }}
+                                @if ($user->account_status === 'pending')
+                                    <span class="badge badge-warning ml-1" title="Waiting for approval">រង់ចាំអនុម័ត</span>
+                                @elseif ($user->account_status === 'archived')
+                                    <span class="badge badge-secondary ml-1" title="Archived — cannot sign in">បានបិទ</span>
+                                @endif
+                            </td>
                             <td class="date-cell">{{ $user->created_at?->format('Y-m-d') }}</td>
                             <td>
                                 <div class="actions-cell justify-content-center">
@@ -452,14 +468,35 @@
                                         <i class="fas fa-edit"></i>
                                     </a>
                                     @endperm
+                                    @if ($user->account_status === 'pending')
+                                        @perm('users.update')
+                                        <form action="{{ route('users.approve', $user) }}" method="POST" class="d-inline" onsubmit="return confirm('អនុម័តគណនីនេះ? (Approve this account?)');">
+                                            @csrf
+                                            <button type="submit" class="btn-icon-action btn-icon-edit" title="អនុម័ត (Approve)" aria-label="Approve account">
+                                                <i class="fas fa-user-check"></i>
+                                            </button>
+                                        </form>
+                                        @endperm
+                                    @endif
                                     @perm('users.delete')
-                                    <form action="{{ route('users.destroy', $user) }}" method="POST" class="d-inline" onsubmit="return confirm('តើអ្នកពិតជាចង់លុបមែនទេ?');">
+                                    @if ($user->account_status === 'archived')
+                                    <form action="{{ route('users.restore', $user) }}" method="POST" class="d-inline" onsubmit="return confirm('បើកគណនីនេះវិញ? (Restore this account?)');">
                                         @csrf
-                                        @method('DELETE')
-                                        <button type="submit" class="btn-icon-action btn-icon-delete" title="លុប">
-                                            <i class="fas fa-trash"></i>
+                                        <button type="submit" class="btn-icon-action btn-icon-edit" title="បើកវិញ (Restore)" aria-label="Restore account">
+                                            <i class="fas fa-undo"></i>
                                         </button>
                                     </form>
+                                    @elseif (! $user->is(auth()->user()))
+                                    <form action="{{ route('users.destroy', $user) }}" method="POST" class="d-inline" onsubmit="return confirm('បិទគណនីនេះ?
+អ្នកប្រើនឹងមិនអាចចូលបានទៀតទេ ប៉ុន្តែទិន្នន័យទាំងអស់នៅដដែល។
+(Archive this account? Its records are kept.)');">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit" class="btn-icon-action btn-icon-delete" title="{{ $user->account_status === 'pending' ? 'បដិសេធ (Reject)' : 'បិទគណនី (Archive)' }}" aria-label="Archive account">
+                                            <i class="fas {{ $user->account_status === 'pending' ? 'fa-user-times' : 'fa-archive' }}"></i>
+                                        </button>
+                                    </form>
+                                    @endif
                                     @endperm
                                 </div>
                             </td>

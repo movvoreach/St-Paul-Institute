@@ -73,8 +73,14 @@ final class StudentFilters
             });
         }
 
-        if (isset($f['status'])) {
-            $query->where('status', $f['status']);
+        // Archived students are left out unless asked for ("archived" is a pseudo status).
+        if (($f['status'] ?? null) === 'archived') {
+            $query->whereNotNull('archived_at');
+        } else {
+            $query->whereNull('archived_at');
+            if (isset($f['status'])) {
+                $query->where('status', $f['status']);
+            }
         }
         if (isset($f['q'])) {
             $query->search($f['q']);
