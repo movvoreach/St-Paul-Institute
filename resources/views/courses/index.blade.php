@@ -87,7 +87,7 @@
     $courseSummary = [
         ['icon' => 'fa-book', 'tint' => 'is-blue', 'value' => $courses->count(), 'label' => 'វគ្គសិក្សាសរុប'],
         ['icon' => 'fa-user-graduate', 'tint' => 'is-sky', 'value' => $courses->sum(fn ($c) => $courseEnrollmentCount($c)), 'label' => 'ការចុះឈ្មោះសិស្ស'],
-        ['icon' => 'fa-play-circle', 'tint' => 'is-indigo', 'value' => $courses->sum(fn ($c) => $c->lessons->count()), 'label' => 'មេរៀនសរុប'],
+        ['icon' => 'fa-play-circle', 'tint' => 'is-indigo', 'value' => $courses->sum(fn ($c) => $c->lessons_count ?? $c->lessons->count()), 'label' => 'មេរៀនសរុប'],
         ['icon' => 'fa-user-slash', 'tint' => 'is-amber', 'value' => $courses->filter(fn ($c) => $courseTeacherNames($c)->isEmpty())->count(), 'label' => 'មិនទាន់មានគ្រូ'],
     ];
 
@@ -1540,7 +1540,7 @@
 
                     $enrollments = $courseEnrollmentCount($course);
 
-                    $lessonTotal = $course->lessons->count();
+                    $lessonTotal = $course->lessons_count ?? $course->lessons->count();
 
                     $courseStatusStyle = $courseStatus($course->visibility);
 

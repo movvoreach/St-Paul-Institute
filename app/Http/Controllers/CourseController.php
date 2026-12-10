@@ -37,10 +37,10 @@ class CourseController extends Controller
         $user = $request->user();
         $scope = $this->scopedCourseIds($user);
 
-        $courses = $this->courseService->getAll();
-        if ($scope !== null) {
-            $courses = $courses->whereIn('course_id', $scope)->values();
-        }
+        // Lesson counts only (not every lesson row), and the teacher scope applied in SQL.
+        $courses = Course::with(['category', 'department', 'teachers'])->withCount('lessons')
+            ->when($scope !== null, fn ($q) => $q->whereIn('course_id', $scope))
+            ->latest('course_id')->get();
         $approvalCounts = $courses->whereNull('archived_at')->countBy(fn ($c) => $c->approval_status ?? 'approved');
         $approval = $request->query('approval');
         if (isset(Course::APPROVAL_STATUSES[$approval])) {
@@ -51,7 +51,7 @@ class CourseController extends Controller
         $teachers = Teacher::all();
         $canAssignTeacher = $this->canAssignTeachers($user);
         $canEnroll = (bool) $user?->hasPermission('enrollments.create');
-        $students = $canEnroll ? Student::all() : collect();
+        $students = $canEnroll ? Student::notArchived()->orderBy('first_name')->get(['student_id', 'student_code', 'first_name', 'last_name', 'first_name_latin', 'last_name_latin']) : collect();
 
         $enrolledStudentsMap = Enrollment::select('course_id', 'student_id')
             ->whereIn('course_id', $courses->pluck('course_id'))

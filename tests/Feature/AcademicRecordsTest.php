@@ -34,13 +34,13 @@ class AcademicRecordsTest extends TestCase
 
     private function student(string $code, array $extra = []): Student
     {
-        return Student::create(['student_code' => $code, 'first_name' => 'សុខ', 'email' => strtolower($code).'@example.test', 'status' => 'active'] + $extra);
+        return Student::create($extra + ['student_code' => $code, 'first_name' => 'សុខ', 'email' => strtolower($code).'@example.test', 'status' => 'active']);
     }
 
     private function enroll(Student $s, Course $c, array $extra = []): Enrollment
     {
-        return Enrollment::create(['student_id' => $s->student_id, 'course_id' => $c->course_id,
-            'enrollment_date' => now()->subMonth()->toDateString(), 'status' => 'studying'] + $extra);
+        return Enrollment::create($extra + ['student_id' => $s->student_id, 'course_id' => $c->course_id,
+            'enrollment_date' => now()->subMonth()->toDateString(), 'status' => 'studying']);
     }
 
     // ---------- Final results ----------
@@ -108,6 +108,31 @@ class AcademicRecordsTest extends TestCase
         $this->assertEquals(2.5, $course->refresh()->effectiveCredits());
     }
 
+    public function test_student_portal_shows_own_saved_results_and_cgpa(): void
+    {
+        $course = Course::firstOrFail();
+        $course->update(['credits' => 3]);
+        $user = User::factory()->create();
+        $s = $this->student('STU-R9', ['email' => $user->email, 'year_level' => 2]);
+        $this->enroll($s, $course);
+        Attendance::create(['course_id' => $course->course_id, 'student_id' => $s->student_id, 'attended_on' => now()->toDateString(), 'status' => 'present']);
+        $this->actingAs($this->admin)->post(route('scores.finalize', $course));
+
+        \Laravel\Sanctum\Sanctum::actingAs($user);
+        $data = $this->getJson('/api/my/results')->assertOk()->json('data');
+        $this->assertSame('STU-R9', $data['student']['code']);
+        $this->assertSame(2, (int) $data['student']['year_level']);
+        $this->assertEquals(4.0, $data['summary']['cgpa']);
+        $this->assertEquals(3, $data['summary']['credits_earned']);
+        $row = $data['terms'][0]['courses'][0];
+        $this->assertTrue($row['finalized']);
+        $this->assertSame('A', $row['letter']);
+
+        // Someone without a student record gets an empty answer, not someone else's data.
+        \Laravel\Sanctum\Sanctum::actingAs(User::factory()->create());
+        $this->getJson('/api/my/results')->assertOk()->assertJsonPath('data', null);
+    }
+
     // ---------- Promotion ----------
 
     public function test_promotion_moves_selected_students_and_keeps_history(): void
@@ -154,7 +179,7 @@ class AcademicRecordsTest extends TestCase
         $e = $this->enroll($this->student('STU-T1'), Course::firstOrFail(), ['enrollment_date' => '2030-11-05']);
 
         // Viewing the review page changes nothing; it only suggests.
-        $this->actingAs($this->admin)->get(route('enrollments.terms'))->assertOk()->assertSee('STU-T1')->assertSee('2030-2031 · Semester 1');
+        $this->actingAs($this->admin)->get(route('enrollments.terms'))->assertOk()->assertSee('STU-T1')->assertSee('<i class="fas fa-lightbulb"></i> 2030-2031 · Semester 1', false);
         $this->assertNull($e->refresh()->semester_id);
 
         $this->post(route('enrollments.terms.assign'), ['enrollment_ids' => [$e->enrollment_id], 'semester_id' => $sem->semester_id, 'note' => 'Paper register'])

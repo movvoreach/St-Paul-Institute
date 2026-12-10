@@ -98,7 +98,11 @@ class DashboardController extends Controller
             ? $this->studentsIn($courseIds)
             : Student::latest()->take(5)->get();
 
+        // Teacher workspace: my courses, grading queue, at-risk students, deadlines.
+        $workspace = $scoped ? app(\App\Services\TeacherDashboardService::class)->build($courseIds) : null;
+
         return view('dashboard.dashboard', compact(
+            'workspace',
             'dashRole',
             'scoped',
             'totalCourses',

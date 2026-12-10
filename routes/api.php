@@ -135,6 +135,9 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('lessons/{lesson}/start', [ElearningApiController::class, 'startLesson'])->name('api.lessons.start');
     Route::post('lessons/{lesson}/complete', [ElearningApiController::class, 'completeLesson'])->name('api.lessons.complete');
 
+    // My academic results: GPA / CGPA / credits per semester (same rules as the transcript)
+    Route::get('my/results', [App\Http\Controllers\Api\Student\MyResultsApiController::class, 'index'])->name('api.my.results');
+
     // Course completion records (web portal certificates)
     Route::get('certificates', [CertificateApiController::class, 'index'])->name('api.certificates.index');
     Route::get('certificates/{id}', [CertificateApiController::class, 'show'])->whereNumber('id')->name('api.certificates.show');

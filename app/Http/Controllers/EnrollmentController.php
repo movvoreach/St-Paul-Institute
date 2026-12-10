@@ -25,10 +25,30 @@ class EnrollmentController extends Controller
         $scope = $this->scopedCourseIds($request->user());
         $inScope = fn ($q) => $scope === null ? $q : $q->whereIn('course_id', $scope);
 
-        $enrollments = $inScope(Enrollment::with(['student', 'course']))->latest('enrollment_date')->get();
-        $courses = $inScope(Course::query())->orderBy('course_name')->get();
+        $filters = $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
+            'course_id' => ['nullable', 'integer'],
+            'status' => ['nullable', 'in:studying,completed,dropped'],
+            'semester_id' => ['nullable', 'integer'],
+            'term' => ['nullable', 'in:missing'],
+        ]);
+
+        // Server-side pagination + filters (the list grows with every student x course).
+        $enrollments = $inScope(Enrollment::with(['student:student_id,student_code,first_name,last_name,first_name_latin,last_name_latin', 'course:course_id,course_code,course_name', 'academicYear:academic_year_id,year_name', 'semester:semester_id,semester_name']))
+            ->when($filters['q'] ?? null, fn ($q, $term) => $q->whereHas('student', fn ($s) => $s->where('student_code', 'like', "%{$term}%")
+                ->orWhere('first_name', 'like', "%{$term}%")->orWhere('last_name', 'like', "%{$term}%")
+                ->orWhere('first_name_latin', 'like', "%{$term}%")->orWhere('last_name_latin', 'like', "%{$term}%")))
+            ->when($filters['course_id'] ?? null, fn ($q, $id) => $q->where('course_id', $id))
+            ->when($filters['status'] ?? null, fn ($q, $st) => $q->where('status', $st))
+            ->when($filters['semester_id'] ?? null, fn ($q, $id) => $q->where('semester_id', $id))
+            ->when(($filters['term'] ?? null) === 'missing', fn ($q) => $q->where(fn ($w) => $w->whereNull('academic_year_id')->orWhereNull('semester_id')))
+            ->latest('enrollment_date')->orderByDesc('enrollment_id')
+            ->paginate(25)->withQueryString();
+        $statusCounts = $inScope(Enrollment::query())->toBase()->selectRaw('status, count(*) as n')->groupBy('status')->pluck('n', 'status');
+        $semesters = \App\Models\Semester::with('academicYear:academic_year_id,year_name')->orderByDesc('start_date')->get();
+        $courses = $inScope(Course::query())->orderBy('course_name')->get(['course_id', 'course_code', 'course_name']);
         // Name and code only: enough to pick a student to enroll.
-        $students = Student::orderBy('first_name')->get(['student_id', 'student_code', 'first_name', 'last_name']);
+        $students = Student::notArchived()->orderBy('first_name')->get(['student_id', 'student_code', 'first_name', 'last_name']);
         $classRooms = DB::table('class_rooms')->orderBy('room_code')->get(['class_room_id', 'room_code', 'room_name']);
 
         $enrolledStudentsMap = $inScope(Enrollment::select('course_id', 'student_id'))
@@ -38,7 +58,7 @@ class EnrollmentController extends Controller
 
         $needsTermReview = $scope === null ? app(EnrollmentTermService::class)->needsReview()->count() : 0;
 
-        return view('enrollments.index', compact('enrollments', 'students', 'courses', 'classRooms', 'enrolledStudentsMap', 'needsTermReview'));
+        return view('enrollments.index', compact('enrollments', 'students', 'courses', 'classRooms', 'enrolledStudentsMap', 'needsTermReview', 'filters', 'statusCounts', 'semesters'));
     }
 
     public function create()
@@ -136,9 +156,45 @@ class EnrollmentController extends Controller
     {
         abort_unless($this->canOpenCourse($request->user(), (int) $enrollment->course_id), 403);
 
+        // Academic history is never deleted: such an enrollment can only be marked as dropped.
+        if ($history = $this->historyOf($enrollment)) {
+            return back()->withErrors(['enrollment' => 'មិនអាចលុបបានទេ ព្រោះមានប្រវត្តិសិក្សា ('.implode(', ', $history).')។ សូមប្ដូរស្ថានភាពទៅ «បោះបង់» ជំនួសវិញ។ (Has academic history; mark it as dropped instead.)']);
+        }
+        \App\Models\AuditLog::record('enrollment.deleted', $enrollment, "Deleted enrollment #{$enrollment->enrollment_id} (no academic history)", $enrollment->only(['student_id', 'course_id', 'enrollment_date', 'status']), null, $request->user());
         $enrollment->delete();
 
         return back()->with('success', 'បានលុបការចុះឈ្មោះ។');
+    }
+
+    /** Labels of the academic records tied to this enrollment (empty = safe to delete). */
+    private function historyOf(Enrollment $e): array
+    {
+        $history = [];
+        if ($e->status === 'completed') {
+            $history[] = 'completed';
+        }
+        if ($e->isFinalized()) {
+            $history[] = 'final result';
+        }
+        if (DB::table('attendances')->where('course_id', $e->course_id)->where('student_id', $e->student_id)->exists()) {
+            $history[] = 'attendance';
+        }
+        if (DB::table('certificates')->where('enrollment_id', $e->enrollment_id)->exists()) {
+            $history[] = 'certificate';
+        }
+        $userId = $e->student?->email ? \App\Models\User::where('email', $e->student->email)->value('id') : null;
+        if ($userId) {
+            if (DB::table('homework_submissions')->join('homeworks', 'homeworks.id', '=', 'homework_submissions.homework_id')
+                ->where('homeworks.course_id', $e->course_id)->where('homework_submissions.user_id', $userId)->exists()) {
+                $history[] = 'homework';
+            }
+            if (DB::table('quiz_attempts')->join('quizzes', 'quizzes.id', '=', 'quiz_attempts.quiz_id')
+                ->where('quizzes.course_id', $e->course_id)->where('quiz_attempts.user_id', $userId)->exists()) {
+                $history[] = 'quiz attempts';
+            }
+        }
+
+        return $history;
     }
 
     /** Students can only join an approved course that is not archived. */

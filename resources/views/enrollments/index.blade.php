@@ -238,6 +238,20 @@
 </style>
 @endpush
 
+@push('styles')
+<style>
+    .enr-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .enr-chips a { padding: 6px 14px; border-radius: 99px; border: 1px solid #e5e7eb; color: #475569; font-weight: 600; font-size: 13.5px; text-decoration: none; background: #fff; }
+    .enr-chips a span { opacity: .7; margin-left: 3px; }
+    .enr-chips a.active { background: #0568a0; border-color: #0568a0; color: #fff; }
+    .enr-filter { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .enr-filter .form-control { width: auto; min-width: 190px; flex: 1 1 190px; height: 40px; }
+    .enr-check { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-weight: 600; color: #475569; font-size: 13.5px; }
+    .enr-status { width: auto; display: inline-block; font-weight: 600; border-radius: 99px; }
+    .enr-status.studying { color: #0568a0; } .enr-status.completed { color: #15803d; } .enr-status.dropped { color: #b91c1c; }
+</style>
+@endpush
+
 @section('content')
 <section class="content-header px-0">
     <div class="container-fluid px-0">
@@ -287,42 +301,83 @@
         @endperm
     </div>
     <div class="card-body">
+        @php
+            $statusLabels = ['studying' => 'កំពុងសិក្សា', 'completed' => 'បញ្ចប់', 'dropped' => 'បោះបង់'];
+            $chipUrl = fn ($st) => route('enrollments.index', array_filter(['status' => $st] + \Illuminate\Support\Arr::except($filters, ['status', 'page'])));
+        @endphp
+        <div class="enr-chips mb-3">
+            <a href="{{ $chipUrl(null) }}" class="{{ empty($filters['status']) ? 'active' : '' }}">ទាំងអស់ <span>{{ $statusCounts->sum() }}</span></a>
+            @foreach ($statusLabels as $st => $label)
+                <a href="{{ $chipUrl($st) }}" class="{{ ($filters['status'] ?? null) === $st ? 'active' : '' }}">{{ $label }} <span>{{ $statusCounts[$st] ?? 0 }}</span></a>
+            @endforeach
+        </div>
+        <form method="GET" class="enr-filter mb-3">
+            @if (! empty($filters['status']))<input type="hidden" name="status" value="{{ $filters['status'] }}">@endif
+            <input type="search" name="q" class="form-control" value="{{ $filters['q'] ?? '' }}" placeholder="ស្វែងរកឈ្មោះ ឬអត្តលេខនិស្សិត…" aria-label="Search student">
+            <select name="course_id" class="form-control" aria-label="Course">
+                <option value="">វគ្គសិក្សាទាំងអស់</option>
+                @foreach ($courses as $c)<option value="{{ $c->course_id }}" @selected(($filters['course_id'] ?? null) == $c->course_id)>{{ $c->course_code }} — {{ $c->course_name }}</option>@endforeach
+            </select>
+            <select name="semester_id" class="form-control" aria-label="Semester">
+                <option value="">ឆមាសទាំងអស់</option>
+                @foreach ($semesters as $sem)<option value="{{ $sem->semester_id }}" @selected(($filters['semester_id'] ?? null) == $sem->semester_id)>{{ $sem->label }}</option>@endforeach
+            </select>
+            <label class="enr-check"><input type="checkbox" name="term" value="missing" @checked(($filters['term'] ?? null) === 'missing')> ខ្វះឆ្នាំ/ឆមាស</label>
+            <button class="btn btn-premium-primary text-white"><i class="fas fa-search"></i></button>
+            @if (array_filter($filters))<a href="{{ route('enrollments.index') }}" class="btn btn-light">សម្អាត</a>@endif
+        </form>
+        @error('enrollment')<div class="alert alert-danger">{{ $message }}</div>@enderror
         <div class="table-responsive">
-            <table class="table table-premium datatable">
+            <table class="table table-premium">
                 <thead>
                     <tr>
                         <th>ល.រ</th>
                         <th>និស្សិត</th>
                         <th>វគ្គសិក្សា</th>
+                        <th>ឆ្នាំ / ឆមាស</th>
                         <th>កាលបរិច្ឆេទចុះឈ្មោះ</th>
                         <th>ស្ថានភាព</th>
                         <th>សកម្មភាព</th>
                     </tr>
                 </thead>
                 <tbody>
-                    @foreach ($enrollments as $enrollment)
+                    @forelse ($enrollments as $enrollment)
                         <tr>
-                            <td>{{ $loop->iteration }}</td>
-                            <td>{{ $enrollment->student ? $enrollment->student->first_name . ' ' . $enrollment->student->last_name : 'N/A' }}</td>
-                            <td>{{ $enrollment->course ? $enrollment->course->course_name : 'N/A' }}</td>
-                            <td>{{ $enrollment->enrollment_date }}</td>
+                            <td>{{ $enrollments->firstItem() + $loop->index }}</td>
                             <td>
-                                @if($enrollment->status == 'studying')
-                                    <span class="badge-pill-premium badge-pill-studying">កំពុងសិក្សា</span>
-                                @elseif($enrollment->status == 'completed')
-                                    <span class="badge-pill-premium badge-pill-completed">បញ្ចប់</span>
+                                @if ($enrollment->student)
+                                    <span class="text-muted small">{{ $enrollment->student->student_code }}</span><br>
+                                    {{ trim($enrollment->student->first_name . ' ' . $enrollment->student->last_name) }}
+                                @else N/A @endif
+                            </td>
+                            <td>{{ $enrollment->course ? $enrollment->course->course_name : 'N/A' }}</td>
+                            <td>
+                                @if ($enrollment->academicYear && $enrollment->semester)
+                                    {{ $enrollment->academicYear->year_name }} · {{ $enrollment->semester->semester_name }}
                                 @else
-                                    <span class="badge-pill-premium badge-pill-dropped">{{ $enrollment->status }}</span>
+                                    <span class="badge badge-warning">ត្រូវពិនិត្យ</span>
+                                @endif
+                            </td>
+                            <td>{{ $enrollment->enrollment_date ? \Illuminate\Support\Carbon::parse($enrollment->enrollment_date)->format('d/m/Y') : '—' }}</td>
+                            <td>
+                                @if ($enrollment->isFinalized())
+                                    <span class="badge-pill-premium badge-pill-completed" title="លទ្ធផលផ្លូវការ">{{ $statusLabels[$enrollment->status] ?? $enrollment->status }} · {{ $enrollment->final_letter }}</span>
+                                @else
+                                    @perm('enrollments.update')
+                                    <form action="{{ route('enrollments.update', $enrollment) }}" method="POST" class="d-inline">
+                                        @csrf @method('PUT')
+                                        <select name="status" class="form-control form-control-sm enr-status {{ $enrollment->status }}" onchange="this.form.submit()" aria-label="Status">
+                                            @foreach ($statusLabels as $st => $label)<option value="{{ $st }}" @selected($enrollment->status === $st)>{{ $label }}</option>@endforeach
+                                        </select>
+                                    </form>
+                                    @else
+                                    <span class="badge-pill-premium badge-pill-{{ $enrollment->status }}">{{ $statusLabels[$enrollment->status] ?? $enrollment->status }}</span>
+                                    @endperm
                                 @endif
                             </td>
                             <td>
-                                @perm('enrollments.update')
-                                <a href="{{ route('enrollments.edit', $enrollment) }}" class="action-btn-premium action-edit-premium" title="កែប្រែ">
-                                    <i class="fas fa-edit"></i>
-                                </a>
-                                @endperm
                                 @perm('enrollments.delete')
-                                <form action="{{ route('enrollments.destroy', $enrollment) }}" method="POST" class="d-inline" onsubmit="return confirm('តើអ្នកពិតជាចង់លុបមែនទេ?');">
+                                <form action="{{ route('enrollments.destroy', $enrollment) }}" method="POST" class="d-inline" onsubmit="return confirm('តើអ្នកពិតជាចង់លុបមែនទេ? (ការចុះឈ្មោះដែលមានប្រវត្តិសិក្សា មិនអាចលុបបានទេ)');">
                                     @csrf
                                     @method('DELETE')
                                     <button type="submit" class="action-btn-premium action-delete-premium" title="លុប">
@@ -332,9 +387,15 @@
                                 @endperm
                             </td>
                         </tr>
-                    @endforeach
+                    @empty
+                        <tr><td colspan="7" class="text-center text-muted py-4"><i class="fas fa-inbox mr-1"></i> រកមិនឃើញការចុះឈ្មោះ។</td></tr>
+                    @endforelse
                 </tbody>
             </table>
+        </div>
+        <div class="d-flex justify-content-between align-items-center flex-wrap mt-3" style="gap:10px">
+            <span class="text-muted small">បង្ហាញ {{ $enrollments->firstItem() ?? 0 }}–{{ $enrollments->lastItem() ?? 0 }} នៃ {{ $enrollments->total() }}</span>
+            {{ $enrollments->links('pagination::bootstrap-4') }}
         </div>
     </div>
 </div>

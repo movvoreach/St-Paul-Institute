@@ -17,8 +17,8 @@
         'crumbs' => ['ការចុះឈ្មោះ' => route('enrollments.index'), 'ពិនិត្យឆមាស' => null]])
 
     <div class="lms-stats">
-        <div class="lms-stat {{ $rows->isEmpty() ? 'ok' : 'warn' }}"><span>ត្រូវពិនិត្យ</span><b>{{ $rows->count() }}</b></div>
-        <div class="lms-stat ok"><span>បានភ្ជាប់រួច</span><b>{{ $linked }}</b></div>
+        <div class="lms-stat {{ $rows->isEmpty() ? 'ok' : 'warn' }}"><span class="ico"><i class="fas fa-search"></i></span><div class="label">ត្រូវពិនិត្យ</div><div class="value">{{ $rows->count() }}</div></div>
+        <div class="lms-stat ok"><span class="ico"><i class="fas fa-link"></i></span><div class="label">បានភ្ជាប់រួច</div><div class="value">{{ $linked }}</div></div>
     </div>
 
     <div class="alert alert-warning">

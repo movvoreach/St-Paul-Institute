@@ -225,6 +225,10 @@
         </div>
     @endforeach
 </div>
+{{-- ======================= TEACHER WORKSPACE ======================= --}}
+@if($isTeacherView && ! empty($workspace))
+    <div class="mt-2">@include('dashboard._teacher-workspace', ['workspace' => $workspace])</div>
+@endif
 {{-- ======================= SECONDARY METRICS ======================= --}}
 <div class="row">
     @foreach($miniStats as $stat)

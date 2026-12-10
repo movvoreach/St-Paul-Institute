@@ -122,6 +122,12 @@ Route::middleware(['auth', 'role:'.implode(',', App\Models\User::STAFF_ROLES)])-
         Route::post('users/{user}/roles', [UserRoleController::class, 'update'])->name('users.roles.update')->middleware('permission:roles.update');
     });
 
+    // Reports: preview (reports.view); Excel / CSV / print-to-PDF (reports.export)
+    Route::get('reports', [App\Http\Controllers\ReportController::class, 'index'])->name('reports.index')->middleware('permission:reports.view');
+    Route::get('reports/{type}', [App\Http\Controllers\ReportController::class, 'show'])->whereIn('type', ['students', 'enrollments', 'grades', 'attendance'])->name('reports.show')->middleware('permission:reports.view');
+    Route::get('reports/{type}/export', [App\Http\Controllers\ReportController::class, 'export'])->whereIn('type', ['students', 'enrollments', 'grades', 'attendance'])->name('reports.export')->middleware(['permission:reports.export', 'throttle:20,1']);
+    Route::get('reports/{type}/print', [App\Http\Controllers\ReportController::class, 'print'])->whereIn('type', ['students', 'enrollments', 'grades', 'attendance'])->name('reports.print')->middleware(['permission:reports.export', 'throttle:20,1']);
+
     // Attendance (roll call) and scores (gradebook + homework grading)
     Route::get('attendances', [App\Http\Controllers\AttendanceController::class, 'index'])->name('attendances.index')->middleware('permission:attendance.view');
     Route::post('attendances', [App\Http\Controllers\AttendanceController::class, 'store'])->name('attendances.store')->middleware('permission:attendance.manage');
