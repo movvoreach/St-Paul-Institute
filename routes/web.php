@@ -26,6 +26,10 @@ Route::get('login', [AuthController::class, 'showLoginForm'])->name('login');
 Route::post('login', [AuthController::class, 'login'])->name('login.post');
 Route::post('logout', [AuthController::class, 'logout'])->name('logout');
 
+// Public certificate check (the QR code on every certificate opens this page).
+Route::get('verify/{code}', [App\Http\Controllers\CertificateController::class, 'verify'])
+    ->where('code', '[A-Za-z0-9-]{6,40}')->middleware('throttle:30,1')->name('certificates.verify');
+
 /*
  * Web admin (staff only). Every page checks the same permission slugs the API uses,
  * and the sidebar shows a link only when the user holds that permission.
@@ -173,6 +177,14 @@ Route::middleware(['auth', 'role:'.implode(',', App\Models\User::STAFF_ROLES)])-
 
     Route::get('settings', [App\Http\Controllers\SettingsController::class, 'index'])->name('settings.index')->middleware('permission:settings.view');
     Route::put('settings', [App\Http\Controllers\SettingsController::class, 'update'])->name('settings.update')->middleware('permission:settings.update');
+
+    Route::controller(App\Http\Controllers\CertificateController::class)->group(function () {
+        Route::get('certificates', 'index')->name('certificates.index')->middleware('permission:certificates.view');
+        Route::get('certificates/{certificate}', 'show')->name('certificates.show')->middleware('permission:certificates.view');
+        Route::post('certificates/issue', 'issue')->name('certificates.issue')->middleware('permission:certificates.create');
+        Route::post('certificates/{certificate}/revoke', 'revoke')->name('certificates.revoke')->middleware('permission:certificates.create');
+        Route::post('certificates/{certificate}/reinstate', 'reinstate')->name('certificates.reinstate')->middleware('permission:certificates.create');
+    });
 
     Route::get('audit-logs', [App\Http\Controllers\AuditLogController::class, 'index'])->name('audit-logs.index')->middleware('permission:audit.view');
 });

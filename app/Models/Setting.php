@@ -39,6 +39,23 @@ class Setting extends Model
         Cache::forget(self::CACHE_KEY);
     }
 
+    /** Institution details for printed documents: Settings page values over config/academic.php. */
+    public static function institution(): array
+    {
+        $config = config('academic.institution');
+
+        return [
+            'name_en' => static::get('institution.name') ?: $config['name_en'],
+            'name_kh' => static::get('institution.name_kh') ?: $config['name_kh'],
+            'address' => static::get('institution.address') ?: ($config['address'] ?? null),
+            'email' => static::get('institution.email'),
+            'phone' => static::get('institution.phone'),
+            'logo' => $config['logo'],
+            'registrar_title' => $config['registrar_title'] ?? 'Registrar',
+            'director_title' => $config['director_title'] ?? 'Director',
+        ];
+    }
+
     public static function registrationMode(): string
     {
         $mode = (string) static::get('registration.mode', 'approval');

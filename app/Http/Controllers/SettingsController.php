@@ -16,8 +16,8 @@ use Illuminate\View\View;
 class SettingsController extends Controller
 {
     public const KEYS = [
-        'institution.name' => 'LearnCore University',
-        'institution.name_kh' => 'សាកលវិទ្យាល័យ LearnCore',
+        'institution.name' => null,     // defaults come from config/academic.php (see Setting::institution())
+        'institution.name_kh' => null,
         'institution.email' => null,
         'institution.phone' => null,
         'institution.address' => null,
@@ -30,6 +30,10 @@ class SettingsController extends Controller
         foreach (self::KEYS as $key => $default) {
             $values[$key] = Setting::get($key, $default);
         }
+        $inst = Setting::institution();
+        $values['institution.name'] ??= $inst['name_en'];
+        $values['institution.name_kh'] ??= $inst['name_kh'];
+        $values['institution.address'] ??= $inst['address'];
 
         return view('settings.index', [
             'values' => $values,
@@ -69,7 +73,12 @@ class SettingsController extends Controller
         $old = [];
         $changed = [];
         foreach ($new as $key => $value) {
-            $before = $key === 'registration.mode' ? Setting::registrationMode() : Setting::get($key, self::KEYS[$key] ?? null);
+            $before = match ($key) {
+                'registration.mode' => Setting::registrationMode(),
+                'institution.name' => Setting::institution()['name_en'],
+                'institution.name_kh' => Setting::institution()['name_kh'],
+                default => Setting::get($key, self::KEYS[$key] ?? null),
+            };
             if ($before !== $value) {
                 $old[$key] = $before;
                 $changed[$key] = $value;

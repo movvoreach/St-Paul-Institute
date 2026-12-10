@@ -40,6 +40,7 @@ Route::get('courses/{course}/lessons', [ElearningApiController::class, 'lessons'
 Route::get('lessons/{lesson}', [ElearningApiController::class, 'showLesson'])->middleware('auth:sanctum')->name('api.lessons.show');
 Route::get('course-categories', [CourseCategoryApiController::class, 'index'])->name('api.course_categories.index');
 Route::get('events', [EventApiController::class, 'index'])->name('api.events.index');
+Route::get('certificates/verify/{code}', [CertificateApiController::class, 'verify'])->middleware('throttle:30,1')->name('api.certificates.verify');
 Route::get('events/{id}', [EventApiController::class, 'show'])->whereNumber('id')->name('api.events.show');
 Route::get('events/{id}/cover', [EventApiController::class, 'cover'])->whereNumber('id')->name('api.events.cover');
 Route::post('events/{id}/rsvp', [EventApiController::class, 'rsvp'])->middleware('auth:sanctum')->whereNumber('id')->name('api.events.rsvp');

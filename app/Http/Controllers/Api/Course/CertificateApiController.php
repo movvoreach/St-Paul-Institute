@@ -3,77 +3,82 @@
 namespace App\Http\Controllers\Api\Course;
 
 use App\Http\Controllers\Controller;
-use App\Models\Course;
-use App\Models\Enrollment;
-use App\Models\LessonProgress;
+use App\Models\Certificate;
 use App\Models\Student;
-use App\Models\User;
+use App\Services\CertificateService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
-use Illuminate\Support\Collection;
 
 /**
- * Course completion records for the signed-in learner: one per enrolled course
- * whose visible lessons are all completed (or whose enrolment is marked completed).
+ * The signed-in learner's certificates. Earned certificates are issued (stored) the
+ * first time they are listed; each has a number and a QR code linking to the public
+ * verification page. Field names of the old computed records are kept for the app.
  */
 class CertificateApiController extends Controller
 {
+    public function __construct(private readonly CertificateService $certificates) {}
+
     public function index(Request $request): JsonResponse
     {
-        return response()->json(['data' => $this->records($request->user())->values()]);
-    }
-
-    public function show(Request $request, int $id): JsonResponse
-    {
-        $record = $this->records($request->user())->firstWhere('id', $id);
-        abort_unless($record, 404, 'No completion record for this course.');
-
-        return response()->json(['data' => $record]);
-    }
-
-    private function records(User $user): Collection
-    {
-        $student = Student::where('email', $user->email)->first();
+        $student = Student::where('email', $request->user()->email)->first();
         if (! $student) {
-            return collect();
+            return response()->json(['data' => []]);
         }
 
-        $latin = trim(($user->first_name_latin ?? '').' '.($user->last_name_latin ?? ''));
-        $name = $latin ?: $user->name;
+        return response()->json(['data' => $this->certificates->syncForStudent($student)
+            ->map(fn (Certificate $c) => $this->present($c, false))->values()]);
+    }
 
-        return Enrollment::with('course')
-            ->where('student_id', $student->student_id)
-            ->get()
-            ->map(function (Enrollment $enrollment) use ($user, $name) {
-                $course = $enrollment->course;
-                if (! $course instanceof Course) {
-                    return null;
-                }
-                $lessonIds = $course->lessons()->where('visibility', 'visible')->pluck('content_lesson_id');
-                $done = LessonProgress::where('user_id', $user->id)
-                    ->whereIn('content_lesson_id', $lessonIds)
-                    ->where('status', 'completed');
-                $completed = (clone $done)->count();
-                $issued = (clone $done)->max('completed_at') ?? $enrollment->updated_at ?? $enrollment->created_at;
-                $finished = $enrollment->status === 'completed'
-                    || ($lessonIds->count() > 0 && $completed >= $lessonIds->count());
-                if (! $finished) {
-                    return null;
-                }
+    /** {id} is the course id (as before). */
+    public function show(Request $request, int $id): JsonResponse
+    {
+        $student = Student::where('email', $request->user()->email)->first();
+        $certificate = $student ? $this->certificates->syncForStudent($student)->firstWhere('course_id', $id) : null;
+        abort_unless($certificate, 404, 'No certificate for this course.');
 
-                return [
-                    'id' => $course->course_id,
-                    'course_id' => $course->course_id,
-                    'course_code' => $course->course_code,
-                    'course_title' => $course->course_name,
-                    'student_name' => $name,
-                    'total_lessons' => $lessonIds->count(),
-                    'completed_lessons' => $enrollment->status === 'completed' ? $lessonIds->count() : $completed,
-                    'issue_date' => $issued ? Carbon::parse($issued)->toIso8601String() : null,
-                    'credential_id' => sprintf('SPI-%s-%05d-%05d', strtoupper($course->course_code ?: 'CRS'), $course->course_id, $user->id),
-                ];
-            })
-            ->filter();
+        return response()->json(['data' => $this->present($certificate, true)]);
+    }
+
+    /** Public: GET /api/certificates/verify/{code} */
+    public function verify(string $code): JsonResponse
+    {
+        $c = Certificate::where('verification_code', strtoupper($code))->first();
+        if (! $c) {
+            return response()->json(['valid' => false, 'message' => 'No certificate with this code.'], 404);
+        }
+
+        return response()->json([
+            'valid' => $c->isValid(),
+            'status' => $c->status,
+            'certificate_no' => $c->certificate_no,
+            'student_name' => $c->student_name,
+            'course_code' => $c->course_code,
+            'course_title' => $c->course_name,
+            'issue_date' => $c->issued_at->toIso8601String(),
+            'completed_at' => $c->completed_at?->toIso8601String(),
+            'revoked_at' => $c->revoked_at?->toIso8601String(),
+        ]);
+    }
+
+    private function present(Certificate $c, bool $withQr): array
+    {
+        return [
+            'id' => $c->course_id,
+            'certificate_id' => $c->certificate_id,
+            'course_id' => $c->course_id,
+            'course_code' => $c->course_code,
+            'course_title' => $c->course_name,
+            'student_name' => $c->student_name,
+            'total_lessons' => $c->lessons_completed,
+            'completed_lessons' => $c->lessons_completed,
+            'issue_date' => $c->issued_at->toIso8601String(),
+            'completed_at' => $c->completed_at?->toIso8601String(),
+            'credential_id' => $c->certificate_no,
+            'certificate_no' => $c->certificate_no,
+            'verification_code' => $c->verification_code,
+            'verify_url' => $c->verifyUrl(),
+            'status' => $c->status,
+            'qr_svg' => $withQr ? $c->qrSvg(150) : null,
+        ];
     }
 }

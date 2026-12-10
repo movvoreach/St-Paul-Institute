@@ -67,6 +67,7 @@
                     $item('enrollments.index', 'fa-user-plus', 'ការចុះឈ្មោះ', 'enrollments.*', ['enrollments.view']),
                     $item('scores.index', 'fa-graduation-cap', 'ពិន្ទុ', 'scores.*', ['grades.view']),
                     $item('attendances.index', 'fa-clipboard-check', 'វត្តមាន', 'attendances.*', ['attendance.view']),
+                    $item('certificates.index', 'fa-award', 'វិញ្ញាបនបត្រ', 'certificates.*', ['certificates.create']),
                 ]],
                 ['title' => 'ប្រព័ន្ធ', 'items' => [
                     $item('users.index', 'fa-users-cog', 'អ្នកប្រើប្រាស់', 'users.*', ['users.view']),

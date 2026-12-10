@@ -2340,12 +2340,19 @@
         const assignedTeachersMap = @json($assignedTeachersMap);
         const enrolledStudentsMap = @json($enrolledStudentsMap);
 
+        // (Re)build the searchable list each time a dialog opens. Without removing the
+        // previous one first, instances pile up and clicks on an option are lost.
         function initSelect2(selector, modalId) {
-            $(selector).select2({
+            const $el = $(selector);
+            if ($el.hasClass('select2-hidden-accessible')) {
+                $el.select2('destroy');
+            }
+            $el.select2({
                 theme: 'bootstrap4',
                 width: '100%',
                 dropdownParent: $(modalId)
             });
+            $el.val(null).trigger('change');
         }
 
         $('.btn-assign-teacher').click(function() {
