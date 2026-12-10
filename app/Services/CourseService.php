@@ -55,6 +55,55 @@ class CourseService
         \App\Models\AuditLog::record('course.restored', $course, "Restored {$course->course_code} {$course->course_name}", by: $by);
     }
 
+    // Approval workflow --------------------------------------------------------------
+
+    /** Teacher sends a draft / rejected course for review; reviewers are notified. */
+    public function submitForReview(Course $course, \App\Models\User $by): void
+    {
+        abort_unless($course->canBeSubmitted(), 422, 'Only a draft or rejected course can be submitted.');
+        $old = $course->approval_status;
+        $course->forceFill(['approval_status' => 'pending', 'submitted_at' => now(), 'submitted_by' => $by->id])->save();
+        \App\Models\AuditLog::record('course.submitted', $course, "Submitted {$course->course_code} for review", ['approval_status' => $old], ['approval_status' => 'pending'], $by);
+
+        $reviewers = \App\Models\User::query()
+            ->whereKeyNot($by->id)
+            ->where(fn ($q) => $q->whereNull('account_status')->orWhere('account_status', \App\Models\User::ACCOUNT_ACTIVE))
+            ->get()->filter(fn ($u) => $u->hasPermission('courses.publish'));
+        \Illuminate\Support\Facades\Notification::send($reviewers, new \App\Notifications\CourseReviewNotification('submitted', $course, $by));
+    }
+
+    /** Reviewer approves: students can now see / be enrolled, with the chosen visibility. */
+    public function approve(Course $course, \App\Models\User $by, string $visibility, ?string $note = null): void
+    {
+        $old = $course->only(['approval_status', 'visibility']);
+        DB::transaction(fn () => $course->forceFill([
+            'approval_status' => 'approved', 'visibility' => $visibility,
+            'reviewed_at' => now(), 'reviewed_by' => $by->id, 'review_note' => $note,
+        ])->save());
+        \App\Models\AuditLog::record('course.approved', $course, "Approved {$course->course_code}", $old, $course->only(['approval_status', 'visibility']), $by);
+        $this->notifySubmitter($course, 'approved', $by);
+    }
+
+    /** Reviewer sends it back with a reason; the teacher can fix it and submit again. */
+    public function reject(Course $course, \App\Models\User $by, string $note): void
+    {
+        $old = $course->only(['approval_status', 'visibility']);
+        $course->forceFill([
+            'approval_status' => 'rejected', 'visibility' => 'private',
+            'reviewed_at' => now(), 'reviewed_by' => $by->id, 'review_note' => $note,
+        ])->save();
+        \App\Models\AuditLog::record('course.rejected', $course, "Rejected {$course->course_code}: {$note}", $old, $course->only(['approval_status', 'visibility']), $by);
+        $this->notifySubmitter($course, 'rejected', $by);
+    }
+
+    private function notifySubmitter(Course $course, string $kind, \App\Models\User $by): void
+    {
+        $user = $course->submitted_by ? \App\Models\User::find($course->submitted_by) : null;
+        if ($user && $user->id !== $by->id && $user->isActiveAccount()) {
+            $user->notify(new \App\Notifications\CourseReviewNotification($kind, $course, $by));
+        }
+    }
+
     /** Optional settings columns; only written when the caller sends them. */
     private const SETTINGS = [
         'course_type', 'requirements', 'outcomes', 'price', 'is_sequential', 'in_app_purchase',
@@ -74,6 +123,8 @@ class CourseService
                     'course_code' => $this->generateCode(),
                     'course_name' => $data['course_name'],
                     'description' => $data['description'] ?? null,
+                    'approval_status' => $data['approval_status'] ?? 'approved',
+                    'submitted_by' => $userId,
                     ...$this->settings($data),
                     ...($thumbnailPath ? ['thumbnail_url' => 'storage/'.$thumbnailPath] : []),
                 ]);

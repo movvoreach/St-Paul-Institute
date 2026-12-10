@@ -81,6 +81,10 @@ trait ScopesCourseAccess
      */
     protected function canSeeCourse(?User $u, \App\Models\Course $course): bool
     {
+        // Not approved yet (draft / pending / rejected): only the staff who manage it.
+        if (! $course->isApproved()) {
+            return $u !== null && $u->isActiveAccount() && $this->isStaff($u) && $this->canStudyCourse($u, $course);
+        }
         $visibility = $course->visibility ?? 'public';
         if ($visibility === 'public' && ! $course->isArchived()) {
             return true;
@@ -115,7 +119,7 @@ trait ScopesCourseAccess
             return $u->hasPermission('contents.view');
         }
 
-        return $this->activeEnrolledCourseIds($u)->contains((int) $course->course_id);
+        return $course->isApproved() && $this->activeEnrolledCourseIds($u)->contains((int) $course->course_id);
     }
 
     /** Course ids a staff member manages (null = every course; empty = none yet). */
@@ -171,6 +175,7 @@ trait ScopesCourseAccess
         if (! $u->hasPermission('courses.publish')) {
             if ($creating) {
                 $data['visibility'] = 'private';
+                $data['approval_status'] = 'draft'; // the teacher submits it for review when ready
             } else {
                 unset($data['visibility']);
             }

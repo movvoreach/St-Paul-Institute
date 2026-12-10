@@ -70,6 +70,7 @@ Route::middleware(['auth', 'role:'.implode(',', App\Models\User::STAFF_ROLES)])-
     $resource('course-categories', CourseCategoryController::class, 'categories');
     Route::post('courses/{course}/approve', [CourseController::class, 'approve'])->name('courses.approve')->middleware('permission:courses.publish');
     Route::post('courses/{course}/reject', [CourseController::class, 'reject'])->name('courses.reject')->middleware('permission:courses.publish');
+    Route::post('courses/{course}/submit', [CourseController::class, 'submit'])->name('courses.submit')->middleware('permission:courses.update');
     Route::post('courses/assign-teacher', [CourseController::class, 'assignTeacher'])->name('courses.assign_teacher')->middleware('permission:courses.update');
     Route::get('courses/{course}/modules', [CourseModuleController::class, 'index'])->name('courses.modules.index')->middleware('permission:chapters.view');
     Route::post('courses/{course}/modules', [CourseModuleController::class, 'store'])->name('courses.modules.store')->middleware('permission:chapters.create');

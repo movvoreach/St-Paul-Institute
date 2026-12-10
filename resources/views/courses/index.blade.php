@@ -1511,6 +1511,22 @@
         </div>
 
 
+        @auth
+        @php
+            $approvalTabs = ['' => ['ទាំងអស់', 'All', 'fa-th-large']] + collect(\App\Models\Course::APPROVAL_STATUSES)->map(fn ($s) => [$s['label'], $s['en'], $s['icon']])->all() + ['archived' => ['បណ្ណសារ', 'Archived', 'fa-archive']];
+        @endphp
+        <div class="course-approval-tabs" role="tablist" aria-label="Approval status">
+            @foreach ($approvalTabs as $key => [$kh, $en, $icon])
+                @php $count = $key === '' ? null : ($key === 'archived' ? null : ($approvalCounts[$key] ?? 0)); @endphp
+                <a href="{{ route('courses.index', $key ? ['approval' => $key] : []) }}" role="tab" aria-selected="{{ ($approval ?? '') === $key ? 'true' : 'false' }}"
+                   class="{{ ($approval ?? '') === $key ? 'active' : '' }} {{ $key === 'pending' && $count ? 'attention' : '' }}">
+                    <i class="fas {{ $icon }}" aria-hidden="true"></i> {{ $kh }}
+                    @if ($count)<span class="count">{{ $count }}</span>@endif
+                </a>
+            @endforeach
+        </div>
+        @endauth
+
         {{-- =====================================================
              COURSE CARDS
              ===================================================== --}}
@@ -1619,6 +1635,15 @@
                             @if ($course->archived_at)
                                 <span class="badge badge-secondary" title="Archived {{ $course->archived_at->format('d/m/Y') }}"><i class="fas fa-archive mr-1" aria-hidden="true"></i>បណ្ណសារ (Archived)</span>
                             @endif
+                            @auth
+                            @unless ($course->isApproved())
+                                @php $ai = $course->approvalInfo(); @endphp
+                                <span class="badge badge-{{ $ai['class'] }}" title="{{ $ai['en'] }}"><i class="fas {{ $ai['icon'] }} mr-1" aria-hidden="true"></i>{{ $ai['label'] }}</span>
+                                @if ($course->approval_status === 'rejected' && $course->review_note)
+                                    <div class="course-review-note"><i class="fas fa-comment-dots mr-1" aria-hidden="true"></i>{{ \Illuminate\Support\Str::limit($course->review_note, 140) }}</div>
+                                @endif
+                            @endunless
+                            @endauth
 
 
                             {{-- Category / Department --}}
@@ -1829,21 +1854,34 @@
                                 @endif
 
 
-                                {{-- Approve (private = waiting for approval) / hide from students --}}
+                                {{-- Approval workflow: teacher submits; reviewer approves (with visibility) or sends back with a reason --}}
+                                @if ($course->canBeSubmitted())
+                                    @perm('courses.update')
+                                    <form action="{{ route('courses.submit', $course) }}" method="POST" class="d-inline">
+                                        @csrf
+                                        <button type="submit" class="btn btn-sm btn-primary course-action-icon" title="ស្នើសុំអនុម័ត (Submit for review)" aria-label="Submit course for review">
+                                            <i class="fas fa-paper-plane" aria-hidden="true"></i>
+                                        </button>
+                                    </form>
+                                    @endperm
+                                @endif
                                 @perm('courses.publish')
-                                <form action="{{ route($course->visibility === 'private' ? 'courses.approve' : 'courses.reject', $course) }}" method="POST" class="d-inline">
-                                    @csrf
-                                    @if ($course->visibility === 'private')
-                                        <button type="submit" class="btn btn-sm btn-success course-action-icon" title="អនុម័តវគ្គសិក្សា (Approve)" aria-label="Approve course">
+                                @unless ($course->archived_at)
+                                    @if (! $course->isApproved())
+                                        <button type="button" class="btn btn-sm btn-success course-action-icon" title="អនុម័ត (Approve)" aria-label="Approve course"
+                                            data-toggle="modal" data-target="#courseReviewModal" data-mode="approve" data-action="{{ route('courses.approve', $course) }}"
+                                            data-course="{{ $course->course_code }} — {{ $course->course_name }}" data-visibility="{{ $course->visibility === 'private' ? 'public' : $course->visibility }}">
                                             <i class="fas fa-check" aria-hidden="true"></i>
                                         </button>
-                                    @else
-                                        <button type="submit" class="btn btn-sm btn-outline-warning course-action-icon" title="លាក់ពីសិស្ស (Reject / hide)" aria-label="Reject course"
-                                            onclick="return confirm('លាក់វគ្គសិក្សានេះពីសិស្ស? Hide this course from students?');">
-                                            <i class="fas fa-eye-slash" aria-hidden="true"></i>
+                                    @endif
+                                    @if ($course->approval_status !== 'rejected')
+                                        <button type="button" class="btn btn-sm btn-outline-danger course-action-icon" title="បដិសេធ / ស្នើឱ្យកែ (Request changes)" aria-label="Reject course"
+                                            data-toggle="modal" data-target="#courseReviewModal" data-mode="reject" data-action="{{ route('courses.reject', $course) }}"
+                                            data-course="{{ $course->course_code }} — {{ $course->course_name }}">
+                                            <i class="fas fa-undo-alt" aria-hidden="true"></i>
                                         </button>
                                     @endif
-                                </form>
+                                @endunless
                                 @endperm
 
                                 {{-- Archive / restore: keeps all history, closes the course for enrolment --}}
@@ -3030,6 +3068,71 @@
 
 </script>
 
+@endpush
+
+@perm('courses.publish')
+<div class="modal fade" id="courseReviewModal" tabindex="-1" role="dialog" aria-labelledby="courseReviewTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <form method="POST" class="modal-content" id="courseReviewForm" style="border-radius:16px">
+            @csrf
+            <div class="modal-header">
+                <h5 class="modal-title" id="courseReviewTitle"></h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-3"><b id="courseReviewName"></b></p>
+                <div class="form-group" id="courseReviewVisibility">
+                    <label for="crv">អ្នកណាអាចមើលឃើញ (Who can see it)</label>
+                    <select name="visibility" id="crv" class="form-control">
+                        <option value="public">សាធារណៈ — គ្រប់គ្នា (Public)</option>
+                        <option value="university_students">តែនិស្សិតសាកលវិទ្យាល័យ (University students)</option>
+                        <option value="private">ឯកជន — តែនិស្សិតដែលបានចុះឈ្មោះ (Private, enrolled only)</option>
+                    </select>
+                </div>
+                <div class="form-group mb-0">
+                    <label for="crn" id="courseReviewNoteLabel"></label>
+                    <textarea name="review_note" id="crn" rows="3" class="form-control" maxlength="1000"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-light" data-dismiss="modal">បោះបង់</button>
+                <button type="submit" class="btn" id="courseReviewSubmit"></button>
+            </div>
+        </form>
+    </div>
+</div>
+@endperm
+
+@push('styles')
+<style>
+    .course-approval-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+    .course-approval-tabs a { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 99px; background: #fff; border: 1px solid #e5e7eb; color: #475569; font-size: 13.5px; font-weight: 600; text-decoration: none; }
+    .course-approval-tabs a:hover { background: #f8fafc; color: #0f172a; text-decoration: none; }
+    .course-approval-tabs a.active { background: #0568a0; border-color: #0568a0; color: #fff; }
+    .course-approval-tabs a .count { background: #e2e8f0; color: #334155; border-radius: 99px; padding: 0 7px; font-size: 11.5px; }
+    .course-approval-tabs a.attention .count { background: #f59e0b; color: #fff; }
+    .course-approval-tabs a.active .count { background: rgba(255,255,255,.25); color: #fff; }
+    .course-review-note { margin-top: 6px; font-size: 12px; color: #b91c1c; background: #fef2f2; border-radius: 8px; padding: 6px 8px; }
+</style>
+@endpush
+
+@push('scripts')
+<script>
+$(function () {
+    $('#courseReviewModal').on('show.bs.modal', function (e) {
+        const b = $(e.relatedTarget), approve = b.data('mode') === 'approve';
+        $('#courseReviewForm').attr('action', b.data('action'));
+        $('#courseReviewName').text(b.data('course'));
+        $('#courseReviewTitle').text(approve ? 'អនុម័តវគ្គសិក្សា (Approve course)' : 'ស្នើឱ្យកែប្រែ (Request changes)');
+        $('#courseReviewVisibility').toggle(approve);
+        $('#crv').prop('disabled', !approve).val(b.data('visibility') || 'public');
+        $('#courseReviewNoteLabel').text(approve ? 'មតិយោបល់ (ស្រេចចិត្ត)' : 'មូលហេតុ — គ្រូនឹងឃើញសារនេះ *');
+        $('#crn').val('').prop('required', !approve).attr('minlength', approve ? null : 5);
+        $('#courseReviewSubmit').attr('class', 'btn ' + (approve ? 'btn-success' : 'btn-danger'))
+            .text(approve ? 'អនុម័ត (Approve)' : 'ផ្ញើត្រឡប់ទៅគ្រូ (Send back)');
+    });
+});
+</script>
 @endpush
 
 @endsection

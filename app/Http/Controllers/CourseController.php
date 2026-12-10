@@ -41,6 +41,13 @@ class CourseController extends Controller
         if ($scope !== null) {
             $courses = $courses->whereIn('course_id', $scope)->values();
         }
+        $approvalCounts = $courses->whereNull('archived_at')->countBy(fn ($c) => $c->approval_status ?? 'approved');
+        $approval = $request->query('approval');
+        if (isset(Course::APPROVAL_STATUSES[$approval])) {
+            $courses = $courses->where('approval_status', $approval)->whereNull('archived_at')->values();
+        } elseif ($approval === 'archived') {
+            $courses = $courses->whereNotNull('archived_at')->values();
+        }
         $teachers = Teacher::all();
         $canAssignTeacher = $this->canAssignTeachers($user);
         $canEnroll = (bool) $user?->hasPermission('enrollments.create');
@@ -62,7 +69,7 @@ class CourseController extends Controller
                 return $items->pluck('teacher_id');
             });
 
-        return view('courses.index', compact('courses', 'teachers', 'students', 'enrolledStudentsMap', 'assignedTeachersMap', 'canAssignTeacher', 'canEnroll'));
+        return view('courses.index', compact('courses', 'teachers', 'students', 'enrolledStudentsMap', 'assignedTeachersMap', 'canAssignTeacher', 'canEnroll', 'approvalCounts', 'approval'));
     }
 
     public function assignTeacher(Request $request): RedirectResponse
@@ -105,22 +112,48 @@ class CourseController extends Controller
                 : 'បានបង្កើតវគ្គសិក្សាដោយជោគជ័យ។');
     }
 
-    /** Admin approves a course: students can see it. */
+    /** Teacher sends a draft / rejected course to the reviewers. */
+    public function submit(Request $request, Course $course): RedirectResponse
+    {
+        abort_unless($this->canOpenCourse($request->user(), $course->course_id), 403);
+        if (! $course->canBeSubmitted()) {
+            return back()->withErrors(['course' => 'មានតែវគ្គព្រាង ឬវគ្គដែលត្រូវបានបដិសេធប៉ុណ្ណោះដែលអាចស្នើបាន។']);
+        }
+        $this->courseService->submitForReview($course, $request->user());
+
+        return back()->with('success', 'បានផ្ញើ '.$course->course_code.' ទៅអ្នកគ្រប់គ្រងដើម្បីអនុម័ត (Submitted for review).');
+    }
+
+    /** Reviewer approves: students can see it with the chosen visibility. */
     public function approve(Request $request, Course $course): RedirectResponse
     {
         abort_unless($this->canOpenCourse($request->user(), $course->course_id), 403);
-        $course->update(['visibility' => 'public']);
+        $data = $request->validate([
+            'visibility' => ['nullable', 'in:public,private,university_students'],
+            'review_note' => ['nullable', 'string', 'max:1000'],
+        ]);
+        if ($course->isArchived()) {
+            return back()->withErrors(['course' => 'វគ្គសិក្សានេះនៅក្នុងបណ្ណសារ។ សូមស្ដារវិញជាមុនសិន។']);
+        }
+        $visibility = $data['visibility'] ?? ($course->visibility === 'private' ? 'public' : $course->visibility);
+        $this->courseService->approve($course, $request->user(), $visibility, $data['review_note'] ?? null);
 
-        return back()->with('success', 'បានអនុម័តវគ្គសិក្សា (Course approved).');
+        return back()->with('success', 'បានអនុម័ត '.$course->course_code.' (Course approved).');
     }
 
-    /** Admin rejects / unpublishes a course: hidden from students again. */
+    /** Reviewer sends the course back to its teacher with a reason. */
     public function reject(Request $request, Course $course): RedirectResponse
     {
         abort_unless($this->canOpenCourse($request->user(), $course->course_id), 403);
-        $course->update(['visibility' => 'private']);
+        $data = $request->validate(['review_note' => ['required', 'string', 'min:5', 'max:1000']], [
+            'review_note.required' => 'សូមសរសេរមូលហេតុ ដើម្បីឱ្យគ្រូដឹងថាត្រូវកែអ្វី។ (A reason is required.)',
+        ]);
+        if ($course->isApproved() && $this->courseService->historyCounts($course)) {
+            return back()->withErrors(['course' => 'វគ្គសិក្សានេះមាននិស្សិតកំពុងសិក្សា — មិនអាចបដិសេធបានទេ។ ប្រើ "បណ្ណសារ" ឬកែភាពមើលឃើញជំនួសវិញ។']);
+        }
+        $this->courseService->reject($course, $request->user(), $data['review_note']);
 
-        return back()->with('success', 'បានបដិសេធវគ្គសិក្សា (Course hidden from students).');
+        return back()->with('success', 'បានបដិសេធ '.$course->course_code.' ហើយបានជូនដំណឹងគ្រូ (Changes requested).');
     }
 
     public function edit(Request $request, Course $course): View

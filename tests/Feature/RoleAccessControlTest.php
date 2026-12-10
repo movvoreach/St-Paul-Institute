@@ -198,7 +198,7 @@ class RoleAccessControlTest extends TestCase
         $this->actingAs($this->userWithRole('admin'));
         $this->post("/courses/{$course->course_id}/approve")->assertRedirect();
         $this->assertSame('public', $course->fresh()->visibility);
-        $this->post("/courses/{$course->course_id}/reject")->assertRedirect();
+        $this->post("/courses/{$course->course_id}/reject", ['review_note' => 'Needs more lessons'])->assertRedirect();
         $this->assertSame('private', $course->fresh()->visibility);
     }
 

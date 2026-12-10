@@ -194,6 +194,7 @@ class ElearningApiController extends Controller
         abort_if($user->isStaff() || ! $user->hasRole('student'), 403, 'Only student accounts can enrol themselves. Staff are assigned to courses by an administrator.');
         abort_unless($this->canSeeCourse($user, $course), 404);
         abort_if($course->isArchived(), 403, 'This course has been archived and is closed for enrolment.');
+        abort_unless($course->isApproved(), 403, 'This course is not open yet.');
         abort_if($course->visibility === 'private', 403, 'This course is private. Ask your teacher to enrol you.');
 
         $existing = Student::where('email', $user->email)->first();

@@ -9,6 +9,14 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Course extends Model
 {
+    /** Approval workflow (archived is tracked separately by archived_at). */
+    public const APPROVAL_STATUSES = [
+        'draft' => ['label' => 'ព្រាង', 'en' => 'Draft', 'class' => 'secondary', 'icon' => 'fa-pencil-alt'],
+        'pending' => ['label' => 'រង់ចាំអនុម័ត', 'en' => 'Pending review', 'class' => 'warning', 'icon' => 'fa-hourglass-half'],
+        'approved' => ['label' => 'បានអនុម័ត', 'en' => 'Approved', 'class' => 'success', 'icon' => 'fa-check-circle'],
+        'rejected' => ['label' => 'ត្រូវបានបដិសេធ', 'en' => 'Rejected', 'class' => 'danger', 'icon' => 'fa-times-circle'],
+    ];
+
     protected $primaryKey = 'course_id';
 
     protected $fillable = [
@@ -29,6 +37,12 @@ class Course extends Model
         'drip_content',
         'meta_keywords',
         'meta_description',
+        'approval_status',
+        'submitted_at',
+        'submitted_by',
+        'reviewed_at',
+        'reviewed_by',
+        'review_note',
     ];
 
     protected $casts = [
@@ -38,7 +52,40 @@ class Course extends Model
         'drip_content' => 'boolean',
         'access_days' => 'integer',
         'archived_at' => 'datetime',
+        'submitted_at' => 'datetime',
+        'reviewed_at' => 'datetime',
     ];
+
+    public function isApproved(): bool
+    {
+        return ($this->approval_status ?? 'approved') === 'approved';
+    }
+
+    /** Draft or rejected: the teacher may (re)submit it for review. */
+    public function canBeSubmitted(): bool
+    {
+        return in_array($this->approval_status, ['draft', 'rejected'], true) && ! $this->isArchived();
+    }
+
+    public function approvalInfo(): array
+    {
+        return self::APPROVAL_STATUSES[$this->approval_status ?? 'approved'] ?? self::APPROVAL_STATUSES['approved'];
+    }
+
+    public function scopeApproved($query)
+    {
+        return $query->where('approval_status', 'approved');
+    }
+
+    public function submitter(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'submitted_by');
+    }
+
+    public function reviewer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'reviewed_by');
+    }
 
     public function isArchived(): bool
     {

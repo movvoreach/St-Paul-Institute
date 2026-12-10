@@ -54,6 +54,9 @@ class EnrollmentController extends Controller
             'note' => 'nullable|string|max:1000',
         ]);
         abort_unless($this->canOpenCourse($request->user(), (int) $validated['course_id']), 403, 'This is not one of your courses.');
+        if ($blocked = $this->enrollmentBlocked((int) $validated['course_id'])) {
+            return back()->withErrors(['course_id' => $blocked])->withInput();
+        }
 
         $exists = Enrollment::where('student_id', $validated['student_id'])->where('course_id', $validated['course_id'])->exists();
         if ($exists) {
@@ -74,6 +77,9 @@ class EnrollmentController extends Controller
             'enrollment_date' => 'required|date',
         ]);
         abort_unless($this->canOpenCourse($request->user(), (int) $validated['course_id']), 403, 'This is not one of your courses.');
+        if ($blocked = $this->enrollmentBlocked((int) $validated['course_id'])) {
+            return back()->withErrors(['course_id' => $blocked])->withInput();
+        }
 
         $classStudents = Enrollment::where('class_room_id', $validated['class_room_id'])->distinct()->pluck('student_id');
         $already = Enrollment::where('course_id', $validated['course_id'])->whereIn('student_id', $classStudents)->pluck('student_id');
@@ -128,5 +134,19 @@ class EnrollmentController extends Controller
         $enrollment->delete();
 
         return back()->with('success', 'បានលុបការចុះឈ្មោះ។');
+    }
+
+    /** Students can only join an approved course that is not archived. */
+    private function enrollmentBlocked(int $courseId): ?string
+    {
+        $course = \App\Models\Course::find($courseId);
+        if ($course?->isArchived()) {
+            return 'វគ្គសិក្សានេះនៅក្នុងបណ្ណសារ — មិនអាចចុះឈ្មោះបានទេ។ (This course is archived.)';
+        }
+        if ($course && ! $course->isApproved()) {
+            return 'វគ្គសិក្សានេះមិនទាន់ត្រូវបានអនុម័តទេ — មិនអាចចុះឈ្មោះនិស្សិតបានទេ។ (Course not approved yet.)';
+        }
+
+        return null;
     }
 }
