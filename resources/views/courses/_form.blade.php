@@ -458,6 +458,19 @@
 
         </div>
 
+        {{-- Credits (GPA weight) --}}
+        <div class="row">
+            <div class="col-md-6 form-group">
+                <label for="credits">ក្រេឌីត (Credits)</label>
+                <input type="number" name="credits" id="credits" step="0.5" min="0" max="30"
+                    class="form-control @error('credits') is-invalid @enderror"
+                    value="{{ old('credits', isset($course) && $course->credits !== null ? rtrim(rtrim(number_format($course->credits, 1, '.', ''), '0'), '.') : '') }}"
+                    placeholder="{{ config('academic.credits.default') }} (លំនាំដើម)">
+                <small class="form-text text-muted">ទុកទទេ = {{ config('academic.credits.default') }} ក្រេឌីត។ ប្រើសម្រាប់គណនា GPA។</small>
+                @error('credits')<span class="invalid-feedback d-block">{{ $message }}</span>@enderror
+            </div>
+        </div>
+
         {{-- Description --}}
         <div class="form-group mb-0">
 

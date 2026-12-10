@@ -43,6 +43,7 @@ class Course extends Model
         'reviewed_at',
         'reviewed_by',
         'review_note',
+        'credits',
     ];
 
     protected $casts = [
@@ -54,7 +55,14 @@ class Course extends Model
         'archived_at' => 'datetime',
         'submitted_at' => 'datetime',
         'reviewed_at' => 'datetime',
+        'credits' => 'float',
     ];
+
+    /** Credits counted for GPA: the course's own value, else the institute default (3). */
+    public function effectiveCredits(): ?float
+    {
+        return \App\Support\GradingPolicy::credits($this->course_code, $this->credits);
+    }
 
     public function isApproved(): bool
     {

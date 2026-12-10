@@ -107,7 +107,7 @@ class CourseService
     /** Optional settings columns; only written when the caller sends them. */
     private const SETTINGS = [
         'course_type', 'requirements', 'outcomes', 'price', 'is_sequential', 'in_app_purchase',
-        'visibility', 'access_days', 'drip_content', 'meta_keywords', 'meta_description',
+        'visibility', 'access_days', 'drip_content', 'meta_keywords', 'meta_description', 'credits',
     ];
 
     /** @param int|null $userId author of the quiz when $data['quiz'] is present */

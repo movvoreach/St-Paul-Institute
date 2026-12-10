@@ -18,7 +18,36 @@ class Enrollment extends Model
         'enrollment_date',
         'status',
         'note',
+        'final_score',
+        'final_letter',
+        'grade_points',
+        'credits',
+        'result_finalized_at',
+        'result_finalized_by',
     ];
+
+    protected $casts = [
+        'final_score' => 'integer',
+        'grade_points' => 'float',
+        'credits' => 'float',
+        'result_finalized_at' => 'datetime',
+    ];
+
+    /** The official result has been saved and no longer follows later score changes. */
+    public function isFinalized(): bool
+    {
+        return $this->result_finalized_at !== null;
+    }
+
+    public function semester()
+    {
+        return $this->belongsTo(Semester::class, 'semester_id', 'semester_id');
+    }
+
+    public function finalizedBy()
+    {
+        return $this->belongsTo(User::class, 'result_finalized_by');
+    }
 
     public function student()
     {

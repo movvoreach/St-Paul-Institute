@@ -35,6 +35,9 @@ class StudentService
             'email' => $data['email'] ?? null,
             'address' => $data['address'] ?? null,
             'status' => $data['status'] ?? 'active',
+            'department_id' => $data['department_id'] ?? null,
+            'year_level' => $data['year_level'] ?? null,
+            'admission_year_id' => $data['admission_year_id'] ?? null,
         ]);
     }
 
@@ -51,7 +54,30 @@ class StudentService
             'email' => $data['email'] ?? null,
             'address' => $data['address'] ?? null,
             'status' => $data['status'] ?? 'active',
-        ]);
+            'department_id' => $data['department_id'] ?? null,
+            'admission_year_id' => $data['admission_year_id'] ?? null,
+        ] + $this->yearLevelChange($student, $data));
+    }
+
+    /**
+     * Setting a first year level is a plain edit; changing an existing one is recorded
+     * in the promotion history so no change goes unseen.
+     */
+    private function yearLevelChange(Student $student, array $data): array
+    {
+        $new = isset($data['year_level']) && $data['year_level'] !== '' ? (int) $data['year_level'] : null;
+        $old = $student->year_level !== null ? (int) $student->year_level : null;
+        if ($new === $old) {
+            return [];
+        }
+        if ($old !== null && $new !== null) {
+            \App\Models\StudentPromotion::create([
+                'student_id' => $student->student_id, 'from_level' => $old, 'to_level' => $new,
+                'note' => 'Changed on the student form', 'promoted_by' => auth()->id(),
+            ]);
+        }
+
+        return ['year_level' => $new];
     }
 
     /**

@@ -6,12 +6,8 @@
  * Letters, scores and the pass mark come from the institute's existing grading
  * rule (App\Support\GradingPolicy, the same rule the Scores gradebook uses).
  *
- * Grade points and credit hours are NOT defined anywhere in the system yet, so
- * they are empty here and the transcript shows GPA / CGPA / credits as
- * "not available" instead of inventing a scale. Fill them in to enable GPA:
- *
- *   'grade_points' => ['A' => 4.0, 'B' => 3.0, 'C' => 2.0, 'D' => 1.0, 'F' => 0.0],
- *   'credits' => ['default' => 3, 'by_course_code' => ['CRS-107' => 4]],
+ * Grade points and default credits below were confirmed by the institute.
+ * A course's own "credits" field (Courses → edit) overrides the default.
  */
 return [
     'institution' => [
@@ -23,12 +19,12 @@ return [
         'director_title' => 'Director / នាយកវិទ្យាស្ថាន',
     ],
 
-    // Letter => grade points. Empty = GPA is not calculated.
-    'grade_points' => [],
+    // Letter => grade points (the institute's 4.0 scale, confirmed 2026-12-10).
+    'grade_points' => ['A' => 4.0, 'B' => 3.0, 'C' => 2.0, 'D' => 1.0, 'F' => 0.0],
 
     'credits' => [
-        'default' => null,        // credit hours for every course, or null
-        'by_course_code' => [],   // per-course overrides, e.g. ['CRS-107' => 4]
+        'default' => 3,           // every course counts 3 credits unless the course sets its own (courses.credits)
+        'by_course_code' => [],   // optional overrides by code, e.g. ['CRS-107' => 4]
     ],
 
     // Largest number of transcripts printed in one go.

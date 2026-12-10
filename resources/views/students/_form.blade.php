@@ -154,6 +154,44 @@
             </div>
             @error('status')<span class="invalid-feedback d-block">{{ $message }}</span>@enderror
 
+            @php
+                $programs = \App\Models\Department::orderBy('department_name')->get(['department_id', 'department_name']);
+                $admissionYears = \App\Models\AcademicYear::orderByDesc('start_date')->get(['academic_year_id', 'year_name']);
+            @endphp
+            <div class="row mt-3">
+                <div class="col-md-5 form-group">
+                    <label for="department_id">ជំនាញ / កម្មវិធីសិក្សា <small>Program</small></label>
+                    <select name="department_id" id="department_id" class="form-control @error('department_id') is-invalid @enderror">
+                        <option value="">— មិនទាន់កំណត់ —</option>
+                        @foreach ($programs as $p)
+                            <option value="{{ $p->department_id }}" @selected((string) $val('department_id') === (string) $p->department_id)>{{ $p->department_name }}</option>
+                        @endforeach
+                    </select>
+                    @error('department_id')<span class="invalid-feedback d-block">{{ $message }}</span>@enderror
+                </div>
+                <div class="col-md-3 form-group">
+                    <label for="year_level">ឆ្នាំសិក្សា <small>Year level</small></label>
+                    <select name="year_level" id="year_level" class="form-control @error('year_level') is-invalid @enderror"
+                        @if ($student && $student->year_level) title="ប្ដូរឆ្នាំតាមទំព័រ «ដំឡើងឆ្នាំ» ដើម្បីរក្សាប្រវត្តិ" @endif>
+                        <option value="">— មិនទាន់កំណត់ —</option>
+                        @foreach (\App\Models\Student::YEAR_LEVELS as $level => $label)
+                            <option value="{{ $level }}" @selected((string) $val('year_level') === (string) $level)>{{ $label }}</option>
+                        @endforeach
+                    </select>
+                    @error('year_level')<span class="invalid-feedback d-block">{{ $message }}</span>@enderror
+                </div>
+                <div class="col-md-4 form-group">
+                    <label for="admission_year_id">ឆ្នាំចូលរៀន <small>Admission year</small></label>
+                    <select name="admission_year_id" id="admission_year_id" class="form-control @error('admission_year_id') is-invalid @enderror">
+                        <option value="">— មិនទាន់កំណត់ —</option>
+                        @foreach ($admissionYears as $y)
+                            <option value="{{ $y->academic_year_id }}" @selected((string) $val('admission_year_id') === (string) $y->academic_year_id)>{{ $y->year_name }}</option>
+                        @endforeach
+                    </select>
+                    @error('admission_year_id')<span class="invalid-feedback d-block">{{ $message }}</span>@enderror
+                </div>
+            </div>
+
             @if($student)
                 <div class="tf-study-facts">
                     <span><i class="fas fa-book-open" aria-hidden="true"></i> ចុះឈ្មោះ <b>{{ $student->enrollments_count ?? 0 }}</b> វគ្គ</span>

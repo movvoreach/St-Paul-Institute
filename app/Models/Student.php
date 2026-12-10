@@ -22,7 +22,28 @@ class Student extends Model
         'email',
         'address',
         'status',
+        'department_id',
+        'year_level',
+        'admission_year_id',
     ];
+
+    public const YEAR_LEVELS = [1 => 'ឆ្នាំទី ១ (Year 1)', 2 => 'ឆ្នាំទី ២ (Year 2)', 3 => 'ឆ្នាំទី ៣ (Year 3)', 4 => 'ឆ្នាំទី ៤ (Year 4)', 5 => 'ឆ្នាំទី ៥ (Year 5)'];
+
+    /** Program / major (a department). */
+    public function program()
+    {
+        return $this->belongsTo(Department::class, 'department_id', 'department_id');
+    }
+
+    public function admissionYear()
+    {
+        return $this->belongsTo(AcademicYear::class, 'admission_year_id', 'academic_year_id');
+    }
+
+    public function promotions()
+    {
+        return $this->hasMany(StudentPromotion::class, 'student_id', 'student_id')->latest('created_at');
+    }
 
     protected $casts = [
         'archived_at' => 'datetime',

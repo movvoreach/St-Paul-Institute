@@ -64,6 +64,7 @@
                 ]],
                 ['title' => 'គ្រប់គ្រងនិស្សិត', 'items' => [
                     $item('students.index', 'fa-user-graduate', 'និស្សិត', 'students.*', ['students.view']),
+                    $item('promotions.index', 'fa-level-up-alt', 'ដំឡើងឆ្នាំសិក្សា', 'promotions.*', ['students.promote']),
                     $item('enrollments.index', 'fa-user-plus', 'ការចុះឈ្មោះ', 'enrollments.*', ['enrollments.view']),
                     $item('scores.index', 'fa-graduation-cap', 'ពិន្ទុ', 'scores.*', ['grades.view']),
                     $item('attendances.index', 'fa-clipboard-check', 'វត្តមាន', 'attendances.*', ['attendance.view']),

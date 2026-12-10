@@ -76,13 +76,21 @@
                 <div class="lms-card-head">
                     <h3><i class="fas fa-table text-primary mr-1"></i> {{ $course->course_code }} · {{ $course->course_name }}</h3>
                     <span class="lms-muted"><i class="fas fa-info-circle"></i> ពិន្ទុសរុប = កិច្ចការ 40% + តេស្ត 40% + វត្តមាន 20%</span>
+                    @if ($canFinalize && $rows->isNotEmpty())
+                        <form method="POST" action="{{ route('scores.finalize', $course) }}"
+                              onsubmit="return confirm('រក្សាទុកលទ្ធផលផ្លូវការសម្រាប់និស្សិតដែលមានពិន្ទុ?\nពិន្ទុដែលបានរក្សាទុកនឹងប្រើក្នុងព្រឹត្តិប័ត្រពិន្ទុ ហើយមិនប្ដូរទៀតទេ ទោះកែពិន្ទុក្រោយក៏ដោយ។\n(Finalize results?)');">
+                            @csrf
+                            <button class="btn-lms"><i class="fas fa-lock" aria-hidden="true"></i> រក្សាទុកលទ្ធផលផ្លូវការ
+                                <span class="lms-code ml-1" style="background:rgba(255,255,255,.2);color:#fff">{{ $summary['finalized'] }}/{{ $summary['students'] }}</span></button>
+                        </form>
+                    @endif
                 </div>
                 @if ($rows->isEmpty())
                     <div class="lms-empty"><i class="fas fa-user-slash"></i>មិនមាននិស្សិតក្នុងវគ្គនេះទេ។</div>
                 @else
                     <div class="card-body">
                         <table class="lms-table datatable" style="width:100%">
-                            <thead><tr><th>និស្សិត</th><th>កិច្ចការ</th><th>តេស្ត</th><th>វត្តមាន</th><th>សរុប</th></tr></thead>
+                            <thead><tr><th>និស្សិត</th><th>កិច្ចការ</th><th>តេស្ត</th><th>វត្តមាន</th><th>សរុប</th><th>លទ្ធផលផ្លូវការ</th></tr></thead>
                             <tbody>
                                 @foreach ($rows as $r)
                                     <tr>
@@ -122,6 +130,20 @@
                                                 <span class="grade-badge grade-{{ $r['letter'] ?? 'none' }}">{{ $r['letter'] ?? '—' }}</span>
                                                 <span style="font-weight:800">{{ $r['overall'] !== null ? $r['overall'].'%' : '' }}</span>
                                             </div>
+                                        </td>
+                                        <td data-order="{{ $r['finalized'] ? $r['final_score'] : -1 }}">
+                                            @if ($r['finalized'])
+                                                <span class="grade-badge grade-{{ $r['final_letter'] }}">{{ $r['final_letter'] }}</span>
+                                                <b>{{ $r['final_score'] }}%</b> <i class="fas fa-lock text-success ml-1" title="បានរក្សាទុក (Finalized)"></i>
+                                                @if ($canFinalize)
+                                                    <button type="button" class="btn btn-link btn-sm p-0 ml-2" data-toggle="modal" data-target="#reopenModal"
+                                                        data-action="{{ route('scores.reopen', $r['enrollment_id']) }}" data-name="{{ $r['name'] }}">បើកវិញ</button>
+                                                @endif
+                                            @elseif ($r['enrollment_status'] === 'dropped')
+                                                <span class="lms-muted">បោះបង់ (W)</span>
+                                            @else
+                                                <span class="lms-muted">មិនទាន់រក្សាទុក</span>
+                                            @endif
                                         </td>
                                     </tr>
                                 @endforeach
@@ -191,6 +213,33 @@
         @endif
     @endif
 </div>
+@if ($canFinalize ?? false)
+<div class="modal fade" id="reopenModal" tabindex="-1" role="dialog" aria-labelledby="reopenTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <form method="POST" class="modal-content" id="reopenForm" style="border-radius:16px">
+            @csrf
+            <div class="modal-header"><h5 class="modal-title" id="reopenTitle">បើកលទ្ធផលវិញ — <span id="reopenName"></span></h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button></div>
+            <div class="modal-body">
+                <p class="small text-muted">លទ្ធផលដែលបានរក្សាទុកនឹងត្រូវដកចេញ ហើយព្រឹត្តិប័ត្រពិន្ទុនឹងប្រើពិន្ទុបច្ចុប្បន្នវិញ រហូតដល់រក្សាទុកម្ដងទៀត។ មូលហេតុត្រូវកត់ក្នុងកំណត់ហេតុសកម្មភាព។</p>
+                <label for="reopenReason">មូលហេតុ *</label>
+                <textarea name="reason" id="reopenReason" class="form-control" rows="3" required minlength="5" maxlength="500"></textarea>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-light" data-dismiss="modal">បោះបង់</button><button class="btn btn-warning">បើកវិញ</button></div>
+        </form>
+    </div>
+</div>
+@push('scripts')
+<script>
+$('#reopenModal').on('show.bs.modal', function (e) {
+    const b = $(e.relatedTarget);
+    $('#reopenForm').attr('action', b.data('action'));
+    $('#reopenName').text(b.data('name'));
+    $('#reopenReason').val('');
+});
+</script>
+@endpush
+@endif
 @endsection
 
 @push('scripts')

@@ -18,6 +18,9 @@ class StoreStudentRequest extends FormRequest
     {
         return $this->personRules('students', 'student_id', null, [
             'date_of_birth' => ['nullable', 'date', 'before:today', 'after:1900-01-01'],
+            'department_id' => ['nullable', 'integer', 'exists:departments,department_id'],
+            'year_level' => ['nullable', 'integer', 'between:1,5'],
+            'admission_year_id' => ['nullable', 'integer', 'exists:academic_years,academic_year_id'],
         ]);
     }
 }

@@ -34,6 +34,7 @@ class UpdateCourseRequest extends FormRequest
             'in_app_purchase' => ['nullable', 'boolean'],
             'visibility' => ['nullable', 'in:public,private,university_students'],
             'access_days' => ['nullable', 'integer', 'min:1', 'max:36500'],
+            'credits' => ['nullable', 'numeric', 'min:0', 'max:30'],
             'drip_content' => ['nullable', 'boolean'],
             'meta_keywords' => ['nullable', 'string', 'max:255'],
             'meta_description' => ['nullable', 'string'],

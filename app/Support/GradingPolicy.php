@@ -9,8 +9,8 @@ namespace App\Support;
  *  - pass mark 50.
  * Kept in one place so the gradebook and the transcript can never disagree.
  *
- * Grade points (for GPA) and credit hours are NOT part of the existing rules:
- * they come from config/academic.php and are empty until the institute sets them.
+ * Grade points (A=4 … F=0) and default credits (3) come from config/academic.php;
+ * a course can set its own credits.
  */
 final class GradingPolicy
 {
@@ -60,9 +60,12 @@ final class GradingPolicy
         return $letter !== null && isset($scale[$letter]) ? (float) $scale[$letter] : null;
     }
 
-    /** Credit hours for a course, or null when not configured. */
-    public static function credits(?string $courseCode): ?float
+    /** Credit hours for a course: the course's own value, else a code override, else the default (3). */
+    public static function credits(?string $courseCode, int|float|string|null $courseCredits = null): ?float
     {
+        if ($courseCredits !== null && $courseCredits !== '') {
+            return (float) $courseCredits;
+        }
         $byCode = config('academic.credits.by_course_code', []);
         $value = $courseCode !== null && isset($byCode[$courseCode]) ? $byCode[$courseCode] : config('academic.credits.default');
 

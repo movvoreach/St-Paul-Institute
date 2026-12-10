@@ -61,7 +61,30 @@ class ScoreController extends Controller
             'queue' => $queue,
             'summary' => $summary,
             'canGrade' => $course && $request->user()->hasPermission('grades.update') && $this->canManageCourse($request->user(), $course->course_id),
+            'canFinalize' => $course && $request->user()->hasPermission('grades.finalize') && $this->canManageCourse($request->user(), $course->course_id),
         ]);
+    }
+
+    /** Save the official results of a course (students without any score are skipped). */
+    public function finalize(Request $request, Course $course)
+    {
+        abort_unless($this->canManageCourse($request->user(), $course->course_id), 403, 'This is not one of your classes.');
+        $r = app(\App\Services\ResultService::class)->finalizeCourse($course, $request->user());
+
+        return redirect()->route('scores.index', ['course_id' => $course->course_id])->with('success',
+            "បានរក្សាទុកលទ្ធផល {$r['finalized']} នាក់"
+            .($r['already'] ? " · រក្សាទុករួចហើយ {$r['already']}" : '')
+            .($r['skipped'] ? " · គ្មានពិន្ទុ (រំលង) {$r['skipped']}" : '').'។');
+    }
+
+    /** Remove one saved result so it can be corrected and finalized again. */
+    public function reopen(Request $request, Enrollment $enrollment)
+    {
+        abort_unless($this->canManageCourse($request->user(), $enrollment->course_id), 403, 'This is not one of your classes.');
+        $data = $request->validate(['reason' => ['required', 'string', 'min:5', 'max:500']]);
+        app(\App\Services\ResultService::class)->reopen($enrollment, $request->user(), $data['reason']);
+
+        return redirect()->route('scores.index', ['course_id' => $enrollment->course_id])->with('success', 'បានបើកលទ្ធផលវិញ។');
     }
 
     public function grade(Request $request, HomeworkSubmission $submission)
@@ -95,62 +118,6 @@ class ScoreController extends Controller
     /** One row per enrolled student: homework %, quiz %, attendance %, overall %. */
     private function gradebook(Course $course): array
     {
-        $students = Student::whereIn('student_id', Enrollment::where('course_id', $course->course_id)->pluck('student_id'))
-            ->orderBy('first_name_latin')->orderBy('first_name')->get();
-        $users = User::whereIn('email', $students->pluck('email')->filter())->pluck('id', 'email');
-
-        $homeworks = Homework::where('course_id', $course->course_id)->get(['id', 'max_points']);
-        $maxPoints = $homeworks->pluck('max_points', 'id');
-        $subs = HomeworkSubmission::whereIn('homework_id', $homeworks->pluck('id'))->get()->groupBy('user_id');
-
-        $quizIds = Quiz::where('course_id', $course->course_id)->pluck('id');
-        $best = QuizAttempt::whereIn('quiz_id', $quizIds)
-            ->select('user_id', 'quiz_id', DB::raw('max(percent) as best'))->groupBy('user_id', 'quiz_id')->get()->groupBy('user_id');
-
-        $attendance = Attendance::where('course_id', $course->course_id)
-            ->select('student_id', DB::raw("sum(case when status in ('present','late') then 1 else 0 end) as attended"), DB::raw('count(*) as total'))
-            ->groupBy('student_id')->get()->keyBy('student_id');
-
-        $rows = $students->map(function (Student $s) use ($users, $subs, $maxPoints, $best, $attendance, $homeworks, $quizIds) {
-            $userId = $users[$s->email] ?? null;
-            $mySubs = $userId ? ($subs[$userId] ?? collect()) : collect();
-            $graded = $mySubs->where('status', 'graded')->filter(fn ($x) => ($maxPoints[$x->homework_id] ?? 0) > 0);
-            $hw = $graded->count() ? (int) round($graded->avg(fn ($x) => $x->grade / $maxPoints[$x->homework_id] * 100)) : null;
-            $myBest = $userId ? ($best[$userId] ?? collect()) : collect();
-            $quiz = $myBest->count() ? (int) round($myBest->avg('best')) : null;
-            $att = $attendance[$s->student_id] ?? null;
-            $attRate = $att && $att->total ? (int) round($att->attended / $att->total * 100) : null;
-
-            // Overall: homework 40%, quizzes 40%, attendance 20% — re-weighted over the parts that exist.
-            $overall = GradingPolicy::overall($hw, $quiz, $attRate);
-
-            return [
-                'id' => $s->student_id,
-                'code' => $s->student_code,
-                'name' => trim(($s->first_name_latin ?? '').' '.($s->last_name_latin ?? '')) ?: trim($s->first_name.' '.$s->last_name),
-                'name_kh' => trim($s->first_name.' '.$s->last_name),
-                'homework' => $hw,
-                'homework_done' => $mySubs->count(),
-                'homework_total' => $homeworks->count(),
-                'quiz' => $quiz,
-                'quiz_done' => $myBest->count(),
-                'quiz_total' => $quizIds->count(),
-                'attendance' => $attRate,
-                'overall' => $overall,
-                'letter' => GradingPolicy::letter($overall),
-            ];
-        });
-
-        $withScore = $rows->whereNotNull('overall');
-
-        return [$rows, [
-            'students' => $rows->count(),
-            'avg' => $withScore->count() ? (int) round($withScore->avg('overall')) : null,
-            'pass' => $withScore->where('overall', '>=', GradingPolicy::PASS_MARK)->count(),
-            'graded_students' => $withScore->count(),
-            'homeworks' => $homeworks->count(),
-            'quizzes' => $quizIds->count(),
-            'to_grade' => 0,
-        ]];
+        return app(\App\Services\GradebookService::class)->forCourse($course);
     }
 }

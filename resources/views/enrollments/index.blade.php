@@ -256,6 +256,13 @@
     </div>
 </section>
 
+@if (($needsTermReview ?? 0) > 0)
+    <div class="alert alert-warning d-flex align-items-center justify-content-between flex-wrap" style="gap:10px">
+        <span><i class="fas fa-calendar-times mr-1"></i> ការចុះឈ្មោះ <b>{{ $needsTermReview }}</b> មិនទាន់ភ្ជាប់នឹងឆ្នាំសិក្សា/ឆមាស — ត្រូវការការពិនិត្យ។</span>
+        @perm('enrollments.update')<a href="{{ route('enrollments.terms') }}" class="btn btn-sm btn-warning font-weight-bold">ពិនិត្យឥឡូវ</a>@endperm
+    </div>
+@endif
+
 @if (session('success'))
     <div class="alert alert-premium alert-dismissible fade show" role="alert">
         {{ session('success') }}

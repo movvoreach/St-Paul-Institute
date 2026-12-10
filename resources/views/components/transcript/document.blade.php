@@ -75,7 +75,7 @@
                 <th>ដេប៉ាតឺម៉ង់ / Department</th><td>{{ $t['department']->department_name ?? '—' }}</td>
             </tr>
             <tr>
-                <th>ជំនាញ / Major · Program</th><td>{{ $t['program'] ?? '—' }}</td>
+                <th>ជំនាញ / Major · Program</th><td>{{ $t['program']?->department_name ?? '—' }}@if ($t['year_level']) · Year {{ $t['year_level'] }}@endif</td>
                 <th>ឆ្នាំសិក្សាចុងក្រោយ / Latest year</th><td>{{ $t['latest_year'] ?? '—' }}@if ($t['latest_semester']) · {{ $t['latest_semester'] }}@endif</td>
             </tr>
             @if ($t['focus'])

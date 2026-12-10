@@ -137,12 +137,13 @@
             <div class="lms-card-head"><h3><i class="fas fa-university text-primary mr-1"></i> ស្ថានភាពសិក្សាបច្ចុប្បន្ន (Current academic status)</h3></div>
             <div class="lms-card-body">
                 <dl class="sd-dl">
-                    <div><dt>កម្មវិធីសិក្សា (Program)</dt><dd class="na">{{ $notRecorded }}</dd></div>
+                    <div><dt>កម្មវិធីសិក្សា (Program)</dt><dd class="{{ $student->program ? '' : 'na' }}">{{ $student->program?->department_name ?? $notRecorded }}</dd></div>
                     <div><dt>មហាវិទ្យាល័យ (Faculty)</dt><dd class="{{ $current['faculty'] ? '' : 'na' }}">{{ $current['faculty']->faculty_name ?? $notRecorded }}</dd></div>
                     <div><dt>ដេប៉ាតឺម៉ង់ (Department)</dt><dd class="{{ $current['department'] ? '' : 'na' }}">{{ $current['department']->department_name ?? $notRecorded }}</dd></div>
                     <div><dt>ឆ្នាំសិក្សា (Academic year)</dt><dd class="{{ $current['academic_year'] ? '' : 'na' }}">{{ $current['academic_year']->year_name ?? $notRecorded }}</dd></div>
                     <div><dt>ឆមាស (Semester)</dt><dd class="{{ $current['semester'] ? '' : 'na' }}">{{ $current['semester'] ?? $notRecorded }}</dd></div>
-                    <div><dt>កម្រិតឆ្នាំ (Year level)</dt><dd class="na">{{ $notRecorded }}</dd></div>
+                    <div><dt>កម្រិតឆ្នាំ (Year level)</dt><dd class="{{ $student->year_level ? '' : 'na' }}">{{ \App\Models\Student::YEAR_LEVELS[$student->year_level] ?? $notRecorded }}</dd></div>
+                    <div><dt>ឆ្នាំចូលរៀន (Admission year)</dt><dd class="{{ $student->admissionYear ? '' : 'na' }}">{{ $student->admissionYear?->year_name ?? $notRecorded }}</dd></div>
                     <div><dt>ស្ថានភាពចុះឈ្មោះ (Enrollment status)</dt><dd>
                         @if ($current['enrollment_status'] === 'studying') {!! $badge('studying') !!}
                         @elseif ($current['enrollment_status'] === 'not_studying') <span class="sd-badge not_studying">មិនមានវគ្គកំពុងសិក្សា (No active course)</span>
@@ -151,24 +152,39 @@
                     </dd></div>
                 </dl>
                 <p class="lms-muted mb-0 mt-3" style="font-size:12.5px"><i class="fas fa-info-circle"></i>
-                    ផ្នែក និងឆ្នាំសិក្សាត្រូវបានយកពីការចុះឈ្មោះចុងក្រោយ។ Department and academic year come from the student's latest course enrollment; program and year level will appear once academic registration is recorded.</p>
+                    កម្មវិធីសិក្សា កម្រិតឆ្នាំ និងឆ្នាំចូលរៀន កំណត់នៅទម្រង់កែប្រែនិស្សិត។ Program, year level and admission year are set on the student form; academic year and semester come from the latest enrollment.</p>
             </div>
         </div>
+
+        @php $promotions = $student->promotions()->with(['academicYear', 'promoter:id,name'])->latest('created_at')->get(); @endphp
+        @if ($promotions->isNotEmpty())
+            <div class="lms-card">
+                <div class="lms-card-head"><h3><i class="fas fa-level-up-alt text-primary mr-1"></i> ប្រវត្តិដំឡើងឆ្នាំ (Year-level history)</h3></div>
+                <div class="table-responsive"><table class="lms-table">
+                    <thead><tr><th>ពេល</th><th>ពី → ទៅ</th><th>ឆ្នាំសិក្សា</th><th>ដោយ</th><th>កំណត់សម្គាល់</th></tr></thead>
+                    <tbody>
+                    @foreach ($promotions as $p)
+                        <tr><td>{{ $p->created_at?->format('d/m/Y') }}</td><td>{{ $p->from_level ?? '—' }} → <b>{{ $p->to_level }}</b></td>
+                            <td>{{ $p->academicYear?->year_name ?? '—' }}</td><td>{{ $p->promoter?->name ?? '—' }}</td><td class="lms-muted">{{ $p->note }}</td></tr>
+                    @endforeach
+                    </tbody>
+                </table></div>
+            </div>
+        @endif
     </section>
 
     {{-- ============ Enrolled courses (current) ============ --}}
     <section class="sd-pane" id="pane-courses" role="tabpanel">
         <div class="lms-card">
             <div class="lms-card-head"><h3><i class="fas fa-book-reader text-primary mr-1"></i> វគ្គសិក្សាកំពុងសិក្សា (Currently enrolled)</h3></div>
-            @php $activeRows = $record['courses']->filter(fn ($r) => $r['enrollment']->status === 'studying'); @endphp
-            @if ($activeRows->isEmpty())
+            @if ($record['courses']->filter(fn ($r) => $r['enrollment']->status === 'studying')->isEmpty())
                 <div class="lms-empty"><i class="fas fa-book"></i>មិនមានវគ្គសិក្សាកំពុងសិក្សាទេ។ No active course enrollments.</div>
             @else
                 <div class="table-responsive">
                     <table class="lms-table">
                         <thead><tr><th>វគ្គសិក្សា (Course)</th><th>ដេប៉ាតឺម៉ង់</th><th>ថ្នាក់ / បន្ទប់ (Class)</th><th>ឆ្នាំ / ឆមាស</th><th>វឌ្ឍនភាព (Progress)</th><th>វត្តមាន</th><th>ចុះឈ្មោះ (Enrolled)</th></tr></thead>
                         <tbody>
-                            @foreach ($activeRows as $r)
+                            @foreach ($record['courses']->filter(fn ($r) => $r['enrollment']->status === 'studying') as $r)
                                 <tr>
                                     <td><div style="font-weight:700">{{ $r['course']->course_name ?? 'N/A' }}</div><span class="lms-code">{{ $r['course']->course_code ?? '' }}</span></td>
                                     <td>{{ $r['course']?->department?->department_name ?? '—' }}</td>

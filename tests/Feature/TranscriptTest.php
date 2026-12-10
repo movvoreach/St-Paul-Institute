@@ -115,6 +115,8 @@ class TranscriptTest extends TestCase
     public function test_single_transcript_shows_all_years_with_existing_grading_rule(): void
     {
         $h = $this->studentWithHistory();
+        // With no grade-point scale / credits configured the transcript must say so instead of inventing a GPA.
+        config(['academic.grade_points' => [], 'academic.credits.default' => null]);
         $before = $this->snapshot();
 
         $page = $this->actingAs($this->admin)->get(route('students.transcript', $h['student']))->assertOk();

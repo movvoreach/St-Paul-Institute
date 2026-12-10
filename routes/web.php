@@ -99,6 +99,12 @@ Route::middleware(['auth', 'role:'.implode(',', App\Models\User::STAFF_ROLES)])-
     Route::get('students/{student}/transcript', [App\Http\Controllers\TranscriptController::class, 'show'])->whereNumber('student')->name('students.transcript')->middleware('permission:transcripts.print');
     Route::match(['get', 'post'], 'students/transcripts', [App\Http\Controllers\TranscriptController::class, 'bulk'])->name('students.transcripts')->middleware('permission:transcripts.print');
     Route::post('enrollments/class', [App\Http\Controllers\EnrollmentController::class, 'storeClass'])->name('enrollments.store_class')->middleware('permission:enrollments.create');
+    // Enrollments not linked to a year/semester: admin review, never auto-filled.
+    Route::get('enrollments/terms', [App\Http\Controllers\EnrollmentTermController::class, 'index'])->name('enrollments.terms')->middleware('permission:enrollments.update');
+    Route::post('enrollments/terms', [App\Http\Controllers\EnrollmentTermController::class, 'assign'])->name('enrollments.terms.assign')->middleware('permission:enrollments.update');
+    // Year-level promotion with history.
+    Route::get('promotions', [App\Http\Controllers\PromotionController::class, 'index'])->name('promotions.index')->middleware('permission:students.promote');
+    Route::post('promotions', [App\Http\Controllers\PromotionController::class, 'store'])->name('promotions.store')->middleware('permission:students.promote');
     $resource('enrollments', App\Http\Controllers\EnrollmentController::class, 'enrollments');
     $resource('users', UserController::class, 'users');
     Route::post('users/{user}/restore', [UserController::class, 'restore'])->name('users.restore')->middleware('permission:users.restore,users.delete');
@@ -121,6 +127,8 @@ Route::middleware(['auth', 'role:'.implode(',', App\Models\User::STAFF_ROLES)])-
     Route::post('attendances', [App\Http\Controllers\AttendanceController::class, 'store'])->name('attendances.store')->middleware('permission:attendance.manage');
     Route::get('scores', [App\Http\Controllers\ScoreController::class, 'index'])->name('scores.index')->middleware('permission:grades.view');
     Route::post('scores/{submission}', [App\Http\Controllers\ScoreController::class, 'grade'])->name('scores.grade')->middleware('permission:grades.update');
+    Route::post('scores/courses/{course}/finalize', [App\Http\Controllers\ScoreController::class, 'finalize'])->name('scores.finalize')->middleware('permission:grades.finalize');
+    Route::post('scores/results/{enrollment}/reopen', [App\Http\Controllers\ScoreController::class, 'reopen'])->name('scores.reopen')->middleware('permission:grades.finalize');
 
     // Online learning: assignments, quizzes/exams, progress, discussion forum
     Route::get('assignments', [App\Http\Controllers\AssignmentController::class, 'index'])->name('assignments.index')->middleware('permission:assignments.view');

@@ -6,6 +6,7 @@ use App\Http\Controllers\Concerns\ScopesCourseAccess;
 use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\Student;
+use App\Services\EnrollmentTermService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -35,7 +36,9 @@ class EnrollmentController extends Controller
             ->groupBy('course_id')
             ->map(fn ($items) => $items->pluck('student_id'));
 
-        return view('enrollments.index', compact('enrollments', 'students', 'courses', 'classRooms', 'enrolledStudentsMap'));
+        $needsTermReview = $scope === null ? app(EnrollmentTermService::class)->needsReview()->count() : 0;
+
+        return view('enrollments.index', compact('enrollments', 'students', 'courses', 'classRooms', 'enrolledStudentsMap', 'needsTermReview'));
     }
 
     public function create()
@@ -63,7 +66,8 @@ class EnrollmentController extends Controller
             return back()->withErrors(['student_id' => 'និស្សិតនេះបានចុះឈ្មោះក្នុងវគ្គសិក្សានេះរួចហើយ។ (Already enrolled.)'])->withInput();
         }
 
-        Enrollment::create($validated);
+        // New enrollments are linked to the term that contains their enrollment date.
+        Enrollment::create($validated + app(EnrollmentTermService::class)->termFor($validated['enrollment_date']));
 
         return back()->with('success', 'ការចុះឈ្មោះត្រូវបានបង្កើតដោយជោគជ័យ។');
     }
@@ -85,7 +89,8 @@ class EnrollmentController extends Controller
         $already = Enrollment::where('course_id', $validated['course_id'])->whereIn('student_id', $classStudents)->pluck('student_id');
         $new = $classStudents->diff($already)->values();
 
-        DB::transaction(function () use ($new, $validated) {
+        $term = app(EnrollmentTermService::class)->termFor($validated['enrollment_date']);
+        DB::transaction(function () use ($new, $validated, $term) {
             foreach ($new as $studentId) {
                 Enrollment::create([
                     'student_id' => $studentId,
@@ -93,7 +98,7 @@ class EnrollmentController extends Controller
                     'class_room_id' => $validated['class_room_id'],
                     'enrollment_date' => $validated['enrollment_date'],
                     'status' => 'studying',
-                ]);
+                ] + $term);
             }
         });
 

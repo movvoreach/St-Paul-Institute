@@ -121,7 +121,8 @@ class TranscriptService
             $years[$yi] = $year;
         }
 
-        $department = $enrollments->map(fn ($e) => $e->course?->department)->filter()
+        // The student's own program when recorded; otherwise the department most of their courses belong to.
+        $department = $student->program ?? $enrollments->map(fn ($e) => $e->course?->department)->filter()
             ->groupBy('department_id')->sortByDesc(fn ($g) => $g->count())->first()?->first();
         $latestYear = $enrollments->filter(fn ($e) => $e->academicYear)->sortBy(fn ($e) => $e->academicYear->start_date)->last();
 
@@ -132,7 +133,9 @@ class TranscriptService
             'photo' => $user?->avatar_url,
             'department' => $department,
             'faculty' => $department?->faculty,
-            'program' => null, // no program table exists yet
+            'program' => $student->program,
+            'year_level' => $student->year_level,
+            'admission_year' => $student->admissionYear?->year_name,
             'latest_year' => $latestYear?->academicYear?->year_name,
             'latest_semester' => $latestYear ? ($semesters[$latestYear->semester_id]->semester_name ?? null) : null,
             'focus' => $focus,
@@ -166,8 +169,13 @@ class TranscriptService
             'dropped' => 'withdrawn',
             default => 'other',
         };
+        // A finalized (saved) result is official: it wins over the live gradebook.
+        if ($e->isFinalized()) {
+            $state = 'graded';
+            $overall = $e->final_score;
+        }
         $graded = $state === 'graded';
-        $letter = $graded ? GradingPolicy::letter($overall) : null;
+        $letter = $graded ? ($e->isFinalized() ? $e->final_letter : GradingPolicy::letter($overall)) : null;
         $code = $e->course?->course_code;
 
         return [
@@ -175,10 +183,11 @@ class TranscriptService
             'course_id' => $e->course_id,
             'code' => $code,
             'name' => $e->course?->course_name ?? '—',
-            'credits' => GradingPolicy::credits($code),
+            'credits' => $e->isFinalized() && $e->credits !== null ? (float) $e->credits : GradingPolicy::credits($code, $e->course?->credits),
             'score' => $graded ? $overall : null,
             'letter' => $letter,
-            'points' => $graded ? GradingPolicy::gradePoints($letter) : null,
+            'points' => $graded ? ($e->isFinalized() && $e->grade_points !== null ? (float) $e->grade_points : GradingPolicy::gradePoints($letter)) : null,
+            'finalized' => $e->isFinalized(),
             'passed' => $graded ? GradingPolicy::passed($overall) : null,
             'state' => $state,
             'status' => $e->status,
