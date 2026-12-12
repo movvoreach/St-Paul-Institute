@@ -76,24 +76,31 @@ trait ScopesCourseAccess
 
     /**
      * May this person see the course in the catalogue (title, outline)?
-     *  - public: everyone; university_students: any signed-in active account;
+     *  - public: active university accounts; university_students: active students and staff;
      *  - private or archived: only staff who manage it, read-only staff, and its own students.
      */
     protected function canSeeCourse(?User $u, \App\Models\Course $course): bool
     {
+        if (! $u || ! $u->isActiveAccount()) {
+            return false;
+        }
+
         // Not approved yet (draft / pending / rejected): only the staff who manage it.
         if (! $course->isApproved()) {
-            return $u !== null && $u->isActiveAccount() && $this->isStaff($u) && $this->canStudyCourse($u, $course);
+            return $this->isStaff($u) && $this->canStudyCourse($u, $course);
         }
         $visibility = $course->visibility ?? 'public';
         if ($visibility === 'public' && ! $course->isArchived()) {
             return true;
         }
-        if (! $u || ! $u->isActiveAccount()) {
-            return false;
-        }
         if ($visibility === 'university_students' && ! $course->isArchived()) {
-            return true;
+            // University-only courses belong in the catalogue for current
+            // students, plus staff who need to manage or review them.
+            return $u->hasRole(User::STAFF_ROLES) || Student::query()
+                ->where('email', $u->email)
+                ->where('status', 'active')
+                ->whereNull('archived_at')
+                ->exists();
         }
 
         return $this->canStudyCourse($u, $course);

@@ -6,13 +6,11 @@ use App\Models\AcademicYear;
 use App\Models\AuditLog;
 use App\Models\Semester;
 use App\Models\Setting;
-use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
-/** System settings: institution details, student self-registration, calendar reminders. */
+/** System settings: institution details and calendar reminders. */
 class SettingsController extends Controller
 {
     public const KEYS = [
@@ -26,7 +24,7 @@ class SettingsController extends Controller
 
     public function index(Request $request): View
     {
-        $values = ['registration.mode' => Setting::registrationMode()];
+        $values = [];
         foreach (self::KEYS as $key => $default) {
             $values[$key] = Setting::get($key, $default);
         }
@@ -38,7 +36,6 @@ class SettingsController extends Controller
         return view('settings.index', [
             'values' => $values,
             'canUpdate' => $request->user()->hasPermission('settings.update'),
-            'pendingAccounts' => User::where('account_status', User::ACCOUNT_PENDING)->count(),
             'activeYear' => AcademicYear::where('is_active', true)->first(),
             'activeSemester' => Semester::with('academicYear')->where('is_active', true)->first(),
             'counts' => [
@@ -51,7 +48,6 @@ class SettingsController extends Controller
     public function update(Request $request): RedirectResponse
     {
         $data = $request->validate([
-            'registration_mode' => ['required', Rule::in(Setting::REGISTRATION_MODES)],
             'institution_name' => ['required', 'string', 'max:150'],
             'institution_name_kh' => ['nullable', 'string', 'max:150'],
             'institution_email' => ['nullable', 'email', 'max:150'],
@@ -61,7 +57,6 @@ class SettingsController extends Controller
         ]);
 
         $new = [
-            'registration.mode' => $data['registration_mode'],
             'institution.name' => $data['institution_name'],
             'institution.name_kh' => $data['institution_name_kh'] ?? null,
             'institution.email' => $data['institution_email'] ?? null,
@@ -74,7 +69,6 @@ class SettingsController extends Controller
         $changed = [];
         foreach ($new as $key => $value) {
             $before = match ($key) {
-                'registration.mode' => Setting::registrationMode(),
                 'institution.name' => Setting::institution()['name_en'],
                 'institution.name_kh' => Setting::institution()['name_kh'],
                 default => Setting::get($key, self::KEYS[$key] ?? null),

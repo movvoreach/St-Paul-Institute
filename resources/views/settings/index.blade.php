@@ -38,26 +38,11 @@
         <form method="POST" action="{{ route('settings.update') }}" class="lms-card">
             @csrf @method('PUT')
             <fieldset @disabled(! $canUpdate) class="lms-card-body">
-                <div class="set-section">ការចុះឈ្មោះគណនីនិស្សិត (Self-registration)</div>
-                <div class="reg-modes" role="radiogroup">
-                    @foreach ([
-                        'open' => ['fa-door-open', 'បើកចំហ', 'Open', 'អ្នកណាក៏អាចបង្កើតគណនី ហើយចូលប្រើបានភ្លាម។'],
-                        'approval' => ['fa-user-check', 'ត្រូវការអនុម័ត', 'Approval', 'គណនីថ្មីរង់ចាំអ្នកគ្រប់គ្រងអនុម័តមុនពេលចូលប្រើ។'],
-                        'closed' => ['fa-door-closed', 'បិទ', 'Closed', 'មិនអនុញ្ញាតឱ្យចុះឈ្មោះខ្លួនឯង — តែអ្នកគ្រប់គ្រងបង្កើតគណនី។'],
-                    ] as $mode => [$icon, $kh, $en, $help])
-                        <label>
-                            <input type="radio" name="registration_mode" value="{{ $mode }}" @checked(old('registration_mode', $values['registration.mode']) === $mode)>
-                            <span class="box"><b><i class="fas {{ $icon }}" aria-hidden="true"></i> {{ $kh }} <span class="lms-muted" style="font-weight:500">({{ $en }})</span></b><small>{{ $help }}</small></span>
-                        </label>
-                    @endforeach
-                </div>
-                @if ($pendingAccounts)
-                    <div class="mt-2 small"><i class="fas fa-hourglass-half text-warning"></i> មានគណនី <b>{{ $pendingAccounts }}</b> កំពុងរង់ចាំអនុម័ត —
-                        @perm('users.view')<a href="{{ route('users.index', ['account' => 'pending']) }}">ពិនិត្យឥឡូវ</a>@endperm</div>
-                @endif
+                <div class="set-section">University accounts</div>
+                <p class="text-muted">Self-registration is disabled. University administrators create and manage student and staff accounts.</p>
 
-                <hr class="my-4">
-                <div class="set-section">ព័ត៌មានស្ថាប័ន (Institution)</div>
+                <hr class="my-4" />
+                <div class="set-section">Institution</div>
                 <div class="form-row">
                     <div class="form-group col-md-6">
                         <label for="institution_name">ឈ្មោះ (English) <span class="text-danger">*</span></label>
