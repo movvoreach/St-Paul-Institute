@@ -84,6 +84,6 @@ RUN chmod 0755 /usr/local/bin/start-container \
 EXPOSE 10000
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
-    CMD-SHELL curl --fail --silent "http://127.0.0.1:${PORT:-10000}/up" || exit 1
+    CMD curl --fail --silent "http://127.0.0.1:${PORT:-10000}/up" || exit 1
 
 ENTRYPOINT ["/usr/local/bin/start-container"]
