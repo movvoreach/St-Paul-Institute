@@ -149,6 +149,10 @@ Never put a Supabase service-role key in Vue/Vite environment variables. Vite ex
 
 Check application logs in the Render dashboard. Do not enable `APP_DEBUG` in production.
 
+## Optional Telegram exception alerts
+
+Add the Telegram bot to the target group with permission to send messages. Set `TELEGRAM_BOT_TOKEN` as a Render secret and `TELEGRAM_CHAT_ID` as the target group ID. For a forum topic, optionally set `TELEGRAM_MESSAGE_THREAD_ID`. Alerts are sent only when both the token and chat ID are configured. The alert includes the request path without query parameters; repeated identical exceptions are suppressed for one minute.
+
 ## 7. Test and release checklist
 
 Run the Vue production build and Laravel tests locally before release. Tests should use the SQLite in-memory test configuration in `phpunit.xml`, not the Supabase connection. Then validate the Docker build, API health route, login/token flow, role-protected routes, CORS preflight, file upload/download, and transcript export against a disposable staging database and Storage buckets.
