@@ -151,7 +151,7 @@ Check application logs in the Render dashboard. Do not enable `APP_DEBUG` in pro
 
 ## Optional Telegram exception alerts
 
-Add the Telegram bot to the target group with permission to send messages. Set `TELEGRAM_BOT_TOKEN` as a Render secret and `TELEGRAM_CHAT_ID` as the target group ID. For a forum topic, optionally set `TELEGRAM_MESSAGE_THREAD_ID`. Alerts are sent only when both the token and chat ID are configured. The alert includes the request path without query parameters; repeated identical exceptions are suppressed for one minute.
+Add the Telegram bot to the target group with permission to send messages. Set `TELEGRAM_BOT_TOKEN` as a Render secret and `TELEGRAM_CHAT_ID` as the target group ID. For a forum topic, optionally set `TELEGRAM_MESSAGE_THREAD_ID`. Alerts are sent only when both the token and chat ID are configured. Alerts include the request URL and context; sensitive query values such as email, phone, password, and token are redacted. Repeated identical exceptions are suppressed for one minute.
 
 ## 7. Test and release checklist
 

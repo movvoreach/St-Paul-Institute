@@ -6,6 +6,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use Illuminate\Http\Request;
 use Throwable;
 
 class TelegramExceptionReporter
@@ -23,12 +24,12 @@ class TelegramExceptionReporter
         try {
             $request = app()->bound('request') ? request() : null;
             $method = $request?->method() ?? 'CLI';
-            $path = $request?->url() ?? 'background/console';
+            $url = $this->requestUrl($request);
             $message = $this->safeMessage($exception);
             $signature = hash('sha256', implode('|', [
                 $exception::class,
                 $method,
-                $path,
+                $url,
                 $message,
             ]));
 
@@ -38,20 +39,23 @@ class TelegramExceptionReporter
             }
 
             $userName = $request?->user()?->name ?? 'Guest / system';
-            $file = $this->relativeFile($exception->getFile());
             $userAgent = $request?->userAgent() ?? '-';
+            $environment = app()->environment();
+            $errorMessage = $message !== '' ? $message : $exception::class;
 
             $text = implode("\n", [
-                '🚨 New exception from '.config('app.name', 'Laravel').' 🚨',
-                '⚙️ Env • '.app()->environment(),
-                '❗️ '.$exception::class,
-                'Message • '.$message,
-                '🔗 URL • '.$method.' '.$path,
-                '📄 File • '.$file.':'.$exception->getLine(),
-                '🕛 Time • '.now()->toDateTimeString(),
-                '🤵 User • '.Str::limit($this->singleLine((string) $userName), 120),
+                '🚨 New Exceptions from '.config('app.name', 'Laravel').' '.$environment.' 🚨',
+                '',
+                $errorMessage,
+                '',
+                '⚙️ Env • '.$environment,
+                '🔗 URL • '.$method.' '.$url,
+                '❗ File • '.$exception->getFile(),
+                '🚀 Line • '.$exception->getLine(),
+                '🕛 '.now()->toDateTimeString(),
                 '📶 IP • '.($request?->ip() ?? '-'),
-                '📱 Browser • '.Str::limit($this->singleLine($userAgent), 200),
+                '📱 '.Str::limit($this->singleLine($userAgent), 200),
+                '🤵 '.Str::limit($this->singleLine((string) $userName), 120),
             ]);
 
             $payload = [
@@ -104,12 +108,27 @@ class TelegramExceptionReporter
         return trim((string) preg_replace('/\s+/u', ' ', $value));
     }
 
-    private function relativeFile(string $file): string
+    private function requestUrl(?Request $request): string
     {
-        $basePath = rtrim(base_path(), DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR;
+        if ($request === null) {
+            return 'background/console';
+        }
 
-        return str_starts_with($file, $basePath)
-            ? substr($file, strlen($basePath))
-            : basename($file);
+        $query = $request->query();
+
+        return $request->url().($query === [] ? '' : '?'.http_build_query($this->redactQuery($query)));
+    }
+
+    private function redactQuery(array $query): array
+    {
+        foreach ($query as $key => $value) {
+            if (preg_match('/email|phone|password|token|secret|authorization|api[_-]?key/i', (string) $key)) {
+                $query[$key] = '[redacted]';
+            } elseif (is_array($value)) {
+                $query[$key] = $this->redactQuery($value);
+            }
+        }
+
+        return $query;
     }
 }
