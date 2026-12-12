@@ -10,7 +10,6 @@ README.md
 **/.env.*
 **/node_modules
 **/vendor
-**/dist
 **/dist-ssr
 **/public/build
 **/public/hot
