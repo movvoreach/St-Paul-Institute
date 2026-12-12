@@ -1,0 +1,210 @@
+/* Shared visual layer for the Laravel staff portals (admin and teacher). */
+:root {
+    --ui-ink: #17243a;
+    --ui-muted: #64748b;
+    --ui-line: #e4eaf1;
+    --ui-canvas: #f5f7fa;
+    --ui-surface: #fff;
+    --ui-radius: 14px;
+    --ui-shadow: 0 1px 2px rgba(15, 23, 42, .035), 0 12px 28px -24px rgba(15, 23, 42, .28);
+}
+
+body {
+    color: var(--ui-ink);
+    background: var(--ui-canvas);
+}
+
+.content-wrapper {
+    background: var(--ui-canvas) !important;
+}
+
+.content-wrapper > .content {
+    padding-bottom: 2rem;
+}
+
+.content-wrapper > .content.mt-5 {
+    margin-top: 1rem !important;
+}
+
+.content-wrapper > .content > .container-fluid {
+    padding-top: .75rem !important;
+}
+
+.main-header.navbar {
+    min-height: 64px;
+    background: rgba(255, 255, 255, .96);
+    border-bottom: 1px solid var(--ui-line);
+    box-shadow: 0 4px 18px -16px rgba(15, 23, 42, .35);
+}
+
+.main-header .nav-link {
+    color: #475569;
+    transition: color .16s ease, background-color .16s ease;
+}
+
+.main-header .nav-link:hover,
+.main-header .nav-link:focus-visible {
+    color: var(--brand-primary);
+    background: var(--brand-primary-50);
+}
+
+.main-footer {
+    color: var(--ui-muted);
+    background: var(--ui-surface);
+    border-top: 1px solid var(--ui-line);
+}
+
+.card {
+    border: 1px solid var(--ui-line);
+    border-radius: var(--ui-radius);
+    background: var(--ui-surface);
+    box-shadow: var(--ui-shadow);
+}
+
+.card:not(.card-outline) > .card-header {
+    color: var(--ui-ink);
+    background: #fff;
+    border-bottom: 1px solid #edf1f5;
+    border-radius: var(--ui-radius) var(--ui-radius) 0 0;
+}
+
+.card-header,
+.card-body,
+.card-footer {
+    padding: 1rem 1.2rem;
+}
+
+.card-footer {
+    background: #fbfcfe;
+    border-top: 1px solid #edf1f5;
+    border-radius: 0 0 var(--ui-radius) var(--ui-radius);
+}
+
+.card-primary:not(.card-outline) > .card-header,
+.card-info:not(.card-outline) > .card-header,
+.card-success:not(.card-outline) > .card-header,
+.card-warning:not(.card-outline) > .card-header,
+.card-danger:not(.card-outline) > .card-header {
+    color: var(--ui-ink);
+    background: #fff;
+}
+
+.btn,
+.form-control,
+.custom-select,
+.select2-container--bootstrap4 .select2-selection {
+    border-radius: 10px;
+}
+
+.btn {
+    min-height: 38px;
+    font-weight: 600;
+    transition: transform .16s ease, box-shadow .16s ease, background-color .16s ease;
+}
+
+.btn:not(:disabled):hover {
+    transform: translateY(-1px);
+}
+
+.form-control,
+.custom-select,
+.select2-container--bootstrap4 .select2-selection {
+    min-height: 42px;
+    border-color: #d8e0e9;
+    color: var(--ui-ink);
+    background-color: #fff;
+}
+
+.form-control:focus,
+.custom-select:focus,
+.select2-container--bootstrap4.select2-container--focus .select2-selection {
+    border-color: #79b5d6;
+    box-shadow: 0 0 0 3px rgba(5, 104, 160, .13);
+}
+
+.table thead th {
+    color: #526174;
+    background: #f7f9fc;
+    border-bottom: 1px solid var(--ui-line);
+    font-size: .8rem;
+    font-weight: 700;
+    vertical-align: middle;
+}
+
+.table td,
+.table th {
+    border-color: #edf1f5;
+    vertical-align: middle;
+}
+
+.table tbody tr {
+    transition: background-color .14s ease;
+}
+
+.table-hover tbody tr:hover {
+    background: #f8fbfd;
+}
+
+.dataTables_wrapper .dataTables_filter input,
+.dataTables_wrapper .dataTables_length select,
+.pagination .page-link {
+    border-radius: 9px;
+}
+
+.pagination .page-link {
+    margin: 0 2px;
+    color: var(--brand-primary);
+    border-color: var(--ui-line);
+}
+
+.pagination .page-item.active .page-link {
+    color: #fff;
+    background: var(--brand-primary);
+    border-color: var(--brand-primary);
+}
+
+.modal-content {
+    overflow: hidden;
+    border: 1px solid var(--ui-line);
+    border-radius: 18px;
+    box-shadow: 0 24px 64px -28px rgba(15, 23, 42, .5);
+}
+
+.modal-header {
+    background: #fbfcfe;
+    border-bottom-color: #edf1f5;
+}
+
+.modal-footer {
+    background: #fbfcfe;
+    border-top-color: #edf1f5;
+}
+
+:focus-visible {
+    outline: 2px solid var(--brand-primary);
+    outline-offset: 2px;
+}
+
+@media (max-width: 767.98px) {
+    .content-wrapper > .content > .container-fluid {
+        padding-right: .75rem;
+        padding-left: .75rem;
+    }
+
+    .card-header,
+    .card-body,
+    .card-footer {
+        padding: .9rem 1rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+    }
+}

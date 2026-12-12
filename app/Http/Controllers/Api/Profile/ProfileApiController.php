@@ -48,17 +48,26 @@ class ProfileApiController extends Controller
     public function password(Request $request): JsonResponse
     {
         $user = $request->user();
+        // Right after signing in with an emailed temporary password, the user has just proved
+        // they know it, so they are not asked for it a second time.
+        $forced = (bool) $user->must_change_password;
         $v = $request->validate([
-            'current_password' => ['required', 'string'],
+            'current_password' => [$forced ? 'nullable' : 'required', 'string'],
             'password' => ['required', 'confirmed', Password::min(8)],
         ]);
-        if (! Hash::check($v['current_password'], $user->password)) {
+        if ($forced && Hash::check($v['password'], $user->password)) {
+            return response()->json([
+                'message' => 'Choose a new password, not the temporary one from the email.',
+                'errors' => ['password' => ['Choose a new password, not the temporary one from the email.']],
+            ], 422);
+        }
+        if (! $forced && ! Hash::check($v['current_password'], $user->password)) {
             return response()->json([
                 'message' => 'Your current password is not correct.',
                 'errors' => ['current_password' => ['Your current password is not correct.']],
             ], 422);
         }
-        $user->update(['password' => Hash::make($v['password'])]);
+        $user->forceFill(['password' => Hash::make($v['password']), 'must_change_password' => false])->save();
         // Sign out other devices; keep this one.
         $user->tokens()->where('id', '!=', $user->currentAccessToken()?->id)->delete();
 
@@ -99,6 +108,7 @@ class ProfileApiController extends Controller
             'user' => array_merge($user->only(['id', 'name', 'email', 'first_name', 'last_name', 'first_name_latin', 'last_name_latin']), [
                 'role' => AuthController::primaryRole($user),
                 'avatar_url' => $user->avatar_url,
+                'must_change_password' => (bool) $user->must_change_password,
             ]),
             'roles' => $user->roles->pluck('slug')->values(),
             'permissions' => $user->roles->flatMap->permissions->pluck('slug')->unique()->values(),

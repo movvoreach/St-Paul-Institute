@@ -9,7 +9,7 @@ use App\Models\LessonProgress;
 use App\Models\Student;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
-use Illuminate\Auth\Notifications\ResetPassword;
+use App\Notifications\TemporaryPasswordNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
@@ -27,32 +27,56 @@ class WebPortalApiTest extends TestCase
         $this->seed(DatabaseSeeder::class);
     }
 
-    public function test_forgot_and_reset_password_flow(): void
+    public function test_forgot_password_emails_a_temporary_password_that_must_be_changed(): void
     {
         Notification::fake();
         $user = User::where('email', 'student@example.com')->firstOrFail();
         $user->createToken('old-device');
 
-        // Unknown emails get the same answer (no account discovery).
+        // Unknown emails get the same answer (no account discovery) and nothing is sent.
         $this->postJson('/api/forgot-password', ['email' => 'nobody@example.com'])->assertOk();
-        $this->postJson('/api/forgot-password', ['email' => $user->email])->assertOk();
+        Notification::assertNothingSent();
 
-        $token = null;
-        Notification::assertSentTo($user, ResetPassword::class, function (ResetPassword $n) use ($user, &$token) {
-            $token = $n->token;
-            $url = $n->toMail($user)->actionUrl;
+        $this->postJson('/api/forgot-password', ['email' => strtoupper($user->email)])->assertOk();
 
-            return str_contains($url, '/reset-password?token=') && str_contains($url, urlencode($user->email));
+        $temp = null;
+        Notification::assertSentTo($user, TemporaryPasswordNotification::class, function ($n) use (&$temp) {
+            $temp = $n->password;
+
+            return (bool) preg_match('/^[A-Za-z2-9]{12}$/', $temp);
         });
+        $this->assertFalse(Hash::check('password', $user->fresh()->password), 'old password no longer works');
+        $this->assertSame(0, $user->tokens()->count(), 'old sessions are signed out');
 
-        $this->postJson('/api/reset-password', ['token' => 'wrong', 'email' => $user->email, 'password' => 'new-password-1', 'password_confirmation' => 'new-password-1'])
-            ->assertUnprocessable();
-        $this->postJson('/api/reset-password', ['token' => $token, 'email' => $user->email, 'password' => 'new-password-1', 'password_confirmation' => 'new-password-1'])
+        // A second request within the cooldown does not change the password again.
+        $this->postJson('/api/forgot-password', ['email' => $user->email])->assertOk();
+        Notification::assertSentToTimes($user, TemporaryPasswordNotification::class, 1);
+
+        // Signing in with it works and tells the portal to ask for a new password.
+        $token = $this->postJson('/api/login', ['email' => $user->email, 'password' => $temp])
+            ->assertOk()->assertJsonPath('user.must_change_password', true)->json('token');
+        $auth = ['Authorization' => 'Bearer '.$token];
+
+        // The temporary password itself is refused as the new one; no current password is needed.
+        $this->putJson('/api/me/password', ['password' => $temp, 'password_confirmation' => $temp], $auth)
+            ->assertUnprocessable()->assertJsonValidationErrors('password');
+        $this->putJson('/api/me/password', ['password' => 'my-own-pass-1', 'password_confirmation' => 'my-own-pass-1'], $auth)
             ->assertOk();
 
-        $this->assertTrue(Hash::check('new-password-1', $user->fresh()->password));
-        $this->assertSame(0, $user->tokens()->count(), 'old sessions are signed out');
-        $this->postJson('/api/login', ['email' => $user->email, 'password' => 'new-password-1'])->assertOk()->assertJsonStructure(['token']);
+        $this->assertFalse((bool) $user->fresh()->must_change_password);
+        $this->postJson('/api/login', ['email' => $user->email, 'password' => 'my-own-pass-1'])
+            ->assertOk()->assertJsonPath('user.must_change_password', false);
+    }
+
+    public function test_forgot_password_keeps_the_old_password_when_the_email_fails(): void
+    {
+        $user = User::where('email', 'student@example.com')->firstOrFail();
+        Notification::shouldReceive('send')->andThrow(new \RuntimeException('SMTP down'));
+
+        $this->postJson('/api/forgot-password', ['email' => $user->email])->assertStatus(503);
+
+        $this->assertTrue(Hash::check('password', $user->fresh()->password));
+        $this->assertFalse((bool) $user->fresh()->must_change_password);
     }
 
     public function test_enrollments_include_progress_fields_for_the_portal(): void

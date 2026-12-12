@@ -27,7 +27,7 @@
     $statusStyles = [
         'public'    => ['badge' => 'badge-success', 'icon' => 'fa-globe', 'label' => 'សាធារណៈ (Public)'],
         'published' => ['badge' => 'badge-success', 'icon' => 'fa-check-circle', 'label' => 'បានផ្សព្វផ្សាយ (Published)'],
-        'private'   => ['badge' => 'badge-warning', 'icon' => 'fa-hourglass-half', 'label' => 'រង់ចាំការអនុម័ត (Pending approval)'],
+        'private'   => ['badge' => 'badge-warning', 'icon' => 'fa-lock', 'label' => 'ឯកជន (Private)'],
         'draft'     => ['badge' => 'badge-secondary', 'icon' => 'fa-pencil-alt', 'label' => 'ព្រាង (Draft)'],
     ];
 
@@ -1867,7 +1867,7 @@
                                 @endif
                                 @perm('courses.publish')
                                 @unless ($course->archived_at)
-                                    @if (! $course->isApproved())
+                                    @if (! $course->isApproved() || $course->visibility === 'private')
                                         <button type="button" class="btn btn-sm btn-success course-action-icon" title="អនុម័ត (Approve)" aria-label="Approve course"
                                             data-toggle="modal" data-target="#courseReviewModal" data-mode="approve" data-action="{{ route('courses.approve', $course) }}"
                                             data-course="{{ $course->course_code }} — {{ $course->course_name }}" data-visibility="{{ $course->visibility === 'private' ? 'public' : $course->visibility }}">

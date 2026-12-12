@@ -7,6 +7,7 @@ use App\Models\Course;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -73,6 +74,30 @@ class CurriculumApiTest extends TestCase
         if ($lesson) {
             $this->deleteJson("/api/lessons/{$lesson->content_lesson_id}")->assertForbidden();
         }
+    }
+
+    public function test_uploaded_lesson_video_is_playable_with_a_private_signed_url(): void
+    {
+        Storage::fake('public');
+        $this->as('admin');
+
+        $lesson = ContentLesson::firstOrFail();
+        Storage::disk('public')->put('content/videos/lecture.mp4', 'video bytes');
+        $lesson->update(['metadata' => array_merge($lesson->metadata ?? [], [
+            'video' => ['source' => 'upload', 'upload_path' => 'content/videos/lecture.mp4'],
+        ])]);
+
+        $response = $this->getJson("/api/lessons/{$lesson->content_lesson_id}")->assertOk();
+        $videoUrl = $response->json('data.videoUrl');
+        $this->assertNotEmpty($videoUrl);
+        $this->assertStringContainsString('signature=', $videoUrl);
+        $this->assertNull($response->json('data.metadata.video.upload_path'));
+
+        $streamPath = parse_url($videoUrl, PHP_URL_PATH) . '?' . parse_url($videoUrl, PHP_URL_QUERY);
+        $streamResponse = $this->get($streamPath)->assertOk();
+        $this->assertStringContainsString('private', $streamResponse->headers->get('Cache-Control'));
+        $this->assertStringContainsString('no-store', $streamResponse->headers->get('Cache-Control'));
+        $this->get('/api/lessons/' . $lesson->content_lesson_id . '/video')->assertForbidden();
     }
 
     public function test_deleting_a_course_in_use_is_refused_but_an_empty_one_is_deleted(): void

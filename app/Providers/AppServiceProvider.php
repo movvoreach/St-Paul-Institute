@@ -13,6 +13,7 @@ use App\Policies\CourseModulePolicy;
 use App\Policies\EnrollmentPolicy;
 use App\Policies\StudentPolicy;
 use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -39,9 +40,24 @@ class AppServiceProvider extends ServiceProvider
         // Own bucket, so password-reset requests don't share the register limit (5/min per IP + email).
         RateLimiter::for('password-reset', fn (Request $request) => Limit::perMinute(5)->by('pw-reset|'.$request->ip().'|'.strtolower((string) $request->input('email'))));
 
-        // Password-reset emails link to the web portal's reset page.
+        // Password-reset emails link to the web portal's reset page, in Khmer and English.
         ResetPassword::createUrlUsing(fn ($user, string $token) => rtrim(config('app.frontend_url', 'http://localhost:5173'), '/')
             .'/reset-password?token='.$token.'&email='.urlencode($user->getEmailForPasswordReset()));
+        ResetPassword::toMailUsing(function ($user, string $token) {
+            $url = rtrim(config('app.frontend_url', 'http://localhost:5173'), '/')
+                .'/reset-password?token='.$token.'&email='.urlencode($user->getEmailForPasswordReset());
+            $minutes = config('auth.passwords.'.config('auth.defaults.passwords').'.expire', 60);
+
+            return (new MailMessage)
+                ->subject('កំណត់ពាក្យសម្ងាត់ឡើងវិញ | Reset your password – St. Paul Institute')
+                ->greeting('សួស្តី '.($user->name ?? '').' / Hello,')
+                ->line('យើងបានទទួលសំណើកំណត់ពាក្យសម្ងាត់សម្រាប់គណនីរបស់អ្នក។ ចុចប៊ូតុងខាងក្រោមដើម្បីកំណត់ពាក្យសម្ងាត់ថ្មី។')
+                ->line('We received a request to reset the password for your account. Click the button below to choose a new one.')
+                ->action('កំណត់ពាក្យសម្ងាត់ (Reset password)', $url)
+                ->line("តំណនេះនឹងផុតកំណត់ក្នុងរយៈពេល {$minutes} នាទី។ This link expires in {$minutes} minutes.")
+                ->line('ប្រសិនបើអ្នកមិនបានស្នើសុំទេ សូមមិនអើពើអ៊ីមែលនេះ។ If you did not ask for this, you can ignore this email; your password will not change.')
+                ->salutation('St. Paul Institute');
+        });
 
         // An API token stops working as soon as its account is archived or not yet approved.
         Sanctum::authenticateAccessTokensUsing(

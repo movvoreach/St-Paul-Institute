@@ -127,9 +127,32 @@ class CourseApprovalTest extends TestCase
         $this->actingAs($this->admin)->post(route('courses.store'), [
             'course_category_id' => CourseCategory::value('course_category_id'),
             'course_name' => 'Admin Course',
-            'visibility' => 'public',
         ])->assertSessionHasNoErrors();
 
-        $this->assertSame('approved', Course::where('course_name', 'Admin Course')->value('approval_status'));
+        $course = Course::where('course_name', 'Admin Course')->firstOrFail();
+        $this->assertSame('approved', $course->approval_status);
+        $this->assertSame('public', $course->visibility);
+    }
+
+    public function test_admin_can_publish_an_approved_private_course_from_the_course_list(): void
+    {
+        $course = Course::create([
+            'course_category_id' => CourseCategory::value('course_category_id'),
+            'course_code' => 'PRIVATE-8',
+            'course_name' => 'Private Course 8',
+            'visibility' => 'private',
+            'approval_status' => 'approved',
+        ]);
+
+        $this->actingAs($this->admin)->get(route('courses.index'))
+            ->assertOk()
+            ->assertSee('Private')
+            ->assertSee('Approve course');
+
+        $this->actingAs($this->admin)->post(route('courses.approve', $course), ['visibility' => 'public'])
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame('public', $course->fresh()->visibility);
+        $this->assertSame('approved', $course->fresh()->approval_status);
     }
 }

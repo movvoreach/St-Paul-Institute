@@ -4,6 +4,8 @@ namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 
 class ContentLessonResource extends JsonResource
 {
@@ -13,7 +15,7 @@ class ContentLessonResource extends JsonResource
 
         // Catalogue outline for people who may not study the course: no content.
         if ($this->resource->getAttribute('outline_only')) {
-            foreach (['body', 'content', 'videoUrl', 'video_url', 'metadata', 'max_score', 'passing_score'] as $key) {
+            foreach (['body', 'content', 'videoUrl', 'video_url', 'file_url', 'metadata', 'max_score', 'passing_score'] as $key) {
                 $data[$key] = null;
             }
             $data['isLocked'] = true;
@@ -24,6 +26,22 @@ class ContentLessonResource extends JsonResource
 
     private function fullArray(): array
     {
+        $metadata = $this->metadata ?? [];
+        $uploadPath = data_get($metadata, 'video.upload_path');
+        if ($uploadPath) {
+            data_forget($metadata, 'video.upload_path');
+            data_set($metadata, 'video.stream_url', URL::temporarySignedRoute(
+                'api.lessons.video', now()->addHours(2), ['lesson' => $this->content_lesson_id]
+            ));
+        }
+        $videoUrl = $uploadPath
+            ? data_get($metadata, 'video.stream_url')
+            : $this->absoluteUrl($this->video_url);
+        $documentPath = data_get($metadata, 'document.path') ?: $this->file_path;
+        $documentUrl = $documentPath
+            ? URL::to(Storage::disk('public')->url($documentPath))
+            : null;
+
         return [
             'id' => $this->content_lesson_id,
             'content_lesson_id' => $this->content_lesson_id,
@@ -39,8 +57,9 @@ class ContentLessonResource extends JsonResource
             'summary' => $this->summary,
             'body' => $this->body,
             'content' => $this->body,
-            'videoUrl' => $this->absoluteUrl($this->video_url),
-            'video_url' => $this->absoluteUrl($this->video_url),
+            'videoUrl' => $videoUrl,
+            'video_url' => $videoUrl,
+            'file_url' => $documentUrl,
             'duration' => $this->duration_minutes ? ($this->duration_minutes . 'm') : '30m',
             'duration_minutes' => $this->duration_minutes,
             'position' => $this->position,
@@ -50,7 +69,7 @@ class ContentLessonResource extends JsonResource
             'is_published' => (bool) $this->is_published,
             'max_score' => $this->max_score,
             'passing_score' => $this->passing_score,
-            'metadata' => $this->metadata,
+            'metadata' => $metadata,
             'created_at' => $this->created_at?->toISOString(),
             'updated_at' => $this->updated_at?->toISOString(),
         ];

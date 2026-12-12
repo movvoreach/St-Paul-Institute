@@ -29,33 +29,39 @@ use App\Http\Controllers\Api\Learning\LearningApiController;
 // Public E-Learning & Authentication Routes
 // -----------------------------------------------------------------------------
 Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
-Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:5,1');
-Route::post('/forgot-password', [PasswordResetController::class, 'sendLink'])->middleware('throttle:password-reset');
+Route::post('/register', fn () => response()->json([
+    'message' => 'University accounts are created by an administrator. Please contact your university office.',
+], 403))->middleware('throttle:5,1');
+Route::post('/forgot-password', [PasswordResetController::class, 'sendTemporaryPassword'])->middleware('throttle:password-reset');
 Route::post('/reset-password', [PasswordResetController::class, 'reset'])->middleware('throttle:password-reset');
 
-// Public course browsing catalog, lesson previews & academic events
-Route::get('courses', [CourseApiController::class, 'index'])->name('api.courses.index');
-Route::get('courses/{course}', [CourseApiController::class, 'show'])->name('api.courses.show');
-Route::get('courses/{course}/lessons', [ElearningApiController::class, 'lessons'])->name('api.courses.lessons');
 Route::get('lessons/{lesson}', [ElearningApiController::class, 'showLesson'])->middleware('auth:sanctum')->name('api.lessons.show');
-Route::get('course-categories', [CourseCategoryApiController::class, 'index'])->name('api.course_categories.index');
-Route::get('events', [EventApiController::class, 'index'])->name('api.events.index');
+Route::get('lessons/{lesson}/video', [ElearningApiController::class, 'streamVideo'])
+    ->middleware('signed')->name('api.lessons.video');
 Route::get('certificates/verify/{code}', [CertificateApiController::class, 'verify'])->middleware('throttle:30,1')->name('api.certificates.verify');
-Route::get('events/{id}', [EventApiController::class, 'show'])->whereNumber('id')->name('api.events.show');
-Route::get('events/{id}/cover', [EventApiController::class, 'cover'])->whereNumber('id')->name('api.events.cover');
-Route::post('events/{id}/rsvp', [EventApiController::class, 'rsvp'])->middleware('auth:sanctum')->whereNumber('id')->name('api.events.rsvp');
+// Course catalogue and university information require a provisioned account.
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('courses', [CourseApiController::class, 'index'])->name('api.courses.index');
+    Route::get('courses/{course}', [CourseApiController::class, 'show'])->name('api.courses.show');
+    Route::get('courses/{course}/lessons', [ElearningApiController::class, 'lessons'])->name('api.courses.lessons');
+    Route::get('course-categories', [CourseCategoryApiController::class, 'index'])->name('api.course_categories.index');
+    Route::get('events', [EventApiController::class, 'index'])->name('api.events.index');
+    Route::get('events/{id}', [EventApiController::class, 'show'])->whereNumber('id')->name('api.events.show');
+    Route::get('events/{id}/cover', [EventApiController::class, 'cover'])->whereNumber('id')->name('api.events.cover');
+    Route::post('events/{id}/rsvp', [EventApiController::class, 'rsvp'])->whereNumber('id')->name('api.events.rsvp');
+});
 Route::middleware(['auth:sanctum', 'role:super-admin,admin,instructor,teacher'])->group(function () {
     Route::post('events', [EventApiController::class, 'store'])->name('api.events.store');
     Route::delete('events/{id}', [EventApiController::class, 'destroy'])->whereNumber('id')->name('api.events.destroy');
 });
 
-// Media (videos & photos): anyone can browse and stream; staff upload; uploader/admin delete.
-Route::get('media', [MediaAssetApiController::class, 'index'])->name('api.media.index');
-Route::get('media/{id}', [MediaAssetApiController::class, 'show'])->whereNumber('id')->name('api.media.show');
-Route::get('media/{id}/file', [MediaAssetApiController::class, 'file'])->whereNumber('id')->name('api.media.file');
-Route::get('media/{id}/thumbnail', [MediaAssetApiController::class, 'thumbnail'])->whereNumber('id')->name('api.media.thumbnail');
-Route::post('media/{id}/like', [MediaAssetApiController::class, 'like'])->middleware('throttle:30,1')->whereNumber('id')->name('api.media.like');
+// University media requires a provisioned account; staff upload and manage it.
 Route::middleware('auth:sanctum')->group(function () {
+    Route::get('media', [MediaAssetApiController::class, 'index'])->name('api.media.index');
+    Route::get('media/{id}', [MediaAssetApiController::class, 'show'])->whereNumber('id')->name('api.media.show');
+    Route::get('media/{id}/file', [MediaAssetApiController::class, 'file'])->whereNumber('id')->name('api.media.file');
+    Route::get('media/{id}/thumbnail', [MediaAssetApiController::class, 'thumbnail'])->whereNumber('id')->name('api.media.thumbnail');
+    Route::post('media/{id}/like', [MediaAssetApiController::class, 'like'])->middleware('throttle:30,1')->whereNumber('id')->name('api.media.like');
     Route::post('media', [MediaAssetApiController::class, 'store'])->middleware('permission:videos.create')->name('api.media.store');
     Route::delete('media/{id}', [MediaAssetApiController::class, 'destroy'])->whereNumber('id')->name('api.media.destroy');
 });

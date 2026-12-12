@@ -14,6 +14,8 @@ use App\Models\Student;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Storage;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class ElearningApiController extends Controller
 {
@@ -51,6 +53,22 @@ class ElearningApiController extends Controller
         abort_if($lesson->visibility !== 'visible' && ! $user->isStaff(), 404);
 
         return new ContentLessonResource($lesson->load(['course', 'courseModule']));
+    }
+
+    /** Stream a lesson video using the short-lived signature issued to course learners. */
+    public function streamVideo(ContentLesson $lesson): BinaryFileResponse
+    {
+        $path = data_get($lesson->metadata, 'video.upload_path');
+        $disk = Storage::disk('public');
+        abort_unless($path && $disk->exists($path), 404);
+
+        $response = response()->file($disk->path($path), [
+            'Content-Type' => $disk->mimeType($path) ?: 'application/octet-stream',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+        $response->headers->set('Cache-Control', 'private, no-store');
+
+        return $response;
     }
 
     /**

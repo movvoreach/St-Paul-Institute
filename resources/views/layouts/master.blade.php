@@ -24,6 +24,7 @@
     <link rel="stylesheet" href="{{ asset('backend/plugins/select2-bootstrap4-theme/select2-bootstrap4.min.css') }}">
 
     @stack('styles')
+    <link rel="stylesheet" href="{{ asset('backend/dist/css/admin-ui.css') }}?v={{ filemtime(public_path('backend/dist/css/admin-ui.css')) }}">
     <style>
         /* Sidebar + layout frame live in backend/dist/css/admin-sidebar.css */
 

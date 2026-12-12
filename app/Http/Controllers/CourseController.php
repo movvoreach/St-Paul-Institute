@@ -103,6 +103,11 @@ class CourseController extends Controller
     public function store(StoreCourseRequest $request): RedirectResponse
     {
         $data = $this->restrictCourseInput($request->user(), $request->validated(), true);
+        // Admin-created courses are approved immediately, so make them visible
+        // by default unless the admin explicitly chooses another visibility.
+        if ($request->user()->hasPermission('courses.publish') && empty($data['visibility'])) {
+            $data['visibility'] = 'public';
+        }
         $course = $this->courseService->create($data, $request->user()->id);
 
         return redirect()
