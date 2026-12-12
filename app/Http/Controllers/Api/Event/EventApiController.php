@@ -7,6 +7,7 @@ use App\Models\Event;
 use App\Models\EventRsvp;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -119,11 +120,15 @@ class EventApiController extends Controller
         return response()->json(['status' => 'success', 'data' => $this->row($event, $viewer, true)]);
     }
 
-    public function cover(int $id): BinaryFileResponse
+    public function cover(int $id): BinaryFileResponse|RedirectResponse
     {
         $event = Event::findOrFail($id);
         $disk = Storage::disk('public');
         abort_unless($event->cover_path && $disk->exists($event->cover_path), 404);
+
+        if (config('filesystems.disks.public.driver') === 's3') {
+            return redirect()->away($disk->temporaryUrl($event->cover_path, now()->addMinutes(10)));
+        }
 
         return response()->file($disk->path($event->cover_path), ['Cache-Control' => 'public, max-age=86400']);
     }

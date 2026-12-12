@@ -6,6 +6,7 @@ use App\Http\Controllers\Concerns\ScopesCourseAccess;
 use App\Http\Controllers\Controller;
 use App\Models\MediaAsset;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -145,24 +146,28 @@ class MediaAssetApiController extends Controller
      * Stream the uploaded file. BinaryFileResponse handles HTTP Range requests,
      * so videos can seek and play on iOS/macOS AVPlayer and Android ExoPlayer.
      */
-    public function file(int $id): BinaryFileResponse
+    public function file(int $id): BinaryFileResponse|RedirectResponse
     {
         $asset = MediaAsset::findOrFail($id);
 
         return $this->serve($asset->file_path, $asset->mime_type);
     }
 
-    public function thumbnail(int $id): BinaryFileResponse
+    public function thumbnail(int $id): BinaryFileResponse|RedirectResponse
     {
         $asset = MediaAsset::findOrFail($id);
 
         return $this->serve($asset->thumbnail_path);
     }
 
-    private function serve(?string $path, ?string $mime = null): BinaryFileResponse
+    private function serve(?string $path, ?string $mime = null): BinaryFileResponse|RedirectResponse
     {
         $disk = Storage::disk('public');
         abort_unless($path && $disk->exists($path), 404);
+
+        if (config('filesystems.disks.public.driver') === 's3') {
+            return redirect()->away($disk->temporaryUrl($path, now()->addMinutes(10)));
+        }
 
         $headers = ['Cache-Control' => 'public, max-age=86400'];
         if ($mime) {

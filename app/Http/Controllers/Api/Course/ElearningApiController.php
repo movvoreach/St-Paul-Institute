@@ -12,6 +12,7 @@ use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\Student;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Storage;
@@ -56,11 +57,15 @@ class ElearningApiController extends Controller
     }
 
     /** Stream a lesson video using the short-lived signature issued to course learners. */
-    public function streamVideo(ContentLesson $lesson): BinaryFileResponse
+    public function streamVideo(ContentLesson $lesson): BinaryFileResponse|RedirectResponse
     {
         $path = data_get($lesson->metadata, 'video.upload_path');
         $disk = Storage::disk('public');
         abort_unless($path && $disk->exists($path), 404);
+
+        if (config('filesystems.disks.public.driver') === 's3') {
+            return redirect()->away($disk->temporaryUrl($path, now()->addHours(2)));
+        }
 
         $response = response()->file($disk->path($path), [
             'Content-Type' => $disk->mimeType($path) ?: 'application/octet-stream',

@@ -21,7 +21,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
-use Symfony\Component\HttpFoundation\BinaryFileResponse;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 /**
  * Homework, quizzes and learning progress for students, teachers and admins.
@@ -365,20 +365,20 @@ class LearningApiController extends Controller
         return response()->json(['message' => 'Grade saved.', 'data' => $this->submissionRow($s, $s->homework)]);
     }
 
-    public function homeworkAttachment(int $id): BinaryFileResponse
+    public function homeworkAttachment(int $id): StreamedResponse
     {
         $h = Homework::findOrFail($id);
         abort_unless($h->attachment_path && Storage::exists($h->attachment_path), 404);
 
-        return response()->download(Storage::path($h->attachment_path), $h->attachment_name);
+        return Storage::download($h->attachment_path, $h->attachment_name);
     }
 
-    public function submissionFile(int $id): BinaryFileResponse
+    public function submissionFile(int $id): StreamedResponse
     {
         $s = HomeworkSubmission::findOrFail($id);
         abort_unless($s->file_path && Storage::exists($s->file_path), 404);
 
-        return response()->download(Storage::path($s->file_path), $s->file_name);
+        return Storage::download($s->file_path, $s->file_name);
     }
 
     // ---------------------------------------------------------------------
