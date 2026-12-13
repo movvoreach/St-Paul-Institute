@@ -345,6 +345,7 @@ class LearningApiController extends Controller
         }
 
         $s = HomeworkSubmission::updateOrCreate(['homework_id' => $id, 'user_id' => $u->id], $data);
+        \App\Services\CourseWorkCompletion::record($h->course_id, $u->id, 'assignment');
 
         return response()->json(['message' => 'Homework submitted.', 'data' => $this->submissionRow($s->load('user'), $h)], 201);
     }
@@ -549,6 +550,9 @@ class LearningApiController extends Controller
             'duration_seconds' => $v['duration_seconds'] ?? null,
         ]);
 
+        if ($attempt->passed) {
+            \App\Services\CourseWorkCompletion::record($q->course_id, $u->id, 'quiz');
+        }
         $best = (int) QuizAttempt::where('quiz_id', $q->id)->where('user_id', $u->id)->max('percent');
 
         return response()->json(['data' => [

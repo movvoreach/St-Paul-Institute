@@ -15,7 +15,7 @@ class ContentLessonResource extends JsonResource
 
         // Catalogue outline for people who may not study the course: no content.
         if ($this->resource->getAttribute('outline_only')) {
-            foreach (['body', 'content', 'videoUrl', 'video_url', 'file_url', 'metadata', 'max_score', 'passing_score'] as $key) {
+            foreach (['body', 'content', 'videoUrl', 'video_url', 'file_url', 'external_url', 'metadata', 'max_score', 'passing_score'] as $key) {
                 $data[$key] = null;
             }
             $data['isLocked'] = true;
@@ -27,6 +27,11 @@ class ContentLessonResource extends JsonResource
     private function fullArray(): array
     {
         $metadata = $this->metadata ?? [];
+        foreach ($metadata['attachments'] ?? [] as $index => $attachment) {
+            if (!empty($attachment['path']) && ($attachment['downloadable'] ?? true)) {
+                $metadata['attachments'][$index]['url'] = URL::to(Storage::disk('public')->url($attachment['path']));
+            }
+        }
         $uploadPath = data_get($metadata, 'video.upload_path');
         if ($uploadPath) {
             data_forget($metadata, 'video.upload_path');
@@ -60,6 +65,7 @@ class ContentLessonResource extends JsonResource
             'videoUrl' => $videoUrl,
             'video_url' => $videoUrl,
             'file_url' => $documentUrl,
+            'external_url' => $this->absoluteUrl($this->external_url),
             'duration' => $this->duration_minutes ? ($this->duration_minutes . 'm') : '30m',
             'duration_minutes' => $this->duration_minutes,
             'position' => $this->position,

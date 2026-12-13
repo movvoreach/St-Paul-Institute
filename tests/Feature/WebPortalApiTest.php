@@ -113,8 +113,32 @@ class WebPortalApiTest extends TestCase
         $this->assertNotContains($course->course_id, $ids);
         $this->getJson("/api/certificates/{$course->course_id}")->assertNotFound();
 
-        foreach ($course->lessons()->where('visibility', 'visible')->pluck('content_lesson_id') as $lessonId) {
-            $this->postJson("/api/lessons/{$lessonId}/complete")->assertOk();
+        $completedWork = [];
+        foreach ($course->lessons()->where('visibility', 'visible')->get() as $lesson) {
+            $url = "/api/lessons/{$lesson->content_lesson_id}/complete";
+            $type = $lesson->content_type;
+            if (in_array($type, ['quiz', 'assignment'], true)) {
+                if (isset($completedWork[$type])) continue;
+                $model = $type === 'quiz' ? \App\Models\Quiz::class : \App\Models\Homework::class;
+                $model::create(['course_id' => $course->course_id, 'title' => 'Required work', 'is_published' => true]);
+                $this->postJson($url)->assertUnprocessable();
+                foreach ($model::where('course_id', $course->course_id)->where('is_published', true)->get() as $work) {
+                    if ($type === 'quiz') {
+                        $work->attempts()->create(['user_id' => $user->id, 'score' => 1, 'total_points' => 1,
+                            'percent' => 100, 'answers' => [0], 'passed' => true]);
+                    } else {
+                        $work->submissions()->updateOrCreate(['user_id' => $user->id], ['submitted_at' => now(), 'status' => 'submitted']);
+                    }
+                }
+                \App\Services\CourseWorkCompletion::record($course->course_id, $user->id, $type);
+                $completedWork[$type] = true;
+            } elseif ($type === 'video' && ($lesson->video_url || data_get($lesson->metadata, 'video.upload_path'))) {
+                $this->postJson($url)->assertUnprocessable();
+                $this->postJson($url, ['watched_percent' => 89])->assertUnprocessable();
+                $this->postJson($url, ['watched_percent' => 90])->assertOk();
+            } else {
+                $this->postJson($url)->assertOk();
+            }
         }
         $this->assertSame(
             $course->lessons()->where('visibility', 'visible')->count(),

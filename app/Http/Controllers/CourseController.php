@@ -54,6 +54,8 @@ class CourseController extends Controller
         $students = $canEnroll ? Student::notArchived()->orderBy('first_name')->get(['student_id', 'student_code', 'first_name', 'last_name', 'first_name_latin', 'last_name_latin']) : collect();
 
         $enrolledStudentsMap = Enrollment::select('course_id', 'student_id')
+            ->whereHas('student')
+            ->distinct()
             ->whereIn('course_id', $courses->pluck('course_id'))
             ->get()
             ->groupBy('course_id')

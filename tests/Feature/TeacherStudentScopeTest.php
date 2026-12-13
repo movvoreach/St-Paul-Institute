@@ -80,6 +80,20 @@ class TeacherStudentScopeTest extends TestCase
             ->assertDontSee('aria-label="Enroll student"', false);
     }
 
+    public function test_course_card_links_to_the_filtered_student_list(): void
+    {
+        $course = $this->myCourse;
+        $url = route('students.index', ['course_id' => $course->course_id]);
+        $this->actingAs($this->teacher)->get('/courses')->assertOk()
+            ->assertSee('href="'.$url.'"', false)
+            ->assertDontSee(route('students.index', ['course_id' => $this->otherCourse->course_id]), false);
+
+        $ids = Enrollment::where('course_id', $course->course_id)->distinct()->pluck('student_id');
+        $this->get($url)->assertOk()->assertSee($course->course_name)
+            ->assertViewHas('students', fn ($students) => $students->total() === $ids->count()
+                && $students->getCollection()->every(fn ($student) => $ids->contains($student->student_id)));
+    }
+
     public function test_teacher_cannot_open_or_change_another_teachers_course(): void
     {
         $this->actingAs($this->teacher);

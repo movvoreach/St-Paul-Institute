@@ -138,6 +138,14 @@ class ElearningApiController extends Controller
     {
         $this->ensureCanStudy($request, $lesson);
 
+        if (in_array($lesson->content_type, ['quiz', 'assignment'], true)) {
+            abort_unless(\App\Services\CourseWorkCompletion::satisfied(
+                $lesson->course_id, $request->user()->id, $lesson->content_type
+            ), 422, 'Complete the published coursework first.');
+        } elseif ($lesson->content_type === 'video' && ($lesson->video_url || data_get($lesson->metadata, 'video.upload_path'))) {
+            $request->validate(['watched_percent' => ['required', 'numeric', 'between:90,100']]);
+        }
+
         if ($request->user()) {
             LessonProgress::updateOrCreate(
                 ['user_id' => $request->user()->id, 'content_lesson_id' => $lesson->content_lesson_id],
@@ -168,7 +176,7 @@ class ElearningApiController extends Controller
             return response()->json(['data' => []]);
         }
 
-        $enrollments = Enrollment::with(['course.category', 'course.teachers', 'course.lessons'])
+        $enrollments = Enrollment::with(['course.category', 'course.teachers', 'course.lessons', 'semester'])
             ->where('student_id', $student->student_id)
             ->latest('enrollment_id')
             ->get();
@@ -180,6 +188,7 @@ class ElearningApiController extends Controller
             }
             $courseData = (new CourseResource($course))->resolve();
             $courseData['enrollment_status'] = $enrollment->status;
+            $courseData['semester_phase'] = $enrollment->semester?->phase;
             $courseData['enrollment_date'] = $enrollment->enrollment_date;
             $total = $course->lessons->count();
             $doneIds = LessonProgress::where('user_id', $user->id)->where('course_id', $course->course_id)

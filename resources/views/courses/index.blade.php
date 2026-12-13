@@ -209,18 +209,25 @@
     .course-summary {
         display: grid;
         grid-template-columns: repeat(4, minmax(0, 1fr));
-        gap: 14px;
-        margin-bottom: 18px;
-    }
-
-    .course-summary-item {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        padding: 14px 16px;
+        margin-bottom: 12px;
+        padding: 10px 0;
         background: var(--surface);
         border: 1px solid var(--border);
         border-radius: var(--radius);
+    }
+    .course-summary-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 2px 16px;
+        border-left: 1px solid var(--border);
+    }
+    .course-summary-item:first-child { border-left: 0; }
+    .course-summary-item > span:last-child { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 9px; }
+    @media (max-width: 992px) {
+        .course-summary { row-gap: 10px; }
+        .course-summary-item:nth-child(odd) { border-left: 0; }
+        .course-summary-item { padding: 2px 9px; gap: 6px; }
     }
 
     .course-summary-item strong {
@@ -327,32 +334,19 @@
         box-shadow: 0 0 0 3px rgba(5, 104, 160, .15);
     }
 
-    .course-toolbar .input-group .form-control {
-        border-radius: 7px 0 0 7px;
-    }
-
-    .course-toolbar .input-group-append .btn {
-        height: 40px;
-        min-width: 42px;
-        border: 1px solid #d1d5db;
-        border-left: 0;
-        border-radius: 0 7px 7px 0;
-        color: var(--muted);
-        background: #f9fafb;
-    }
-
-    .course-toolbar .input-group-append .btn:hover {
-        color: var(--green-dark);
-        background: var(--green-soft);
-    }
-
-    .course-toolbar-footer {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        min-height: 30px;
-        padding-top: 10px;
-        border-top: 1px solid #f0f1f3;
+    .course-toolbar.course-controls { padding: 12px 16px; margin-bottom: 10px; box-shadow: none; }
+    .course-controls-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .course-query { position: relative; flex: 1 1 260px; min-width: 0; }
+    .course-query > i { position: absolute; top: 50%; left: 14px; transform: translateY(-50%); color: #64748b; }
+    .course-query #courseSearchInput { padding-left: 38px; border-radius: 9px; height: 40px; }
+    #courseFiltersButton { display: flex; align-items: center; gap: 8px; height: 40px; border: 1px solid #dbe3ed; border-radius: 8px; font-size: 14px; color: #334155; }
+    #courseFiltersButton[aria-expanded="true"], #courseFiltersButton:hover { color: #0568a0; background: #eef8ff; }
+    #courseFilterOptions { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,190px),1fr)); gap: 12px; padding-top: 12px; }
+    #courseFilterOptions[hidden] { display: none; }
+    @media (max-width: 650px) {
+        .course-query { flex-basis: 100%; }
+        .course-controls-row .course-view-switch { margin-left: auto; }
+        #courseResultCount { order: 3; flex-basis: 100%; }
     }
 
     #courseResultCount {
@@ -692,6 +686,25 @@
         color: var(--muted);
         font-size: 13px;
     }
+
+    .course-card-stats { align-items: center; }
+    .course-card-stats a.course-stat {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        padding: 7px 10px;
+        border-radius: 8px;
+        background: #eff8ff;
+        color: #045280;
+    }
+    .course-card-stats a.course-stat:hover,
+    .course-card-stats a.course-stat:focus-visible {
+        background: #dbefff;
+        text-decoration: underline;
+    }
+    .course-card-stats a.course-stat i,
+    .course-card-stats a.course-stat strong { color: inherit; margin: 0; }
+    .course-stat .fa-chevron-right { font-size: 10px; }
 
     .course-stat i {
         margin-right: 4px;
@@ -1110,6 +1123,94 @@
             transform: none;
         }
     }
+    .course-card-actions .course-more {
+        display: none;
+        width: 36px;
+        color: #475569;
+        background: #fff;
+        border: 1px solid #dbe3ed;
+    }
+    .course-more:hover, .course-more:focus-visible { background: #eef6ff; color: #0568a0; }
+    .course-menu { display: contents; }
+    @supports selector(:popover-open) {
+        .course-card-actions .course-more:has(+ .course-menu .course-action-icon) { display: inline-flex; }
+        .course-card-actions .course-action-primary { flex: 1 1 auto; }
+        .course-menu { display: none; }
+        .course-menu:popover-open {
+            display: block;
+            position: fixed;
+            inset: auto;
+            margin: 0;
+            width: min(300px, 94vw);
+            padding: 6px;
+            overflow-y: auto;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            box-shadow: 0 10px 32px #0f172a24;
+        }
+        .course-card-actions .course-menu .btn.course-action-icon {
+            justify-content: flex-start;
+            gap: 10px;
+            width: 100%;
+            height: auto;
+            min-height: 40px;
+            padding: 8px 10px;
+            white-space: normal;
+            text-align: left;
+            font-size: 13px;
+            color: #334155;
+            border: none;
+            background: transparent;
+            box-shadow: none;
+        }
+        .course-menu .course-action-icon i { width: 18px; text-align: center; }
+        .course-menu .course-action-icon::after { content: attr(title); }
+        .course-card-actions .course-menu .btn.course-action-icon:hover { background: #eff6ff; }
+        .course-card-actions .course-menu [type="submit"].btn-outline-danger.course-action-icon { color: #be123c; }
+    }
+    .course-view-switch { display: inline-flex; padding: 3px; background: #f1f5f9; border-radius: 9px; }
+    .course-view-switch button { border: 0; border-radius: 6px; background: transparent; color: #64748b; width: 40px; height: 34px; }
+    .course-view-switch button[aria-pressed="true"] { background: white; color: #0568a0; box-shadow: 0 1px 4px #16385722; }
+    .course-list-head, .course-list-code { display: none; }
+    .course-heading { display: contents; }
+    #courseCardGrid.is-list {
+        --columns: 54px minmax(180px, 1.5fr) minmax(135px, 1fr) minmax(130px, 1fr) 122px minmax(210px, 1.25fr);
+        display: block;
+        margin: 0;
+        container-type: inline-size;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 0 0 1px #e2e8f0;
+    }
+    .is-list .course-list-head, #courseCardGrid.is-list .course-card {
+        display: grid;
+        grid-template-columns: var(--columns);
+        align-items: center;
+        gap: 14px;
+        padding: 16px;
+    }
+    .is-list .course-list-head { background: #f8fafc; color: #475569; font-size: 13px; font-weight: 600; }
+    .course-list-head span:first-child { grid-column: span 2; }
+    #courseCardGrid.is-list [data-course-card] { max-width: 100%; padding: 0; margin: 0; }
+    #courseCardGrid.is-list .course-card { border: 0; border-top: 1px solid #e8edf3; border-radius: 0; box-shadow: none; transform: none; }
+    .is-list .course-card:hover { background: #f9fcff; }
+    .is-list .course-thumb { width: 54px; height: 50px; border-radius: 8px; padding: 0; justify-content: center; }
+    .is-list .course-thumb-initials { font-size: 18px; align-self: center; }
+    .is-list .course-thumb-top, .is-list .course-card-description { display: none; }
+    .is-list .course-card-body { display: contents; }
+    .is-list .course-heading { display: block; min-width: 0; overflow-wrap: anywhere; }
+    .is-list .course-list-code { display: block; color: #64748b; font-size: 12px; margin-top: 4px; }
+    .is-list .course-card-title { display: block; margin: 0; min-height: 0; height: auto; font-size: 15px; }
+    .is-list .course-card-meta, .is-list .course-card-teacher, .is-list .course-card-stats { margin: 0; padding: 0; min-width: 0; gap: 5px; }
+    .is-list .course-card-stats a.course-stat { padding: 4px 7px; font-size: 12px; }
+    #courseCardGrid.is-list .course-card-actions { display: flex; flex-wrap: wrap; padding: 0; border: 0; background: transparent; }
+    @container (max-width: 960px) {
+        .is-list .course-list-head { display: none; }
+        #courseCardGrid.is-list .course-card { grid-template-columns: 54px minmax(0, 1fr); gap: 9px 12px; }
+        .is-list .course-card-meta, .is-list .course-card-teacher { grid-column: 2; }
+        .is-list .course-card-stats, .is-list .course-card-actions { grid-column: 1 / -1; }
+    }
 </style>
 
 <div class="course-page">
@@ -1319,52 +1420,27 @@
         {{-- =====================================================
              SEARCH / FILTER
              ===================================================== --}}
-        <div class="course-toolbar">
-
-            <div class="row align-items-end">
-
-                {{-- Search --}}
-                <div class="col-xl-4 col-md-6 mb-3">
-
-                    <label
-                        class="course-filter-label"
-                        for="courseSearchInput"
-                    >
-                        <i class="fas fa-search mr-1" aria-hidden="true"></i>
-                        ស្វែងរកវគ្គសិក្សា
-                    </label>
-
-                    <div class="input-group">
-
-                        <input
-                            type="search"
-                            id="courseSearchInput"
-                            class="form-control"
-                            placeholder="ឈ្មោះវគ្គ / កូដ / គ្រូ / ប្រភេទ..."
-                            autocomplete="off"
-                        >
-
-                        <div class="input-group-append">
-
-                            <button
-                                type="button"
-                                class="btn"
-                                id="courseSearchClear"
-                                title="សម្អាត"
-                                aria-label="Clear search"
-                            >
-                                <i class="fas fa-times" aria-hidden="true"></i>
-                            </button>
-
-                        </div>
-
-                    </div>
-
+        <div class="course-toolbar course-controls">
+            <div class="course-controls-row">
+                <div class="course-query">
+                    <i class="fas fa-search" aria-hidden="true"></i>
+                    <input type="search" id="courseSearchInput" class="form-control" autocomplete="off"
+                           aria-label="ស្វែងរកវគ្គសិក្សា" placeholder="ស្វែងរកតាមឈ្មោះវគ្គ កូដ គ្រូ ឬប្រភេទ…">
                 </div>
-
+                <span id="courseResultCount" aria-live="polite"></span>
+                <button type="button" id="courseFiltersButton" class="btn" aria-expanded="false" aria-controls="courseFilterOptions">
+                    <i class="fas fa-sliders-h" aria-hidden="true"></i> តម្រង
+                    <span id="courseFilterCount" class="badge badge-primary"></span>
+                </button>
+                <div class="course-view-switch" role="group" aria-label="ទម្រង់បង្ហាញវគ្គសិក្សា">
+                    <button type="button" data-course-view="grid" aria-pressed="true" aria-label="ទម្រង់កាត" title="ទម្រង់កាត (Grid)"><i class="fas fa-th-large" aria-hidden="true"></i></button>
+                    <button type="button" data-course-view="list" aria-pressed="false" aria-label="ទម្រង់បញ្ជី" title="ទម្រង់បញ្ជី (List)"><i class="fas fa-list-ul" aria-hidden="true"></i></button>
+                </div>
+            </div>
+            <div id="courseFilterOptions" hidden>
 
                 {{-- Category --}}
-                <div class="col-xl-2 col-md-6 col-6 mb-3">
+                <div>
 
                     <label
                         class="course-filter-label"
@@ -1397,7 +1473,7 @@
 
 
                 {{-- Status --}}
-                <div class="col-xl-2 col-md-4 col-6 mb-3">
+                <div>
 
                     <label
                         class="course-filter-label"
@@ -1430,7 +1506,7 @@
 
 
                 {{-- Sort --}}
-                <div class="col-xl-2 col-md-4 col-6 mb-3">
+                <div>
 
                     <label
                         class="course-filter-label"
@@ -1471,7 +1547,7 @@
 
 
                 {{-- Page Size --}}
-                <div class="col-xl-2 col-md-4 col-6 mb-3">
+                <div>
 
                     <label
                         class="course-filter-label"
@@ -1498,16 +1574,6 @@
 
             </div>
 
-
-            <div class="course-toolbar-footer">
-
-                <span
-                    id="courseResultCount"
-                    aria-live="polite"
-                ></span>
-
-            </div>
-
         </div>
 
 
@@ -1531,6 +1597,9 @@
              COURSE CARDS
              ===================================================== --}}
         <div class="row" id="courseCardGrid">
+            <div class="course-list-head" aria-hidden="true">
+                <span>វគ្គសិក្សា</span><span>ប្រភេទ</span><span>គ្រូបង្រៀន</span><span>និស្សិត / មេរៀន</span><span>សកម្មភាព</span>
+            </div>
 
             @foreach ($courses as $course)
 
@@ -1626,6 +1695,7 @@
                         {{-- Card Body --}}
                         <div class="course-card-body">
 
+                            <div class="course-heading">
                             <h3
                                 class="course-card-title"
                                 title="{{ $course->course_name }}"
@@ -1645,6 +1715,9 @@
                             @endunless
                             @endauth
 
+
+                            <span class="course-list-code">{{ $course->course_code }} · {{ $courseStatusStyle['label'] }}</span>
+                            </div>
 
                             {{-- Category / Department --}}
                             <div class="course-card-meta">
@@ -1743,37 +1816,27 @@
                             {{-- Statistics --}}
                             <div class="course-card-stats">
 
-                                <span class="course-stat">
+                                @perm('students.view')
+                                    <a class="course-stat" href="{{ route('students.index', ['course_id' => $course->course_id]) }}"
+                                       aria-label="មើលនិស្សិត {{ number_format($enrollments) }} នាក់ ក្នុងវគ្គ {{ $course->course_name }}">
+                                        <i class="fas fa-users" aria-hidden="true"></i>
+                                        <strong>{{ number_format($enrollments) }}</strong> និស្សិត
+                                        <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                                    </a>
+                                @else
+                                    <span class="course-stat"><i class="fas fa-users" aria-hidden="true"></i> {{ number_format($enrollments) }} និស្សិត</span>
+                                @endperm
 
-                                    <i
-                                        class="fas fa-users"
-                                        aria-hidden="true"
-                                    ></i>
-
-                                    <strong>
-                                        {{ number_format($enrollments) }}
-                                    </strong>
-
-                                    សិស្ស
-
-                                </span>
-
-
-                                <span class="course-stat">
-
-                                    <i
-                                        class="fas fa-play-circle"
-                                        aria-hidden="true"
-                                    ></i>
-
-                                    <strong>
-                                        {{ number_format($lessonTotal) }}
-                                    </strong>
-
-                                    មេរៀន
-
-                                </span>
-
+                                @perm('chapters.view')
+                                    <a class="course-stat" href="{{ route('courses.modules.index', $course) }}"
+                                       aria-label="មើលមេរៀនក្នុងវគ្គ {{ $course->course_name }}">
+                                        <i class="fas fa-play-circle" aria-hidden="true"></i>
+                                        <strong>{{ number_format($lessonTotal) }}</strong> មេរៀន
+                                        <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                                    </a>
+                                @else
+                                    <span class="course-stat"><i class="fas fa-play-circle" aria-hidden="true"></i> {{ number_format($lessonTotal) }} មេរៀន</span>
+                                @endperm
                             </div>
 
                         </div>
@@ -1804,6 +1867,11 @@
                                 @endperm
 
 
+                                <button type="button" class="btn course-more" popovertarget="course-menu-{{ $course->course_id }}"
+                                        title="សកម្មភាពផ្សេងទៀត" aria-label="សកម្មភាពផ្សេងទៀត · {{ $course->course_name }}">
+                                    <i class="fas fa-ellipsis-v" aria-hidden="true"></i>
+                                </button>
+                                <div class="course-menu" id="course-menu-{{ $course->course_id }}" popover="auto">
                                 {{-- Edit --}}
                                 @perm('courses.update')
                                 <a
@@ -1923,6 +1991,7 @@
                                 </form>
                                 @endperm
 
+                                </div>
                             </div>
                         @else
                             <div class="course-card-actions course-card-actions-browse">
@@ -2453,15 +2522,67 @@
             return;
         }
 
+        grid.querySelectorAll('.course-more').forEach(function (trigger) {
+            const menu = trigger.nextElementSibling;
+            function positionMenu() {
+                const rect = trigger.getBoundingClientRect();
+                const below = window.innerHeight - rect.bottom - 14;
+                const above = rect.top - 14;
+                const upwards = below < menu.scrollHeight && above > below;
+                menu.style.maxHeight = Math.max(0, upwards ? above : below) + 'px';
+                menu.style.top = (upwards ? rect.top - menu.offsetHeight - 6 : rect.bottom + 6) + 'px';
+                menu.style.left = Math.max(8, Math.min(rect.right - menu.offsetWidth, window.innerWidth - menu.offsetWidth - 8)) + 'px';
+            }
+            menu.addEventListener('toggle', function (event) {
+                if (event.newState === 'open') {
+                    positionMenu();
+                    window.addEventListener('resize', positionMenu);
+                    window.addEventListener('scroll', positionMenu, true);
+                } else {
+                    window.removeEventListener('resize', positionMenu);
+                    window.removeEventListener('scroll', positionMenu, true);
+                }
+            });
+            menu.addEventListener('click', function (event) {
+                if (event.target.closest('.course-action-icon') && menu.hidePopover) menu.hidePopover();
+            });
+        });
+
+        var viewButtons = document.querySelectorAll('[data-course-view]');
+        function setCourseView(view) {
+            grid.classList.toggle('is-list', view === 'list');
+            viewButtons.forEach(function (button) {
+                button.setAttribute('aria-pressed', String(button.dataset.courseView === view));
+            });
+        }
+        viewButtons.forEach(function (button) {
+            button.addEventListener('click', function () {
+                setCourseView(button.dataset.courseView);
+                try { localStorage.setItem('courses.view', button.dataset.courseView); } catch {}
+            });
+        });
+        try {
+            if (localStorage.getItem('courses.view') === 'list') setCourseView('list');
+        } catch {}
+
         var cards = Array.prototype.slice.call(
             grid.querySelectorAll('[data-course-card]')
         );
 
+        var filterButton = document.getElementById('courseFiltersButton');
+        var filterOptions = document.getElementById('courseFilterOptions');
+        filterOptions.querySelectorAll('select').forEach(function (select) {
+            select.dataset.initialValue = (select.querySelector('option[selected]') || select.options[0]).value;
+        });
+        filterButton.addEventListener('click', function () {
+            filterOptions.hidden = !filterOptions.hidden;
+            filterButton.setAttribute('aria-expanded', String(!filterOptions.hidden));
+        });
+
         var searchInput =
             document.getElementById('courseSearchInput');
 
-        var searchClear =
-            document.getElementById('courseSearchClear');
+
 
         var categoryFilter =
             document.getElementById('courseCategoryFilter');
@@ -2760,6 +2881,8 @@
 
 
         function render() {
+            const changed = Array.from(filterOptions.querySelectorAll('select')).filter(select => select.value !== select.dataset.initialValue);
+            document.getElementById('courseFilterCount').textContent = changed.length || '';
 
             var list =
                 matchingCards();
@@ -2886,28 +3009,6 @@
                             refresh,
                             150
                         );
-
-                }
-            );
-
-        }
-
-
-        if (searchClear) {
-
-            searchClear.addEventListener(
-                'click',
-                function() {
-
-                    if (searchInput) {
-
-                        searchInput.value = '';
-
-                        searchInput.focus();
-
-                    }
-
-                    refresh();
 
                 }
             );
@@ -3112,13 +3213,16 @@
 
 @push('styles')
 <style>
-    .course-approval-tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
-    .course-approval-tabs a { display: inline-flex; align-items: center; gap: 6px; padding: 7px 14px; border-radius: 99px; background: #fff; border: 1px solid #e5e7eb; color: #475569; font-size: 13.5px; font-weight: 600; text-decoration: none; }
-    .course-approval-tabs a:hover { background: #f8fafc; color: #0f172a; text-decoration: none; }
-    .course-approval-tabs a.active { background: #0568a0; border-color: #0568a0; color: #fff; }
+    .course-approval-tabs { display: flex; gap: 16px; margin: 0 0 14px; border-bottom: 1px solid #dbe3ed; overflow-x: auto; }
+    .course-approval-tabs a { display: inline-flex; flex-shrink: 0; align-items: center; gap: 6px; padding: 10px 4px; border-bottom: 3px solid transparent; color: #52637a; font-size: 13.5px; font-weight: 600; }
+    .course-approval-tabs a:hover { color: #0568a0; text-decoration: none; }
+    .course-approval-tabs a.active { color: #0568a0; border-color: currentColor; }
+
+
+
     .course-approval-tabs a .count { background: #e2e8f0; color: #334155; border-radius: 99px; padding: 0 7px; font-size: 11.5px; }
     .course-approval-tabs a.attention .count { background: #f59e0b; color: #fff; }
-    .course-approval-tabs a.active .count { background: rgba(255,255,255,.25); color: #fff; }
+    .course-approval-tabs a.active .count { background: #dceffc; color: #045280; }
     .course-review-note { margin-top: 6px; font-size: 12px; color: #b91c1c; background: #fef2f2; border-radius: 8px; padding: 6px 8px; }
 </style>
 @endpush

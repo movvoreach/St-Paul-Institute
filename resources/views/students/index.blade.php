@@ -394,25 +394,41 @@
 <style>
     /* ---------- Filter panel ---------- */
     .stu-filter { background: #fff; border: 1px solid #e5e7eb; border-radius: 14px; padding: 16px 18px; margin-bottom: 16px; }
-    .stu-filter .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+    .stu-filter .grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,190px),1fr)); gap: 14px; margin-top: 16px; }
+    .stu-filter .grid[hidden] { display: none; }
+    .stu-filter .search-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+    .stu-filter #f_q { flex: 1 1 280px; min-width: 0; height: 42px; }
+    .stu-filter .btn-filter { font-size: 14px; height: 42px; }
+    .stu-filter #toggleFilters { color: #045280; border: 1px solid #cbd5e1; background: white; }
+    .stu-filter #toggleFilters[aria-expanded="true"] { background: #eef8ff; border-color: #91c6e5; }
+    .students-card #btnSelectMatching { font-size: 13px; color: #0568a0; }
+    @media (max-width: 640px) {
+        .stu-filter #f_q { flex-basis: 100%; }
+        .stu-filter .btn-filter { flex: 1 0 auto; justify-content: center; }
+        .stu-bulk#bulkBar { position: static; }
+        .stu-bulk .count { flex-wrap: wrap; }
+    }
     .stu-filter label { display: block; font-size: 12.5px; font-weight: 600; color: #475569; margin-bottom: 4px; }
     .stu-filter .form-control { height: 40px; border-radius: 8px; font-size: 14px; }
-    .stu-filter .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+
+    .stu-filter .filter-summary { display: flex; }
     .stu-filter .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-right: auto; }
     .stu-filter .chip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 99px; background: #eff8ff; color: #045280; font-size: 12px; font-weight: 600; }
     .btn-filter { height: 40px; padding: 0 16px; border-radius: 8px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
 
     /* ---------- Bulk toolbar ---------- */
-    .stu-bulk { position: sticky; top: 8px; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 14px; margin-bottom: 14px; border-radius: 12px; background: #fff; border: 1px solid #e5e7eb; box-shadow: 0 10px 24px -18px rgba(15,23,42,.45); }
+    .stu-bulk { font-size: 14px; position: sticky; top: 8px; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 14px; margin-bottom: 14px; border-radius: 12px; background: #fff; border: 1px solid #e5e7eb; box-shadow: 0 10px 24px -18px rgba(15,23,42,.45); }
     .stu-bulk.has-selection { border-color: #bae0f7; background: #f7fbff; }
     .stu-bulk .count { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; color: #0f172a; margin-right: auto; }
     .stu-bulk .count .n { min-width: 28px; height: 28px; padding: 0 8px; border-radius: 99px; background: #0568a0; color: #fff; display: inline-flex; align-items: center; justify-content: center; }
     .stu-bulk .count small { font-weight: 500; color: #64748b; }
-    .stu-bulk .btn { height: 38px; border-radius: 8px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
+    .stu-bulk .btn { font-size: 14px; white-space: normal; min-height: 38px; border-radius: 8px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; }
     .btn-transcript { background: #1b2a6b; border-color: #1b2a6b; color: #fff; }
     .btn-transcript:hover { background: #24378a; color: #fff; }
-    .btn-transcript-gold { background: #b8892b; border-color: #b8892b; color: #fff; }
-    .btn-transcript-gold:hover { background: #a07423; color: #fff; }
+    .stu-bulk:not(.has-selection):not(.has-course),
+    .stu-bulk:not(.has-selection) #btnClearSel,
+    .stu-bulk:not(.has-selection) #btnPrintSelected,
+    .stu-bulk #btnPrintCourse:disabled { display: none; }
     .stu-bulk .btn:disabled { opacity: .5; cursor: not-allowed; }
 
     /* ---------- Checkboxes ---------- */
@@ -421,7 +437,7 @@
     .students-table td.check-cell, .students-table th.check-cell { width: 44px; text-align: center; }
     .enroll-count { display: inline-block; min-width: 26px; padding: 2px 8px; border-radius: 99px; background: #f1f5f9; font-size: 12px; font-weight: 700; color: #475569; text-align: center; }
 
-    .stu-pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding-top: 14px; }
+    .stu-pagination { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 20px; border-top: 1px solid #eef0f3; }
     .stu-pagination .summary { color: #64748b; font-size: 13px; }
     .stu-pagination .pagination { margin: 0; }
     .stu-loading { display: none; align-items: center; gap: 8px; color: #64748b; font-size: 13px; }
@@ -447,11 +463,25 @@
 
 {{-- ================= Filters ================= --}}
 <form method="GET" action="{{ route('students.index') }}" class="stu-filter" id="filterForm" aria-label="Filter students">
-    <div class="grid">
-        <div>
-            <label for="f_q">ស្វែងរក (Search)</label>
-            <input type="search" name="q" id="f_q" class="form-control" value="{{ $f['q'] ?? '' }}" placeholder="ឈ្មោះ ឬ កូដ…" maxlength="100">
+    @if ($selectedCourse)
+        <div class="d-flex align-items-center flex-wrap mb-3">
+            <strong class="mr-auto">{{ $selectedCourse->course_code }} · {{ $selectedCourse->course_name }}</strong>
+            @perm('courses.view')
+                <a href="{{ route('courses.index') }}" class="btn btn-sm btn-link">
+                    <i class="fas fa-arrow-left mr-1" aria-hidden="true"></i> ត្រឡប់ទៅវគ្គសិក្សា
+                </a>
+            @endperm
         </div>
+    @endif
+    <div class="search-row">
+        <input type="search" name="q" id="f_q" class="form-control" value="{{ $f['q'] ?? '' }}" aria-label="ស្វែងរក (Search)" placeholder="ឈ្មោះ ឬ កូដនិស្សិត · Student name or ID" maxlength="100">
+        <button type="button" class="btn btn-filter" id="toggleFilters" aria-controls="studentFilters" aria-expanded="false">
+            <i class="fas fa-sliders-h"></i> តម្រង (Filters) <i class="fas fa-chevron-down"></i>
+        </button>
+        <button type="submit" class="btn btn-primary btn-filter"><i class="fas fa-search"></i> ស្វែងរក (Search)</button>
+        <span class="stu-loading" id="filterLoading"><i class="fas fa-spinner fa-spin"></i> កំពុងស្វែងរក…</span>
+    </div>
+    <div class="grid" id="studentFilters" hidden>
         <div>
             <label for="f_year">ឆ្នាំសិក្សា (Academic year)</label>
             <select name="academic_year_id" id="f_year" class="form-control">
@@ -507,30 +537,24 @@
             </select>
         </div>
     </div>
-    <div class="actions">
+    <div class="filter-summary align-items-center flex-wrap mt-3 {{ empty($f) ? 'd-none' : '' }}" id="filterSummary">
         <div class="chips" aria-live="polite">
-            @forelse ($f as $key => $value)
-                <span class="chip"><i class="fas fa-filter"></i> {{ $labelFor($key, $value) }}</span>
-            @empty
-                <span class="text-muted" style="font-size:13px">គ្មានតម្រង (No filters) — showing every student{{ $canPrint ? '' : ' you can access' }}.</span>
-            @endforelse
+            @foreach ($f as $key => $value)
+                <span class="chip">{{ $labelFor($key, $value) }}</span>
+            @endforeach
         </div>
-        <span class="stu-loading" id="filterLoading"><i class="fas fa-spinner fa-spin"></i> កំពុងស្វែងរក…</span>
-        <a href="{{ route('students.index') }}" class="btn btn-light btn-filter" id="btnReset"><i class="fas fa-undo"></i> កំណត់ឡើងវិញ (Reset)</a>
-        <button type="submit" class="btn btn-primary btn-filter"><i class="fas fa-search"></i> ស្វែងរក (Search)</button>
+        <a href="{{ route('students.index') }}" class="btn btn-sm btn-link" id="btnReset"><i class="fas fa-undo"></i> កំណត់ឡើងវិញ (Reset)</a>
     </div>
 </form>
 
 {{-- ================= Bulk toolbar (transcript printers only) ================= --}}
 @if ($canPrint)
-    <div class="stu-bulk" id="bulkBar" role="region" aria-label="Selected students">
-        <span class="count"><span class="n" id="selCount">0</span> បានជ្រើស (selected) <small id="selHint"></small></span>
-        <button type="button" class="btn btn-light" id="btnSelectMatching" title="Select every student matching the current filters">
-            <i class="fas fa-check-double"></i> ជ្រើសទាំងអស់ដែលត្រូវតម្រង ({{ $students->total() }})
-        </button>
+    <div class="stu-bulk {{ $selectedCourse ? 'has-course' : '' }}" id="bulkBar" role="region" aria-label="Selected students">
+        <span class="count" aria-live="polite"><span class="n" id="selCount">0</span> បានជ្រើស (selected) <small id="selHint"></small></span>
+
         <button type="button" class="btn btn-light" id="btnClearSel" disabled><i class="fas fa-times"></i> សម្អាត (Clear)</button>
         <button type="button" class="btn btn-transcript" id="btnPrintSelected" disabled><i class="fas fa-print"></i> បោះពុម្ពប្រតិបត្តិពិន្ទុដែលបានជ្រើស (Print Selected Transcripts)</button>
-        <button type="button" class="btn btn-transcript-gold" id="btnPrintCourse" @disabled(! $selectedCourse)
+        <button type="button" class="btn btn-outline-primary" id="btnPrintCourse" @disabled(! $selectedCourse)
             title="{{ $selectedCourse ? 'Print every student enrolled in '.$selectedCourse->course_code.' (current filters)' : 'Choose a course in the filters first' }}">
             <i class="fas fa-book"></i> បោះពុម្ពតាមវគ្គសិក្សា (Print Transcripts by Course){{ $selectedCourse ? ' · '.$selectedCourse->course_code : '' }}
         </button>
@@ -553,6 +577,11 @@
             បញ្ជីនិស្សិត
             <span class="count-pill">{{ $students->total() }}</span>
         </h3>
+        @if ($canPrint && $students->total())
+        <button type="button" class="btn btn-light" id="btnSelectMatching" title="Select every student matching the current filters">
+            <i class="fas fa-check-double"></i> ជ្រើសទាំងអស់ដែលត្រូវតម្រង ({{ $students->total() }})
+        </button>
+        @endif
         @perm('students.create')
         <a href="{{ route('students.create') }}" class="btn btn-add-student ml-auto">
             <i class="fas fa-plus mr-1"></i>
@@ -679,6 +708,12 @@
 @push('scripts')
 <script>
 $(function () {
+    $('#toggleFilters').on('click', function () {
+        const open = $('#studentFilters').prop('hidden');
+        $('#studentFilters').prop('hidden', !open);
+        $(this).attr('aria-expanded', String(open)).find('.fa-chevron-down, .fa-chevron-up').toggleClass('fa-chevron-down fa-chevron-up');
+        $('#filterSummary').toggleClass('d-none', !open && !$('#filterSummary .chip').length);
+    });
     // ---- Filters: dependent dropdowns + loading state ----
     function narrow($select, attr, parentVal) {
         $select.find('option[' + attr + ']').each(function () {

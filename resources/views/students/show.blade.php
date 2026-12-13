@@ -7,7 +7,50 @@
     <style>
         .sd-pane { display: none; }
         .sd-pane.is-active { display: block; }
-        .sd-tabs { display: flex; flex-wrap: wrap; margin: 4px 0 16px; max-width: 100%; }
+        .sd-page { container-type: inline-size; }
+        .sd-page .lms-head { margin-bottom: 12px; }
+        .sd-page .lms-head .icon, .sd-page .lms-head p:empty { display: none; }
+        .sd-page .lms-head h1 { font-size: 20px; }
+        .sd-tabs { display: flex; gap: 20px; overflow-x: auto; margin: 8px 0 16px; border-bottom: 1px solid #dbe3ec; }
+        .sd-tabs a { display: flex; align-items: center; gap: 7px; padding: 12px 3px; border-bottom: 3px solid transparent; color: #52647b; font-size: 14px; font-weight: 600; }
+        .sd-tabs a.active, .sd-tabs a:hover { color: #0568a0; text-decoration: none; }
+        .sd-tabs a.active { border-color: currentColor; }
+        .sd-page a:focus-visible { outline: 2px solid #0568a0; outline-offset: -2px; }
+        .sd-summary { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); padding: 14px 0; border-top: 1px solid var(--line); margin: 0; }
+        .sd-summary > div { padding: 0 16px; text-align: center; }
+        .sd-summary > div + div { border-left: 1px solid var(--line); }
+        .sd-summary dt { color: #52647b; font-size: 13px; font-weight: 500; }
+        .sd-summary dd { margin: 3px 0 0; font-size: 20px; font-weight: 700; color: #12385a; font-variant-numeric: tabular-nums; }
+        .sd-results { margin-top: 16px; }
+        .sd-overview, .sd-results { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 16px; margin-bottom: 16px; }
+        .sd-overview .lms-card + .lms-card { margin: 0; }
+        .sd-overview .lms-card-body { padding: 4px 20px 12px; }
+        .sd-overview h3 small { font-size: 12px; color: #64748b; }
+        .sd-profile .identity { min-width: 0; overflow-wrap: anywhere; }
+        .sd-profile .actions a { height: 38px; border-radius: 8px; font-size: 13px; justify-content: center; }
+        .sd-profile .actions .btn-lms { box-shadow: none; }
+        .sd-profile .latin { font-size: 14px; margin-top: 3px; }
+        .sd-dl > div { display: grid; grid-template-columns: 44% minmax(0,1fr); gap: 12px; padding: 11px 0; align-items: baseline; }
+        .sd-dl > div + div { border-top: 1px solid #eef2f6; }
+        .sd-note { margin-top: 12px; }
+        @container (max-width: 940px) {
+            .sd-overview, .sd-results { grid-template-columns: minmax(0,1fr); }
+            .sd-profile .actions { width: 100%; }
+            .sd-summary > div { padding: 0 5px; }
+        }
+        @container (max-width: 610px) {
+            .sd-page .lms-head .breadcrumb { display: none; }
+            .sd-profile .actions a { flex: 1 1 40%; }
+            .sd-summary { grid-template-columns: repeat(6,minmax(0,1fr)); row-gap: 12px; }
+            .sd-summary > div { grid-column: span 2; }
+            .sd-summary > div:nth-child(n+4) { grid-column: span 3; }
+            .sd-summary > div:nth-child(4) { border-left: 0; }
+            .sd-summary dt { font-size: 12px; }
+            .sd-summary dd { font-size: 17px; }
+            .sd-overview h3 small { display: none; }
+            .sd-dl > div { grid-template-columns: 1fr; gap: 2px; }
+            .sd-tabs { gap: 14px; }
+        }
         .sd-tabs a { white-space: nowrap; }
         .sd-tabs .n { min-width: 22px; padding: 0 7px; border-radius: 99px; background: #e2e8f0; color: #475569; font-size: 11px; text-align: center; }
         .sd-tabs a.active .n { background: #d6ecf8; color: #045280; }
@@ -16,10 +59,10 @@
         .sd-profile h2 { margin: 0; font-size: 22px; font-weight: 700; color: #0f172a; }
         .sd-profile .latin { color: #64748b; }
         .sd-profile .actions { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
-        .sd-dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px 24px; margin: 0; }
+        .sd-dl { margin: 0; font-size: 14px; }
         .sd-dl dt { font-size: 12.5px; font-weight: 500; color: #64748b; margin-bottom: 2px; }
         .sd-dl dd { margin: 0; font-weight: 600; color: #0f172a; word-break: break-word; }
-        .sd-dl dd.na { color: #94a3b8; font-weight: 500; font-style: italic; }
+        .sd-dl dd.na { color: #64748b; font-weight: 400; }
         .sd-badge { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: 99px; font-size: 12px; font-weight: 600; }
         .sd-badge.studying, .sd-badge.active { background: #dcfce7; color: #15803d; }
         .sd-badge.completed { background: #dbeafe; color: #1d4ed8; }
@@ -39,14 +82,14 @@
     $statusLabel = ['studying' => 'កំពុងសិក្សា (Studying)', 'completed' => 'បានបញ្ចប់ (Completed)', 'dropped' => 'បោះបង់ (Dropped)'];
     $badge = fn ($s) => '<span class="sd-badge '.e($s).'">'.e($statusLabel[$s] ?? \Illuminate\Support\Str::headline((string) $s)).'</span>';
     $pct = fn ($v) => $v === null ? '<span class="lms-muted">—</span>' : '<span class="sd-pct">'.$v.'%</span>';
-    $notRecorded = 'មិនទាន់មានកំណត់ត្រា (Not recorded yet)';
+    $notRecorded = '—';
     $current = $record['current'];
     $name = $student->khmer_name ?: $student->latin_name ?: $student->student_code;
 @endphp
 
 @section('content')
-<div class="lms-page">
-    @include('partials.lms.head', ['icon' => 'fa-user-graduate', 'title' => 'ព័ត៌មាននិស្សិត', 'subtitle' => $student->student_code.' · '.$name,
+<div class="lms-page sd-page">
+    @include('partials.lms.head', ['icon' => 'fa-user-graduate', 'title' => 'ព័ត៌មាននិស្សិត', 'subtitle' => '',
         'crumbs' => ['និស្សិត' => route('students.index'), $student->student_code => null]])
 
     @if ($student->archived_at)
@@ -71,88 +114,83 @@
         <div class="lms-card-body">
             <div class="sd-profile">
                 <span class="lms-avatar">{{ mb_strtoupper(mb_substr($name, 0, 1)) }}</span>
-                <div>
-                    <h2>{{ $student->khmer_name ?: '-' }}</h2>
-                    <div class="latin">{{ $student->latin_name ?: '-' }}</div>
+                <div class="identity">
+                    <h2>{{ $name }}</h2>
+                    @if ($student->khmer_name && $student->latin_name)<div class="latin">{{ $student->latin_name }}</div>@endif
                     <div class="mt-1"><span class="lms-code">{{ $student->student_code }}</span> {!! $badge($student->status === 'active' ? 'active' : 'inactive') !!}</div>
                 </div>
                 <div class="actions">
-                    <a href="{{ route('students.index') }}" class="lms-chip"><i class="fas fa-arrow-left"></i> ត្រឡប់ (Back)</a>
+                    <a href="{{ route('students.index') }}" class="btn-lms-soft" title="Back"><i class="fas fa-arrow-left"></i> ត្រឡប់</a>
                     @if ($canPrint)
-                        <a href="{{ route('students.transcript', $student) }}" class="lms-chip" target="_blank" rel="noopener"><i class="fas fa-scroll"></i> ប្រតិបត្តិពិន្ទុ (Academic Transcript)</a>
-                        <a href="{{ route('students.transcript', [$student, 'print' => 1]) }}" class="btn-lms" target="_blank" rel="noopener"><i class="fas fa-print"></i> បោះពុម្ព (Print Transcript)</a>
+                        <a href="{{ route('students.transcript', $student) }}" class="btn-lms-soft" title="Academic Transcript" target="_blank" rel="noopener"><i class="fas fa-scroll"></i> ប្រតិបត្តិពិន្ទុ</a>
+                        <a href="{{ route('students.transcript', [$student, 'print' => 1]) }}" class="btn-lms" title="Print Transcript" target="_blank" rel="noopener"><i class="fas fa-print"></i> បោះពុម្ព</a>
                     @endif
                     @perm('students.update')
-                        <a href="{{ route('students.edit', $student) }}" class="lms-chip"><i class="fas fa-edit"></i> កែសម្រួល (Edit)</a>
+                        <a href="{{ route('students.edit', $student) }}" class="btn-lms-soft" title="Edit"><i class="fas fa-edit"></i> កែសម្រួល</a>
                     @endperm
                 </div>
             </div>
         </div>
+        <dl class="sd-summary">
+            <div><dt>វគ្គសិក្សាសរុប</dt><dd>{{ $record['stats']['courses'] }}</dd></div>
+            <div><dt>កំពុងសិក្សា</dt><dd>{{ $record['stats']['studying'] }}</dd></div>
+            <div><dt>បានបញ្ចប់</dt><dd>{{ $record['stats']['completed'] }}</dd></div>
+            <div><dt>ឆ្នាំសិក្សា</dt><dd>{{ $record['stats']['years'] }}</dd></div>
+            <div><dt>វត្តមាន</dt><dd>{{ $record['stats']['attendance'] !== null ? $record['stats']['attendance'].'%' : '—' }}</dd></div>
+        </dl>
     </div>
-
     @if ($scoped)
         <div class="sd-note"><i class="fas fa-info-circle mt-1"></i>
             <div>បង្ហាញតែកំណត់ត្រាពីវគ្គសិក្សារបស់អ្នកប៉ុណ្ណោះ។ <span class="lms-muted">Showing only records from your own courses. Enrollment changes are made by the registrar.</span></div>
         </div>
     @endif
 
-    <div class="lms-stats">
-        <div class="lms-stat info"><span class="ico"><i class="fas fa-book"></i></span><div class="label">វគ្គសិក្សា (Courses)</div><div class="value">{{ $record['stats']['courses'] }}</div></div>
-        <div class="lms-stat ok"><span class="ico"><i class="fas fa-book-reader"></i></span><div class="label">កំពុងសិក្សា (Studying)</div><div class="value">{{ $record['stats']['studying'] }}</div></div>
-        <div class="lms-stat mute"><span class="ico"><i class="fas fa-flag-checkered"></i></span><div class="label">បានបញ្ចប់ (Completed)</div><div class="value">{{ $record['stats']['completed'] }}</div></div>
-        <div class="lms-stat warn"><span class="ico"><i class="fas fa-calendar-alt"></i></span><div class="label">ឆ្នាំសិក្សា (Academic years)</div><div class="value">{{ $record['stats']['years'] }}</div></div>
-        <div class="lms-stat hero"><span class="ico"><i class="fas fa-clipboard-check"></i></span><div class="label">វត្តមាន (Attendance)</div><div class="value">{{ $record['stats']['attendance'] ?? '—' }}<small>{{ $record['stats']['attendance'] !== null ? '%' : '' }}</small></div></div>
-    </div>
-
-    <nav class="lms-tabs sd-tabs" role="tablist" aria-label="Student details">
-        <a href="#overview" class="active" role="tab" data-pane="overview"><i class="fas fa-id-card"></i> ទិដ្ឋភាពទូទៅ (Overview)</a>
-        <a href="#courses" role="tab" data-pane="courses"><i class="fas fa-book"></i> វគ្គសិក្សា (Enrolled Courses) <span class="n">{{ $record['enrollments']->where('status', 'studying')->count() }}</span></a>
-        <a href="#history" role="tab" data-pane="history"><i class="fas fa-route"></i> ប្រវត្តិសិក្សា (Academic History) <span class="n">{{ $record['years']->count() }}</span></a>
-        <a href="#enrollments" role="tab" data-pane="enrollments"><i class="fas fa-history"></i> ប្រវត្តិចុះឈ្មោះ (Enrollment History) <span class="n">{{ $record['enrollments']->count() }}</span></a>
-        <a href="#grades" role="tab" data-pane="grades"><i class="fas fa-star-half-alt"></i> ពិន្ទុ និងលទ្ធផល (Grades & Results)</a>
+    <nav class="sd-tabs" role="tablist" aria-label="Student details">
+        <a href="#overview" class="active" role="tab" title="Overview" data-pane="overview">ទិដ្ឋភាពទូទៅ</a>
+        <a href="#courses" role="tab" title="Enrolled Courses" data-pane="courses">វគ្គសិក្សា <span class="n">{{ $record['enrollments']->where('status', 'studying')->count() }}</span></a>
+        <a href="#history" role="tab" title="Academic History" data-pane="history">ប្រវត្តិសិក្សា <span class="n">{{ $record['years']->count() }}</span></a>
+        <a href="#enrollments" role="tab" title="Enrollment History" data-pane="enrollments">ប្រវត្តិចុះឈ្មោះ <span class="n">{{ $record['enrollments']->count() }}</span></a>
+        <a href="#grades" role="tab" title="Grades & Results" data-pane="grades">ពិន្ទុ និងលទ្ធផល</a>
     </nav>
 
     {{-- ============ Overview ============ --}}
     <section class="sd-pane is-active" id="pane-overview" role="tabpanel">
-        <div class="lms-card">
-            <div class="lms-card-head"><h3><i class="fas fa-user text-primary mr-1"></i> ព័ត៌មានផ្ទាល់ខ្លួន (Personal information)</h3></div>
-            <div class="lms-card-body">
-                <dl class="sd-dl">
-                    <div><dt>អត្តលេខនិស្សិត (Student ID)</dt><dd>{{ $student->student_code }}</dd></div>
-                    <div><dt>ឈ្មោះ (Khmer name)</dt><dd>{{ $student->khmer_name ?: '-' }}</dd></div>
-                    <div><dt>ឈ្មោះឡាតាំង (Latin name)</dt><dd>{{ $student->latin_name ?: '-' }}</dd></div>
-                    <div><dt>ភេទ (Gender)</dt><dd>{{ $student->gender ?: '-' }}</dd></div>
-                    <div><dt>អ៊ីមែល (Email)</dt><dd>{{ $student->email ?: '-' }}</dd></div>
-                    @if ($canSeePersonal)
-                        <div><dt>ថ្ងៃខែឆ្នាំកំណើត (Date of birth)</dt><dd>{{ $student->date_of_birth ? \Carbon\Carbon::parse($student->date_of_birth)->format('d/m/Y') : '-' }}</dd></div>
-                        <div><dt>លេខទូរស័ព្ទ (Phone)</dt><dd>{{ $student->phone ?: '-' }}</dd></div>
-                        <div><dt>អាសយដ្ឋាន (Address)</dt><dd>{{ $student->address ?: '-' }}</dd></div>
-                    @endif
-                    <div><dt>គណនីចូលប្រើ (Portal account)</dt><dd class="{{ $record['user'] ? '' : 'na' }}">{{ $record['user'] ? 'មាន (Linked)' : 'មិនមាន (No account)' }}</dd></div>
-                </dl>
-            </div>
-        </div>
-
-        <div class="lms-card">
-            <div class="lms-card-head"><h3><i class="fas fa-university text-primary mr-1"></i> ស្ថានភាពសិក្សាបច្ចុប្បន្ន (Current academic status)</h3></div>
-            <div class="lms-card-body">
-                <dl class="sd-dl">
-                    <div><dt>កម្មវិធីសិក្សា (Program)</dt><dd class="{{ $student->program ? '' : 'na' }}">{{ $student->program?->department_name ?? $notRecorded }}</dd></div>
-                    <div><dt>មហាវិទ្យាល័យ (Faculty)</dt><dd class="{{ $current['faculty'] ? '' : 'na' }}">{{ $current['faculty']->faculty_name ?? $notRecorded }}</dd></div>
-                    <div><dt>ដេប៉ាតឺម៉ង់ (Department)</dt><dd class="{{ $current['department'] ? '' : 'na' }}">{{ $current['department']->department_name ?? $notRecorded }}</dd></div>
-                    <div><dt>ឆ្នាំសិក្សា (Academic year)</dt><dd class="{{ $current['academic_year'] ? '' : 'na' }}">{{ $current['academic_year']->year_name ?? $notRecorded }}</dd></div>
-                    <div><dt>ឆមាស (Semester)</dt><dd class="{{ $current['semester'] ? '' : 'na' }}">{{ $current['semester'] ?? $notRecorded }}</dd></div>
-                    <div><dt>កម្រិតឆ្នាំ (Year level)</dt><dd class="{{ $student->year_level ? '' : 'na' }}">{{ \App\Models\Student::YEAR_LEVELS[$student->year_level] ?? $notRecorded }}</dd></div>
-                    <div><dt>ឆ្នាំចូលរៀន (Admission year)</dt><dd class="{{ $student->admissionYear ? '' : 'na' }}">{{ $student->admissionYear?->year_name ?? $notRecorded }}</dd></div>
-                    <div><dt>ស្ថានភាពចុះឈ្មោះ (Enrollment status)</dt><dd>
-                        @if ($current['enrollment_status'] === 'studying') {!! $badge('studying') !!}
-                        @elseif ($current['enrollment_status'] === 'not_studying') <span class="sd-badge not_studying">មិនមានវគ្គកំពុងសិក្សា (No active course)</span>
-                        @else <span class="sd-badge none">មិនទាន់ចុះឈ្មោះ (Not enrolled)</span>
+        <div class="sd-overview">
+            <div class="lms-card">
+                <div class="lms-card-head"><h3><i class="fas fa-user text-primary mr-1"></i> ព័ត៌មានផ្ទាល់ខ្លួន <small>Personal information</small></h3></div>
+                <div class="lms-card-body">
+                    <dl class="sd-dl">
+                        <div><dt>ភេទ (Gender)</dt><dd>{{ $student->gender ?: '-' }}</dd></div>
+                        <div><dt>អ៊ីមែល (Email)</dt><dd>{{ $student->email ?: '-' }}</dd></div>
+                        @if ($canSeePersonal)
+                            <div><dt>ថ្ងៃខែឆ្នាំកំណើត (Date of birth)</dt><dd>{{ $student->date_of_birth ? \Carbon\Carbon::parse($student->date_of_birth)->format('d/m/Y') : '-' }}</dd></div>
+                            <div><dt>លេខទូរស័ព្ទ (Phone)</dt><dd>{{ $student->phone ?: '-' }}</dd></div>
+                            <div><dt>អាសយដ្ឋាន (Address)</dt><dd>{{ $student->address ?: '-' }}</dd></div>
                         @endif
-                    </dd></div>
-                </dl>
-                <p class="lms-muted mb-0 mt-3" style="font-size:12.5px"><i class="fas fa-info-circle"></i>
-                    កម្មវិធីសិក្សា កម្រិតឆ្នាំ និងឆ្នាំចូលរៀន កំណត់នៅទម្រង់កែប្រែនិស្សិត។ Program, year level and admission year are set on the student form; academic year and semester come from the latest enrollment.</p>
+                        <div><dt>គណនីចូលប្រើ (Portal account)</dt><dd class="{{ $record['user'] ? '' : 'na' }}">{{ $record['user'] ? 'មាន (Linked)' : 'មិនមាន (No account)' }}</dd></div>
+                    </dl>
+                </div>
+            </div>
+
+            <div class="lms-card">
+                <div class="lms-card-head"><h3><i class="fas fa-university text-primary mr-1"></i> ស្ថានភាពសិក្សាបច្ចុប្បន្ន <small>Current academic status</small></h3></div>
+                <div class="lms-card-body">
+                    <dl class="sd-dl">
+                        <div><dt>កម្មវិធីសិក្សា (Program)</dt><dd class="{{ $student->program ? '' : 'na' }}">{{ $student->program?->department_name ?? $notRecorded }}</dd></div>
+                        <div><dt>មហាវិទ្យាល័យ (Faculty)</dt><dd class="{{ $current['faculty'] ? '' : 'na' }}">{{ $current['faculty']->faculty_name ?? $notRecorded }}</dd></div>
+                        <div><dt>ដេប៉ាតឺម៉ង់ (Department)</dt><dd class="{{ $current['department'] ? '' : 'na' }}">{{ $current['department']->department_name ?? $notRecorded }}</dd></div>
+                        <div><dt>ឆ្នាំសិក្សា (Academic year)</dt><dd class="{{ $current['academic_year'] ? '' : 'na' }}">{{ $current['academic_year']->year_name ?? $notRecorded }}</dd></div>
+                        <div><dt>ឆមាស (Semester)</dt><dd class="{{ $current['semester'] ? '' : 'na' }}">{{ $current['semester'] ?? $notRecorded }}</dd></div>
+                        <div><dt>កម្រិតឆ្នាំ (Year level)</dt><dd class="{{ $student->year_level ? '' : 'na' }}">{{ \App\Models\Student::YEAR_LEVELS[$student->year_level] ?? $notRecorded }}</dd></div>
+                        <div><dt>ឆ្នាំចូលរៀន (Admission year)</dt><dd class="{{ $student->admissionYear ? '' : 'na' }}">{{ $student->admissionYear?->year_name ?? $notRecorded }}</dd></div>
+                        <div><dt>ស្ថានភាពចុះឈ្មោះ (Enrollment status)</dt><dd>
+                            @if ($current['enrollment_status'] === 'studying') {!! $badge('studying') !!}
+                            @elseif ($current['enrollment_status'] === 'not_studying') <span class="sd-badge not_studying">មិនមានវគ្គកំពុងសិក្សា (No active course)</span>
+                            @else <span class="sd-badge none">មិនទាន់ចុះឈ្មោះ (Not enrolled)</span>
+                            @endif
+                        </dd></div>
+                    </dl>
+                </div>
             </div>
         </div>
 
@@ -304,8 +342,8 @@
             @endif
         </div>
 
-        <div class="row">
-            <div class="col-lg-6">
+        <div class="sd-results">
+            <div>
                 <div class="lms-card">
                     <div class="lms-card-head"><h3><i class="fas fa-tasks text-primary mr-1"></i> កិច្ចការ (Homework)</h3></div>
                     @if ($record['homework']->isEmpty())
@@ -328,7 +366,7 @@
                     @endif
                 </div>
             </div>
-            <div class="col-lg-6">
+            <div>
                 <div class="lms-card">
                     <div class="lms-card-head"><h3><i class="fas fa-question-circle text-primary mr-1"></i> តេស្ត (Quizzes — best attempt)</h3></div>
                     @if ($record['quizzes']->isEmpty())
@@ -363,18 +401,35 @@ $(function () {
     const panes = ['overview', 'courses', 'history', 'enrollments', 'grades'];
     function show(name) {
         if (!panes.includes(name)) name = 'overview';
-        $('.sd-tabs a').removeClass('active').attr('aria-selected', 'false')
-            .filter('[data-pane="' + name + '"]').addClass('active').attr('aria-selected', 'true');
+        const active = $('.sd-tabs a').removeClass('active').attr({'aria-selected': 'false', tabindex: -1})
+            .filter('[data-pane="' + name + '"]').addClass('active').attr({'aria-selected': 'true', tabindex: 0});
+        const tabs = active.parent()[0];
+        const bounds = active[0].getBoundingClientRect();
+        const viewport = tabs.getBoundingClientRect();
+        if (bounds.left < viewport.left) tabs.scrollLeft += bounds.left - viewport.left;
+        if (bounds.right > viewport.right) tabs.scrollLeft += bounds.right - viewport.right;
         $('.sd-pane').removeClass('is-active');
         $('#pane-' + name).addClass('is-active');
         if ($.fn.dataTable) $.fn.dataTable.tables({ visible: true, api: true }).columns.adjust();
     }
-    $('.sd-tabs a').on('click', function (e) {
+    $('.sd-tabs a').each(function () {
+        const name = this.dataset.pane;
+        this.id = 'tab-' + name;
+        this.setAttribute('aria-controls', 'pane-' + name);
+        document.getElementById('pane-' + name).setAttribute('aria-labelledby', this.id);
+    }).on('keydown', function (e) {
+        const index = panes.indexOf(this.dataset.pane);
+        const target = { ArrowRight: index + 1, ArrowLeft: index - 1, Home: 0, End: panes.length - 1 }[e.key];
+        if (target === undefined) return;
         e.preventDefault();
-        history.replaceState(null, '', '#' + $(this).data('pane'));
+        $('.sd-tabs a').eq(target % panes.length).trigger('click').trigger('focus');
+    }).on('click', function (e) {
+        e.preventDefault();
+        if (location.hash !== this.hash) history.pushState(null, '', this.hash);
         show($(this).data('pane'));
     });
-    show(location.hash.replace('#', ''));
+    window.addEventListener('hashchange', () => show(location.hash.slice(1)));
+    show(location.hash.slice(1));
 });
 </script>
 @endpush
