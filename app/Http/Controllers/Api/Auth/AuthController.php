@@ -67,7 +67,7 @@ class AuthController extends Controller
 
         // Administrators choose: open sign-up, sign-up that waits for approval, or no sign-up.
         $mode = Setting::registrationMode();
-        abort_if($mode === 'closed', 403, 'ការចុះឈ្មោះបើកគណនីដោយខ្លួនឯងត្រូវបានបិទ។ សូមទាក់ទងការិយាល័យសិក្សា។ (Self-registration is closed. Please contact the academic office.)');
+        abort_if($mode === 'closed', 403, __('ការចុះឈ្មោះបើកគណនីដោយខ្លួនឯងត្រូវបានបិទ។ សូមទាក់ទងការិយាល័យសិក្សា។ (Self-registration is closed. Please contact the academic office.)'));
 
         $user = DB::transaction(function () use ($request, $mode) {
             $user = User::create([
@@ -87,7 +87,7 @@ class AuthController extends Controller
 
         if ($mode === 'approval') {
             return response()->json([
-                'message' => 'បានចុះឈ្មោះ។ គណនីរបស់អ្នកកំពុងរង់ចាំការអនុម័តពីអ្នកគ្រប់គ្រង។ (Registered. Your account is waiting for administrator approval.)',
+                'message' => __('បានចុះឈ្មោះ។ គណនីរបស់អ្នកកំពុងរង់ចាំការអនុម័តពីអ្នកគ្រប់គ្រង។ (Registered. Your account is waiting for administrator approval.)'),
                 'status' => 'pending_approval',
                 'user' => $user->only(['id', 'name', 'email']),
             ], 202);

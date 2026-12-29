@@ -22,6 +22,13 @@ Route::get('/', function () {
     return redirect()->route('login');
 });
 
+// Khmer / English switch (top bar and login page).
+Route::post('language', function (Illuminate\Http\Request $request) {
+    $locale = $request->validate(['locale' => ['required', Illuminate\Validation\Rule::in(array_keys(App\Http\Middleware\SetLocale::LOCALES))]])['locale'];
+
+    return back()->withCookie(cookie()->forever(App\Http\Middleware\SetLocale::COOKIE, $locale));
+})->name('language.switch');
+
 Route::get('login', [AuthController::class, 'showLoginForm'])->name('login');
 Route::post('login', [AuthController::class, 'login'])->name('login.post');
 Route::post('logout', [AuthController::class, 'logout'])->name('logout');
@@ -63,6 +70,14 @@ Route::middleware(['auth', 'role:'.implode(',', App\Models\User::STAFF_ROLES)])-
     Route::delete('/profile/avatar', [ProfileController::class, 'destroyAvatar'])->name('profile.avatar.destroy');
     Route::delete('/profile/sessions', [ProfileController::class, 'destroySessions'])->name('profile.sessions.destroy')->middleware('throttle:6,1');
 
+    Route::middleware('role:teacher,instructor')->controller(\App\Http\Controllers\CollaborationController::class)->group(function () {
+        Route::post('collaboration/{course}/announcements', 'announce')->name('collaboration.announce');
+        Route::get('collaboration', 'teacher')->name('collaboration');
+        Route::post('collaboration/{course}/messages', 'send')->middleware('throttle:30,1')->name('collaboration.send');
+        Route::post('collaboration/{course}/meetings', 'schedule')->name('collaboration.schedule');
+        Route::delete('collaboration/{course}/meetings/{meeting}', 'cancel')->name('collaboration.cancel');
+    });
+
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard')->middleware('permission:dashboard.view');
 
     // Academic structure
@@ -80,6 +95,8 @@ Route::middleware(['auth', 'role:'.implode(',', App\Models\User::STAFF_ROLES)])-
     Route::post('courses/{course}/modules', [CourseModuleController::class, 'store'])->name('courses.modules.store')->middleware('permission:chapters.create');
     Route::get('lessons/create', [ContentLessonController::class, 'create'])->name('lessons.create')->middleware('permission:contents.create');
     Route::post('lessons', [ContentLessonController::class, 'storeContent'])->name('lessons.store')->middleware('permission:contents.create');
+    Route::get('lessons/{lesson}/videos', [ContentLessonController::class, 'videos'])->name('lessons.videos.edit')->middleware('permission:contents.update');
+    Route::put('lessons/{lesson}/videos', [ContentLessonController::class, 'updateVideos'])->name('lessons.videos.update')->middleware('permission:contents.update');
     Route::post('modules/{module}/lessons', [ContentLessonController::class, 'store'])->name('modules.lessons.store')->middleware('permission:contents.create');
     // Admin course management is staff-only; the public catalogue is the student website (/api/courses).
     Route::get('courses', [CourseController::class, 'index'])->name('courses.index')->middleware('permission:courses.view');
@@ -95,16 +112,11 @@ Route::middleware(['auth', 'role:'.implode(',', App\Models\User::STAFF_ROLES)])-
     $resource('students', StudentController::class, 'students');
     Route::post('students/{student}/restore', [StudentController::class, 'restore'])->whereNumber('student')->name('students.restore')->middleware('permission:students.delete');
     Route::get('students/{student}', [StudentController::class, 'show'])->whereNumber('student')->name('students.show')->middleware('permission:students.view');
-    // Official academic transcripts (single, selected, or everyone matching the Students filters).
-    Route::get('students/{student}/transcript', [App\Http\Controllers\TranscriptController::class, 'show'])->whereNumber('student')->name('students.transcript')->middleware('permission:transcripts.print');
-    Route::match(['get', 'post'], 'students/transcripts', [App\Http\Controllers\TranscriptController::class, 'bulk'])->name('students.transcripts')->middleware('permission:transcripts.print');
-    Route::post('enrollments/class', [App\Http\Controllers\EnrollmentController::class, 'storeClass'])->name('enrollments.store_class')->middleware('permission:enrollments.create');
     // Enrollments not linked to a year/semester: admin review, never auto-filled.
     Route::get('enrollments/terms', [App\Http\Controllers\EnrollmentTermController::class, 'index'])->name('enrollments.terms')->middleware('permission:enrollments.update');
     Route::post('enrollments/terms', [App\Http\Controllers\EnrollmentTermController::class, 'assign'])->name('enrollments.terms.assign')->middleware('permission:enrollments.update');
-    // Year-level promotion with history.
-    Route::get('promotions', [App\Http\Controllers\PromotionController::class, 'index'])->name('promotions.index')->middleware('permission:students.promote');
-    Route::post('promotions', [App\Http\Controllers\PromotionController::class, 'store'])->name('promotions.store')->middleware('permission:students.promote');
+    // Enroll a whole department + year level into one course.
+    Route::post('enrollments/class', [App\Http\Controllers\EnrollmentController::class, 'storeClass'])->name('enrollments.class')->middleware('permission:enrollments.create');
     $resource('enrollments', App\Http\Controllers\EnrollmentController::class, 'enrollments');
     $resource('users', UserController::class, 'users');
     Route::post('users/{user}/restore', [UserController::class, 'restore'])->name('users.restore')->middleware('permission:users.restore,users.delete');
@@ -124,13 +136,11 @@ Route::middleware(['auth', 'role:'.implode(',', App\Models\User::STAFF_ROLES)])-
 
     // Reports: preview (reports.view); Excel / CSV / print-to-PDF (reports.export)
     Route::get('reports', [App\Http\Controllers\ReportController::class, 'index'])->name('reports.index')->middleware('permission:reports.view');
-    Route::get('reports/{type}', [App\Http\Controllers\ReportController::class, 'show'])->whereIn('type', ['students', 'enrollments', 'grades', 'attendance'])->name('reports.show')->middleware('permission:reports.view');
-    Route::get('reports/{type}/export', [App\Http\Controllers\ReportController::class, 'export'])->whereIn('type', ['students', 'enrollments', 'grades', 'attendance'])->name('reports.export')->middleware(['permission:reports.export', 'throttle:20,1']);
-    Route::get('reports/{type}/print', [App\Http\Controllers\ReportController::class, 'print'])->whereIn('type', ['students', 'enrollments', 'grades', 'attendance'])->name('reports.print')->middleware(['permission:reports.export', 'throttle:20,1']);
+    Route::get('reports/{type}', [App\Http\Controllers\ReportController::class, 'show'])->whereIn('type', ['students', 'enrollments', 'grades'])->name('reports.show')->middleware('permission:reports.view');
+    Route::get('reports/{type}/export', [App\Http\Controllers\ReportController::class, 'export'])->whereIn('type', ['students', 'enrollments', 'grades'])->name('reports.export')->middleware(['permission:reports.export', 'throttle:20,1']);
+    Route::get('reports/{type}/print', [App\Http\Controllers\ReportController::class, 'print'])->whereIn('type', ['students', 'enrollments', 'grades'])->name('reports.print')->middleware(['permission:reports.export', 'throttle:20,1']);
 
     // Attendance (roll call) and scores (gradebook + homework grading)
-    Route::get('attendances', [App\Http\Controllers\AttendanceController::class, 'index'])->name('attendances.index')->middleware('permission:attendance.view');
-    Route::post('attendances', [App\Http\Controllers\AttendanceController::class, 'store'])->name('attendances.store')->middleware('permission:attendance.manage');
     Route::get('scores', [App\Http\Controllers\ScoreController::class, 'index'])->name('scores.index')->middleware('permission:grades.view');
     Route::post('scores/{submission}', [App\Http\Controllers\ScoreController::class, 'grade'])->name('scores.grade')->middleware('permission:grades.update');
     Route::post('scores/courses/{course}/finalize', [App\Http\Controllers\ScoreController::class, 'finalize'])->name('scores.finalize')->middleware('permission:grades.finalize');

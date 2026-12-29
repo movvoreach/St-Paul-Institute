@@ -68,7 +68,15 @@ final class DiscussionPresenter
             return $c->discussion_comment_id;
         };
 
-        $map = fn (DiscussionComment $c) => [
+        $reactions = \Illuminate\Support\Facades\DB::table('discussion_reactions')->where('type', 'like')
+            ->where(fn ($q) => $q->where('discussion_post_id', $post->getKey())
+                ->orWhereIn('discussion_comment_id', $comments->pluck('discussion_comment_id')))
+            ->get()->groupBy(fn ($r) => $r->discussion_comment_id ?? 0);
+        $likes = function ($id) use ($reactions, $viewer) {
+            $rows = $reactions->get($id, collect());
+            return ['likes' => $rows->count(), 'liked' => $rows->contains('user_id', $viewer->id)];
+        };
+        $map = fn (DiscussionComment $c) => $likes($c->getKey()) + [
             'id' => $c->discussion_comment_id,
             'parent_id' => $c->parent_comment_id,
             'reply_to' => $c->parent_comment_id && isset($byId[$c->parent_comment_id]) ? self::author($byId[$c->parent_comment_id]->author)['name'] ?? null : null,
@@ -93,7 +101,7 @@ final class DiscussionPresenter
                 ->map($map)->values()->all(),
         ])->values();
 
-        return self::summary($post, $viewer) + [
+        return self::summary($post, $viewer) + $likes(0) + [
             'body' => $post->body,
             'accepted_comment_id' => $post->accepted_comment_id,
             'resolved_at' => $post->resolved_at?->toIso8601String(),

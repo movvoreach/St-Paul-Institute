@@ -1,6 +1,6 @@
 @extends('layouts.master')
 
-@section('title', 'ការរាយការណ៍ | វេទិកាពិភាក្សា')
+@section('title', __('ការរាយការណ៍ | វេទិកាពិភាក្សា'))
 
 @push('styles')
     <link rel="stylesheet" href="{{ asset('backend/dist/css/admin-pages.css') }}?v={{ filemtime(public_path('backend/dist/css/admin-pages.css')) }}">
@@ -13,12 +13,12 @@
     </style>
 @endpush
 
-@php $statusLabels = ['open' => 'កំពុងរង់ចាំ', 'resolved' => 'បានដោះស្រាយ', 'dismissed' => 'បានច្រានចោល']; @endphp
+@php $statusLabels = ['open' => __('កំពុងរង់ចាំ'), 'resolved' => __('បានដោះស្រាយ'), 'dismissed' => __('បានច្រានចោល')]; @endphp
 
 @section('content')
 <div class="lms-page forum">
-    @include('partials.lms.head', ['icon' => 'fa-flag', 'title' => 'ការរាយការណ៍ខ្លឹមសារ', 'subtitle' => 'ពិនិត្យខ្លឹមសារដែលអ្នកប្រើបានរាយការណ៍ថាមិនសមរម្យ (Reported content)',
-        'crumbs' => ['វេទិកាពិភាក្សា' => route('discussions.index'), 'ការរាយការណ៍' => null]])
+    @include('partials.lms.head', ['icon' => 'fa-flag', 'title' => __('ការរាយការណ៍ខ្លឹមសារ'), 'subtitle' => __('ពិនិត្យខ្លឹមសារដែលអ្នកប្រើបានរាយការណ៍ថាមិនសមរម្យ (Reported content)'),
+        'crumbs' => [__('វេទិកាពិភាក្សា') => route('discussions.index'), __('ការរាយការណ៍') => null]])
 
     <div class="forum-toolbar">
         <div class="lms-tabs" role="tablist">
@@ -30,9 +30,9 @@
         </div>
         <form method="GET" action="{{ route('discussions.reports') }}" class="d-flex" style="gap:8px">
             <input type="hidden" name="status" value="{{ $status }}">
-            <label class="sr-only" for="course_id">វគ្គសិក្សា</label>
+            <label class="sr-only" for="course_id">{{ __('វគ្គសិក្សា') }}</label>
             <select name="course_id" id="course_id" class="form-control" onchange="this.form.submit()" style="min-width:240px">
-                <option value="">វគ្គសិក្សាទាំងអស់</option>
+                <option value="">{{ __('វគ្គសិក្សាទាំងអស់') }}</option>
                 @foreach ($courses as $c)
                     <option value="{{ $c->course_id }}" @selected($courseId === $c->course_id)>{{ $c->course_code }} — {{ $c->course_name }}</option>
                 @endforeach
@@ -47,43 +47,43 @@
                 <div>
                     <div class="d-flex flex-wrap align-items-center" style="gap:8px;font-size:13px">
                         <span class="tag bad"><i class="fas fa-flag" aria-hidden="true"></i> {{ $report->reasonLabel() }}</span>
-                        <span class="tag mute">{{ $report->comment ? 'ចម្លើយ' : 'ការពិភាក្សា' }}</span>
+                        <span class="tag mute">{{ $report->comment ? __('ចម្លើយ') : __('ការពិភាក្សា') }}</span>
                         <span class="lms-code">{{ $report->post?->course?->course_code }}</span>
-                        <span class="lms-muted">រាយការណ៍ដោយ <b>{{ $personName($report->reporter) }}</b> · {{ $report->created_at->diffForHumans() }}</span>
+                        <span class="lms-muted">{{ __('រាយការណ៍ដោយ') }} <b>{{ $personName($report->reporter) }}</b> · {{ $report->created_at->diffForHumans() }}</span>
                     </div>
                     <div class="mt-2" style="font-weight:700">
                         @if ($report->post && ! $report->post->trashed())
                             <a href="{{ route('discussions.show', $report->post) }}{{ $report->comment ? '#comment-'.$report->comment->discussion_comment_id : '' }}">{{ $report->post->title }}</a>
                         @else
-                            {{ $report->post?->title ?? '—' }} <span class="tag mute">បានលុប</span>
+                            {{ $report->post?->title ?? '—' }} <span class="tag mute">{{ __('បានលុប') }}</span>
                         @endif
                     </div>
                     <blockquote>
                         <span class="lms-muted" style="font-size:12px">{{ $personName($target?->author) }}:</span>
                         {{ \Illuminate\Support\Str::limit($target?->body ?? '', 500) }}
-                        @if ($target?->trashed())<span class="tag mute">បានលុប</span>@elseif ($target?->status === 'hidden')<span class="tag bad">បានលាក់</span>@endif
+                        @if ($target?->trashed())<span class="tag mute">{{ __('បានលុប') }}</span>@elseif ($target?->status === 'hidden')<span class="tag bad">{{ __('បានលាក់') }}</span>@endif
                     </blockquote>
                     @if ($report->details)<div class="mt-2 lms-muted" style="font-size:13px"><i class="fas fa-comment-alt" aria-hidden="true"></i> {{ $report->details }}</div>@endif
                     @if ($report->status !== 'open')
-                        <div class="mt-2 lms-muted" style="font-size:12px">{{ $statusLabels[$report->status] }} ដោយ {{ $personName($report->handler) }} · {{ $report->handled_at?->format('d/m/Y H:i') }} · {{ $report->action_taken }}</div>
+                        <div class="mt-2 lms-muted" style="font-size:12px">{{ $statusLabels[$report->status] }} {{ __('ដោយ') }} {{ $personName($report->handler) }} · {{ $report->handled_at?->format('d/m/Y H:i') }} · {{ $report->action_taken }}</div>
                     @endif
                 </div>
                 @if ($report->status === 'open')
                     <div class="acts">
                         <form method="POST" action="{{ route('discussions.reports.handle', $report) }}">@csrf
-                            <button type="submit" name="action" value="hide" class="btn-lms w-100 justify-content-center"><i class="fas fa-eye-slash" aria-hidden="true"></i> លាក់ខ្លឹមសារ</button>
+                            <button type="submit" name="action" value="hide" class="btn-lms w-100 justify-content-center"><i class="fas fa-eye-slash" aria-hidden="true"></i> {{ __('លាក់ខ្លឹមសារ') }}</button>
                         </form>
-                        <form method="POST" action="{{ route('discussions.reports.handle', $report) }}" onsubmit="return confirm('លុបខ្លឹមសារនេះ? (Delete this content?)')">@csrf
-                            <button type="submit" name="action" value="delete" class="btn-lms-soft w-100 justify-content-center"><i class="fas fa-trash text-danger" aria-hidden="true"></i> លុប</button>
+                        <form method="POST" action="{{ route('discussions.reports.handle', $report) }}" onsubmit="return confirm(@js(__('លុបខ្លឹមសារនេះ? (Delete this content?)')))">@csrf
+                            <button type="submit" name="action" value="delete" class="btn-lms-soft w-100 justify-content-center"><i class="fas fa-trash text-danger" aria-hidden="true"></i> {{ __('លុប') }}</button>
                         </form>
                         <form method="POST" action="{{ route('discussions.reports.handle', $report) }}">@csrf
-                            <button type="submit" name="action" value="dismiss" class="btn-lms-soft w-100 justify-content-center"><i class="fas fa-times" aria-hidden="true"></i> ច្រានចោល</button>
+                            <button type="submit" name="action" value="dismiss" class="btn-lms-soft w-100 justify-content-center"><i class="fas fa-times" aria-hidden="true"></i> {{ __('ច្រានចោល') }}</button>
                         </form>
                     </div>
                 @endif
             </div>
         @empty
-            <div class="lms-empty"><i class="fas fa-shield-alt" aria-hidden="true"></i>{{ $status === 'open' ? 'គ្មានការរាយការណ៍ដែលរង់ចាំទេ។ ល្អណាស់!' : 'មិនមានទិន្នន័យ។' }}</div>
+            <div class="lms-empty"><i class="fas fa-shield-alt" aria-hidden="true"></i>{{ $status === 'open' ? __('គ្មានការរាយការណ៍ដែលរង់ចាំទេ។ ល្អណាស់!') : __('មិនមានទិន្នន័យ។') }}</div>
         @endforelse
         @if ($reports->hasPages())
             <div class="lms-card-body">{{ $reports->links('pagination::bootstrap-4') }}</div>

@@ -145,70 +145,7 @@
     }
 
     /* Actions */
-    .user-form .form-actions {
-        display: flex;
-        justify-content: flex-end;
-        align-items: center;
-        gap: .65rem;
-        padding-top: 1.25rem;
-        margin-top: .5rem;
-        border-top: 1px solid #edf1ee;
-    }
-
-    .user-form .btn {
-        min-height: 42px;
-        padding: .55rem 1rem;
-        border-radius: 8px;
-        font-size: .86rem;
-        font-weight: 600;
-        transition:
-            transform .15s ease,
-            box-shadow .15s ease,
-            background-color .15s ease;
-    }
-
-    .user-form .btn:hover {
-        transform: translateY(-1px);
-    }
-
-    /* Back */
-    .user-form .btn-secondary {
-        background: #f1f4f2;
-        border-color: #e1e7e3;
-        color: #526158;
-    }
-
-    .user-form .btn-secondary:hover {
-        background: #e7ece9;
-        border-color: #d8e0db;
-        color: #35433b;
-    }
-
-    /* Save */
-    .user-form .btn-primary {
-        background: var(--primary);
-        border-color: var(--primary);
-        box-shadow: 0 3px 8px rgba(46, 139, 87, .16);
-    }
-
-    .user-form .btn-primary:hover {
-        background: var(--primary-dark);
-        border-color: var(--primary-dark);
-        box-shadow: 0 5px 12px rgba(46, 139, 87, .20);
-    }
-
-    /* Mobile */
     @media (max-width: 575.98px) {
-
-        .user-form .form-actions {
-            flex-direction: column-reverse;
-            align-items: stretch;
-        }
-
-        .user-form .form-actions .btn {
-            width: 100%;
-        }
-
         .user-form .form-control {
             min-height: 42px;
         }
@@ -229,8 +166,8 @@
             </span>
 
             <div>
-                <h6>ព័ត៌មានផ្ទាល់ខ្លួន</h6>
-                <small>Personal Information</small>
+                <h6>{{ __('ព័ត៌មានផ្ទាល់ខ្លួន') }}</h6>
+                <small class="sub-en">Personal Information</small>
             </div>
         </div>
 
@@ -242,7 +179,7 @@
             <div class="col-md-6 form-group">
 
                 <label for="first_name">
-                    នាមខ្លួន (First Name)
+                    {{ __('នាមខ្លួន (First Name)') }}
                     <span class="required-mark">*</span>
                 </label>
 
@@ -252,7 +189,7 @@
                     id="first_name"
                     class="form-control @error('first_name') is-invalid @enderror"
                     value="{{ old('first_name', $user->first_name ?? '') }}"
-                    placeholder="ឧ. វណ្ណៈ"
+                    placeholder="{{ __('ឧ. វណ្ណៈ') }}"
                     maxlength="100"
                     required
                 >
@@ -270,7 +207,7 @@
             <div class="col-md-6 form-group">
 
                 <label for="last_name">
-                    នាមត្រកូល (Last Name)
+                    {{ __('នាមត្រកូល (Last Name)') }}
                 </label>
 
                 <input
@@ -279,7 +216,7 @@
                     id="last_name"
                     class="form-control @error('last_name') is-invalid @enderror"
                     value="{{ old('last_name', $user->last_name ?? '') }}"
-                    placeholder="ឧ. សុខ"
+                    placeholder="{{ __('ឧ. សុខ') }}"
                     maxlength="100"
                 >
 
@@ -366,8 +303,8 @@
             </span>
 
             <div>
-                <h6>ព័ត៌មានគណនី</h6>
-                <small>Account Information</small>
+                <h6>{{ __('ព័ត៌មានគណនី') }}</h6>
+                <small class="sub-en">Account Information</small>
             </div>
         </div>
 
@@ -376,7 +313,7 @@
         <div class="form-group">
 
             <label for="email">
-                អ៊ីមែល
+                {{ __('អ៊ីមែល') }}
                 <span class="required-mark">*</span>
             </label>
 
@@ -403,11 +340,11 @@
         <div class="form-group">
 
             <label for="password">
-                ពាក្យសម្ងាត់
+                {{ __('ពាក្យសម្ងាត់') }}
 
                 @isset($user)
                     <small class="text-muted">
-                        (ទុកឲ្យនៅទទេបើមិនចង់ដូរ)
+                        {{ __('(ទុកឲ្យនៅទទេបើមិនចង់ដូរ)') }}
                     </small>
                 @endisset
             </label>
@@ -418,7 +355,7 @@
                 id="password"
                 class="form-control @error('password') is-invalid @enderror"
                 @empty($user) required @endempty
-                placeholder="បញ្ចូលពាក្យសម្ងាត់"
+                placeholder="{{ __('បញ្ចូលពាក្យសម្ងាត់') }}"
             >
 
             @error('password')
@@ -434,7 +371,7 @@
         <div class="form-group mb-0">
 
             <label for="password_confirmation">
-                បញ្ជាក់ពាក្យសម្ងាត់
+                {{ __('បញ្ជាក់ពាក្យសម្ងាត់') }}
             </label>
 
             <input
@@ -443,7 +380,7 @@
                 id="password_confirmation"
                 class="form-control"
                 @empty($user) required @endempty
-                placeholder="បញ្ចូលពាក្យសម្ងាត់ម្ដងទៀត"
+                placeholder="{{ __('បញ្ចូលពាក្យសម្ងាត់ម្ដងទៀត') }}"
             >
 
         </div>
@@ -454,24 +391,6 @@
     {{-- =====================================================
          Form Actions
     ====================================================== --}}
-    <div class="form-actions">
-
-        <a
-            href="{{ route('users.index') }}"
-            class="btn btn-secondary"
-        >
-            <i class="fas fa-arrow-left mr-1"></i>
-            ត្រឡប់ក្រោយ
-        </a>
-
-        <button
-            type="submit"
-            class="btn btn-primary"
-        >
-            <i class="fas fa-save mr-1"></i>
-            រក្សាទុក
-        </button>
-
-    </div>
+    @include('partials.back-save', ['backUrl' => route('users.index')])
 
 </div>

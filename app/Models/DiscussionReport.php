@@ -61,6 +61,6 @@ class DiscussionReport extends Model
 
     public function reasonLabel(): string
     {
-        return self::REASON_LABELS[$this->reason] ?? $this->reason;
+        return __(self::REASON_LABELS[$this->reason] ?? $this->reason);
     }
 }

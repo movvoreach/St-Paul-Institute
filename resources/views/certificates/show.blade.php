@@ -50,8 +50,8 @@
 </head>
 <body>
     <div class="toolbar">
-        <a href="{{ url()->previous() !== url()->current() ? url()->previous() : route('certificates.index') }}" class="back">← ត្រឡប់ក្រោយ</a>
-        <button type="button" class="print" onclick="window.print()">បោះពុម្ព / រក្សាទុកជា PDF</button>
+        <a href="{{ url()->previous() !== url()->current() ? url()->previous() : route('certificates.index') }}" class="back">← {{ __('ត្រឡប់ក្រោយ') }}</a>
+        <button type="button" class="print" onclick="window.print()">{{ __('បោះពុម្ព / រក្សាទុកជា PDF') }}</button>
     </div>
 
     <div class="sheet">
@@ -62,11 +62,11 @@
             <div class="inst-en">{{ $inst['name_en'] }}</div>
 
             <h1>Certificate of Completion</h1>
-            <div class="kh-title">វិញ្ញាបនបត្របញ្ចប់វគ្គសិក្សា</div>
+            <div class="kh-title">{{ __('វិញ្ញាបនបត្របញ្ចប់វគ្គសិក្សា') }}</div>
 
-            <div class="lead">This is to certify that · សូមបញ្ជាក់ថា</div>
+            <div class="lead">{{ __('This is to certify that · សូមបញ្ជាក់ថា') }}</div>
             <div class="name">{{ $c->student_name }}</div>
-            <div class="lead">has successfully completed the course · បានបញ្ចប់វគ្គសិក្សា</div>
+            <div class="lead">{{ __('has successfully completed the course · បានបញ្ចប់វគ្គសិក្សា') }}</div>
             <div class="course">{{ $c->course_name }}</div>
             <div class="meta">{{ $c->course_code }}@if ($c->student_code) · {{ $c->student_code }}@endif · {{ ($c->completed_at ?? $c->issued_at)->format('d F Y') }}</div>
 

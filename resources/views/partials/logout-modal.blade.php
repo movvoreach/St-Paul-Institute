@@ -5,18 +5,18 @@
         <div class="modal-content">
             <div class="modal-body text-center">
                 <div class="logout-modal-icon" aria-hidden="true"><i class="fas fa-sign-out-alt"></i></div>
-                <h5 class="logout-modal-title" id="logoutModalTitle">ចាកចេញពីប្រព័ន្ធ?</h5>
+                <h5 class="logout-modal-title" id="logoutModalTitle">{{ __('ចាកចេញពីប្រព័ន្ធ?') }}</h5>
                 <p class="logout-modal-text" id="logoutModalText">
                     @if ($logoutUser)
                         <strong>{{ $logoutUser->name }}</strong><br>
                     @endif
-                    តើអ្នកពិតជាចង់ចាកចេញមែនទេ? អ្នកនឹងត្រូវចូលម្តងទៀតដើម្បីប្រើប្រាស់ប្រព័ន្ធ។
+                    {{ __('តើអ្នកពិតជាចង់ចាកចេញមែនទេ? អ្នកនឹងត្រូវចូលម្តងទៀតដើម្បីប្រើប្រាស់ប្រព័ន្ធ។') }}
                 </p>
                 <div class="logout-modal-actions">
-                    <button type="button" class="btn btn-light" data-dismiss="modal" id="logoutCancel">បោះបង់</button>
+                    <button type="button" class="btn btn-light" data-dismiss="modal" id="logoutCancel">{{ __('បោះបង់') }}</button>
                     <button type="button" class="btn btn-danger" id="logoutConfirm">
-                        <span class="logout-label"><i class="fas fa-power-off mr-1" aria-hidden="true"></i>ចាកចេញ</span>
-                        <span class="logout-busy d-none"><span class="spinner-border spinner-border-sm mr-1" role="status" aria-hidden="true"></span>កំពុងចាកចេញ...</span>
+                        <span class="logout-label"><i class="fas fa-power-off mr-1" aria-hidden="true"></i>{{ __('ចាកចេញ') }}</span>
+                        <span class="logout-busy d-none"><span class="spinner-border spinner-border-sm mr-1" role="status" aria-hidden="true"></span>{{ __('កំពុងចាកចេញ...') }}</span>
                     </button>
                 </div>
             </div>
@@ -55,7 +55,7 @@
             pending = form;
             if (window.jQuery && jQuery.fn.modal) {
                 jQuery('#logoutModal').modal('show');
-            } else if (window.confirm('តើអ្នកពិតជាចង់ចាកចេញមែនទេ?')) {
+            } else if (window.confirm(@js(__('តើអ្នកពិតជាចង់ចាកចេញមែនទេ?')))) {
                 form.dataset.confirmed = '1';
                 form.submit();
             }

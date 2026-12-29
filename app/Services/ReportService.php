@@ -21,8 +21,7 @@ class ReportService
     public const TYPES = [
         'students' => ['icon' => 'fa-user-graduate', 'kh' => 'របាយការណ៍និស្សិត', 'en' => 'Students', 'desc' => 'បញ្ជីនិស្សិត ជំនាញ ឆ្នាំ ស្ថានភាព និង CGPA'],
         'enrollments' => ['icon' => 'fa-user-plus', 'kh' => 'របាយការណ៍ការចុះឈ្មោះ', 'en' => 'Enrollments', 'desc' => 'ការចុះឈ្មោះតាមវគ្គ ឆ្នាំសិក្សា ឆមាស និងលទ្ធផល'],
-        'grades' => ['icon' => 'fa-graduation-cap', 'kh' => 'របាយការណ៍ពិន្ទុ', 'en' => 'Grades', 'desc' => 'សៀវភៅពិន្ទុតាមវគ្គ៖ កិច្ចការ តេស្ត វត្តមាន និងលទ្ធផលផ្លូវការ'],
-        'attendance' => ['icon' => 'fa-clipboard-check', 'kh' => 'របាយការណ៍វត្តមាន', 'en' => 'Attendance', 'desc' => 'វត្តមានតាមនិស្សិត៖ មក យឺត អវត្តមាន ច្បាប់ និងអត្រា'],
+        'grades' => ['icon' => 'fa-graduation-cap', 'kh' => 'របាយការណ៍ពិន្ទុ', 'en' => 'Grades', 'desc' => 'សៀវភៅពិន្ទុតាមវគ្គ៖ កិច្ចការ តេស្ត និងលទ្ធផលផ្លូវការ'],
     ];
 
     public function __construct(private readonly GradebookService $gradebook) {}
@@ -148,7 +147,7 @@ class ReportService
 
     private function grades(array $f, ?Collection $scope): array
     {
-        $columns = ['Student ID', 'Latin name', 'Khmer name', 'Homework %', 'Homework done', 'Quiz %', 'Quizzes done', 'Attendance %', 'Overall %', 'Letter', 'Pass', 'Official score', 'Official letter', 'Enrollment status'];
+        $columns = ['Student ID', 'Latin name', 'Khmer name', 'Homework %', 'Homework done', 'Quiz %', 'Quizzes done', 'Overall %', 'Letter', 'Pass', 'Official score', 'Official letter', 'Enrollment status'];
         $course = ! empty($f['course_id']) ? Course::find($f['course_id']) : null;
         if (! $course || ($scope !== null && ! $scope->contains($course->course_id))) {
             return ['columns' => $columns, 'rows' => collect(), 'needs' => 'course', 'summary' => []];
@@ -159,7 +158,7 @@ class ReportService
             $r['code'], $r['name'], $r['name_kh'],
             $r['homework'], $r['homework_done'].'/'.$r['homework_total'],
             $r['quiz'], $r['quiz_done'].'/'.$r['quiz_total'],
-            $r['attendance'], $r['overall'], $r['letter'],
+            $r['overall'], $r['letter'],
             $r['overall'] === null ? null : ($r['overall'] >= \App\Support\GradingPolicy::PASS_MARK ? 'Yes' : 'No'),
             $r['final_score'] !== null ? (float) $r['final_score'] : null, $r['final_letter'], $r['enrollment_status'],
         ])->values();

@@ -61,17 +61,15 @@ class LearningApiController extends Controller
     public function summary(Request $request): JsonResponse
     {
         $u = $request->user();
-        $courseIds = $this->enrolledCourseIds($u);
+        $courseIds = $this->activeEnrolledCourseIds($u);
         $now = now();
 
         $courses = Course::whereIn('course_id', $courseIds)->get()->map(function (Course $c) use ($u) {
-            $total = $c->lessons()->where('is_published', true)->count() ?: $c->lessons()->count();
-            $done = LessonProgress::where('user_id', $u->id)->where('course_id', $c->course_id)
-                ->where('status', 'completed')->count();
+            $progress = \App\Services\LearningProgress::forCourse($c, $u);
             $info = $this->courseInfo($c);
-            $info['total_lessons'] = $total;
-            $info['completed_lessons'] = min($done, $total);
-            $info['percent'] = $total > 0 ? (int) round(min($done, $total) / $total * 100) : 0;
+            $info['total_lessons'] = $progress['total_lessons'];
+            $info['completed_lessons'] = $progress['completed_count'];
+            $info['percent'] = $progress['percentage'];
 
             return $info;
         })->values();
@@ -145,7 +143,7 @@ class LearningApiController extends Controller
 
         // Recent results
         $recent = HomeworkSubmission::with('homework.course')->where('user_id', $u->id)->where('status', 'graded')
-            ->latest('graded_at')->limit(5)->get()->map(fn ($s) => [
+            ->latest('graded_at')->limit(5)->get()->toBase()->map(fn ($s) => [
                 'type' => 'homework', 'title' => $s->homework?->title, 'course' => $s->homework?->course?->course_name,
                 'score' => $s->grade, 'max' => $s->homework?->max_points,
                 'percent' => $s->homework && $s->homework->max_points ? (int) round($s->grade / $s->homework->max_points * 100) : 0,
@@ -200,6 +198,7 @@ class LearningApiController extends Controller
             'title' => $h->title,
             'title_kh' => $h->title_kh,
             'instructions' => $h->instructions,
+            'allow_late' => $h->allow_late,
             'due_at' => optional($h->due_at)->toIso8601String(),
             'max_points' => $h->max_points,
             'course' => $this->courseInfo($h->course),
@@ -254,7 +253,7 @@ class LearningApiController extends Controller
             $rows = $query->get()->map(fn ($h) => $this->homeworkRow($h, $u));
         } else {
             $subs = HomeworkSubmission::where('user_id', $u->id)->get()->keyBy('homework_id');
-            $rows = $query->where('is_published', true)->get()->map(fn ($h) => $this->homeworkRow($h, $u, $subs->get($h->id)));
+            $rows = $query->whereIn('course_id', $this->activeEnrolledCourseIds($u))->where('is_published', true)->get()->map(fn ($h) => $this->homeworkRow($h, $u, $subs->get($h->id)));
         }
 
         return response()->json(['data' => $rows->values()]);
@@ -267,6 +266,7 @@ class LearningApiController extends Controller
         $ids = $this->courseIdsFor($u);
         abort_unless($ids === null || $ids->contains($h->course_id) || $h->created_by === $u->id, 403);
 
+        abort_unless($this->isStaff($u) || ($h->is_published && $this->canStudyCourse($u, $h->course)), 403);
         if ($this->isStaff($u)) {
             $row = $this->homeworkRow($h, $u);
             $row['submissions'] = $h->submissions()->with('user')->latest('submitted_at')->get()
@@ -288,7 +288,8 @@ class LearningApiController extends Controller
             'instructions' => 'nullable|string',
             'due_at' => 'nullable|date',
             'max_points' => 'nullable|integer|min:1|max:1000',
-            'attachment' => 'nullable|file|max:51200',
+            'attachment' => 'nullable|file|mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,txt,png,jpg,jpeg,zip|max:51200',
+            'allow_late' => 'sometimes|boolean',
         ]);
         abort_unless($this->canManageCourse($u, (int) $v['course_id']), 403);
 
@@ -300,7 +301,7 @@ class LearningApiController extends Controller
             $data['attachment_name'] = $request->file('attachment')->getClientOriginalName();
         }
 
-        $h = Homework::create($data)->load('course', 'author');
+        $h = Homework::create($data)->refresh()->load('course', 'author');
 
         return response()->json(['message' => 'Homework assigned.', 'data' => $this->homeworkRow($h, $u)], 201);
     }
@@ -310,6 +311,7 @@ class LearningApiController extends Controller
         $u = $request->user();
         $h = Homework::findOrFail($id);
         abort_unless($this->isAdmin($u) || $h->created_by === $u->id, 403, 'Only the author or an admin can delete this homework.');
+        abort_if($h->submissions()->exists(), 409, 'Assignment has submissions.');
         $paths = $h->submissions()->pluck('file_path')->push($h->attachment_path)->filter()->all();
         Storage::delete($paths);
         $h->delete();
@@ -321,14 +323,17 @@ class LearningApiController extends Controller
     {
         $u = $request->user();
         $h = Homework::findOrFail($id);
-        abort_unless($this->enrolledCourseIds($u)->contains($h->course_id) || $this->isAdmin($u), 403, 'You are not enrolled in this course.');
+        abort_unless(!$u->isStaff() && $h->is_published && $this->canStudyCourse($u, $h->course), 403);
+        abort_if(!$h->allow_late && $h->due_at?->isPast(), 422, 'This assignment is closed.');
 
         $v = $request->validate([
             'answer_text' => 'nullable|string|max:20000|required_without:file',
-            'file' => 'nullable|file|max:51200|required_without:answer_text',
+            'file' => 'nullable|file|mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,txt,png,jpg,jpeg,zip|max:51200|required_without:answer_text',
         ]);
 
-        $existing = HomeworkSubmission::where('homework_id', $id)->where('user_id', $u->id)->first();
+        $s = DB::transaction(function () use ($id, $u, $h, $v, $request) {
+        Homework::lockForUpdate()->findOrFail($id);
+        $existing = HomeworkSubmission::where('homework_id', $id)->where('user_id', $u->id)->lockForUpdate()->first();
         abort_if($existing && $existing->status === 'graded', 422, 'This homework has already been graded.');
 
         $data = [
@@ -338,13 +343,14 @@ class LearningApiController extends Controller
         ];
         if ($request->hasFile('file')) {
             if ($existing?->file_path) {
-                Storage::delete($existing->file_path);
+                DB::afterCommit(fn () => Storage::delete($existing->file_path));
             }
             $data['file_path'] = $request->file('file')->store('homework/submissions');
             $data['file_name'] = $request->file('file')->getClientOriginalName();
         }
 
-        $s = HomeworkSubmission::updateOrCreate(['homework_id' => $id, 'user_id' => $u->id], $data);
+        return HomeworkSubmission::updateOrCreate(['homework_id' => $id, 'user_id' => $u->id], $data);
+        });
         \App\Services\CourseWorkCompletion::record($h->course_id, $u->id, 'assignment');
 
         return response()->json(['message' => 'Homework submitted.', 'data' => $this->submissionRow($s->load('user'), $h)], 201);
@@ -422,7 +428,7 @@ class LearningApiController extends Controller
         $u = $request->user();
         $query = $this->scopeCourses(Quiz::with('course')->withCount('questions'), $u)->latest();
         if (! $this->isStaff($u)) {
-            $query->where('is_published', true);
+            $query->whereIn('course_id', $this->activeEnrolledCourseIds($u))->where('is_published', true);
         }
 
         return response()->json(['data' => $query->get()->map(fn ($q) => $this->quizRow($q, $u))->values()]);
@@ -437,10 +443,24 @@ class LearningApiController extends Controller
 
         $staff = $this->isStaff($u);
         $row = $this->quizRow($q, $u);
+        if (!$staff) {
+            abort_unless($q->is_published && $this->canStudyCourse($u, $q->course), 403);
+            abort_if($q->due_at?->isPast(), 422, 'Quiz is closed.');
+            if ($request->boolean('preview')) {
+                return response()->json(['data' => $row + ['questions' => $q->questions->map->only(['id'])]]);
+            }
+            // Legacy clients open via GET. Refreshing resumes the same clock.
+            $key = ['quiz_id' => $q->id, 'user_id' => $u->id];
+            DB::table('quiz_sessions')->insertOrIgnore($key + ['started_at' => now()]);
+            $start = DB::table('quiz_sessions')->where($key)->value('started_at');
+            $row['seconds_left'] = max(0, strtotime($start) + 60 * $q->time_limit_minutes - now()->timestamp);
+        }
         // Students never receive the correct answers before submitting.
         $row['questions'] = $q->questions->map(fn ($qq) => array_filter([
             'id' => $qq->id,
             'question' => $qq->question,
+            'kind' => $qq->kind,
+            'answer_text' => $staff ? $qq->answer_text : null,
             'options' => $qq->options,
             'points' => $qq->points,
             'correct_index' => $staff ? $qq->correct_index : null,
@@ -448,6 +468,20 @@ class LearningApiController extends Controller
         ], fn ($v) => $v !== null))->values();
 
         return response()->json(['data' => $row]);
+    }
+
+    public function bank(Request $request, Course $course): JsonResponse
+    {
+        \Illuminate\Support\Facades\Gate::authorize('update', $course);
+        $request->validate(['page'=>'integer|min:1', 'q'=>'nullable|string|max:100']);
+        $questions = DB::table('quiz_questions')->whereIn('quiz_id', Quiz::whereCourseId($course->getKey())->select('id'))
+            ->when($request->filled('q'), fn ($b) => $b->whereLike('question', '%'.$request->input('q').'%'))
+            ->orderByDesc('id')->paginate(20);
+        $questions->through(function ($row) {
+            $row->options = json_decode($row->options, true);
+            return $row;
+        });
+        return response()->json($questions);
     }
 
     public function quizStore(Request $request): JsonResponse
@@ -462,17 +496,27 @@ class LearningApiController extends Controller
             'pass_percent' => 'nullable|integer|min:1|max:100',
             'due_at' => 'nullable|date',
             'questions' => 'required|array|min:1|max:100',
-            'questions.*.question' => 'required|string',
-            'questions.*.options' => 'required|array|min:2|max:6',
+            'questions.*.question' => 'required|string|max:2000',
+            'questions.*.kind' => 'sometimes|in:choice,boolean,short',
+            'questions.*.answer_text' => 'required_if:questions.*.kind,short|nullable|string|max:500',
+            'questions.*.options' => 'sometimes|array|list|min:2|max:6',
             'questions.*.options.*' => 'required|string|max:500',
-            'questions.*.correct_index' => 'required|integer|min:0',
+            'questions.*.correct_index' => 'sometimes|integer|min:0',
             'questions.*.explanation' => 'nullable|string',
             'questions.*.points' => 'nullable|integer|min:1|max:100',
         ]);
         abort_unless($this->canManageCourse($u, (int) $v['course_id']), 403);
 
         foreach ($v['questions'] as $i => $qq) {
-            if ($qq['correct_index'] >= count($qq['options'])) {
+            if (($qq['kind'] ?? '') === 'short') {
+                $v['questions'][$i]['options'] = [];
+                $v['questions'][$i]['correct_index'] = 0;
+                continue;
+            }
+            if (($qq['kind'] ?? '') === 'boolean') {
+                $qq['options'] = $v['questions'][$i]['options'] = ['True','False'];
+            }
+            if (!isset($qq['correct_index'], $qq['options']) || $qq['correct_index'] >= count($qq['options'])) {
                 return response()->json(['message' => 'Question '.($i + 1).': the correct answer must be one of the options.',
                     'errors' => ["questions.$i.correct_index" => ['Invalid correct answer.']]], 422);
             }
@@ -499,6 +543,7 @@ class LearningApiController extends Controller
         $u = $request->user();
         $q = Quiz::findOrFail($id);
         abort_unless($this->isAdmin($u) || $q->created_by === $u->id, 403, 'Only the author or an admin can delete this quiz.');
+        abort_if($q->attempts()->exists(), 409, 'Quiz has attempts.');
         $q->delete();
 
         return response()->json(['message' => 'Quiz deleted.']);
@@ -507,30 +552,39 @@ class LearningApiController extends Controller
     public function quizAttempt(Request $request, int $id): JsonResponse
     {
         $u = $request->user();
-        $q = Quiz::with('questions')->findOrFail($id);
-        abort_unless($this->enrolledCourseIds($u)->contains($q->course_id) || $this->isStaff($u), 403, 'You are not enrolled in this course.');
+        $q = Quiz::with('questions', 'course')->findOrFail($id);
+        abort_unless(!$u->isStaff() && $q->is_published && $this->canStudyCourse($u, $q->course), 403);
+        abort_if($q->due_at?->isPast(), 422, 'Quiz is closed.');
 
         $v = $request->validate([
             'answers' => 'present|array',
-            'answers.*.question_id' => 'required|integer',
+            'answers.*.question_id' => ['required','integer','distinct',\Illuminate\Validation\Rule::in($q->questions->modelKeys())],
+            'answers.*.text' => 'nullable|string|max:500',
             'answers.*.selected_index' => 'nullable|integer|min:0',
             'duration_seconds' => 'nullable|integer|min:0',
         ]);
 
-        $selected = collect($v['answers'])->pluck('selected_index', 'question_id');
+        $answers = collect($v['answers'])->keyBy('question_id');
+        $selected = collect();
         $score = 0;
         $total = 0;
         $review = [];
         foreach ($q->questions as $qq) {
-            $pick = $selected->get($qq->id);
-            $correct = $pick !== null && (int) $pick === $qq->correct_index;
+            $short = $qq->kind === 'short';
+            $pick = $answers->get($qq->id)[$short ? 'text' : 'selected_index'] ?? null;
+            abort_if(!$short && $pick !== null && $pick >= count($qq->options), 422, 'Invalid choice.');
+            $selected->put($qq->id, $pick);
+            $correct = $pick !== null && ($short
+                ? mb_strtolower(trim($pick)) === mb_strtolower(trim($qq->answer_text))
+                : (int) $pick === $qq->correct_index);
             $total += $qq->points;
             $score += $correct ? $qq->points : 0;
             $review[] = [
                 'question_id' => $qq->id,
                 'question' => $qq->question,
                 'options' => $qq->options,
-                'selected_index' => $pick,
+                'selected_index' => $short ? null : $pick,
+                'text' => $short ? $pick : null,
                 'correct_index' => $qq->correct_index,
                 'is_correct' => $correct,
                 'explanation' => $qq->explanation,
@@ -539,7 +593,14 @@ class LearningApiController extends Controller
         }
         $percent = $total ? (int) round($score / $total * 100) : 0;
 
-        $attempt = QuizAttempt::create([
+        $attempt = DB::transaction(function () use ($q, $u, $score, $total, $percent, $selected) {
+            $clock = DB::table('quiz_sessions')->where(['user_id'=>$u->id, 'quiz_id'=>$q->id]);
+            $start = (clone $clock)->lockForUpdate()->value('started_at');
+            abort_unless($start, 422, 'Start the quiz first.');
+            $seconds = now()->timestamp - strtotime($start);
+            $clock->delete();
+            if ($seconds > $q->time_limit_minutes * 60 + 5) return null;
+            return QuizAttempt::create([
             'quiz_id' => $q->id,
             'user_id' => $u->id,
             'score' => $score,
@@ -547,8 +608,10 @@ class LearningApiController extends Controller
             'percent' => $percent,
             'passed' => $percent >= $q->pass_percent,
             'answers' => $selected->all(),
-            'duration_seconds' => $v['duration_seconds'] ?? null,
-        ]);
+            'duration_seconds' => $seconds,
+            ]);
+        });
+        abort_unless($attempt, 422, 'Time expired. Start another attempt.');
 
         if ($attempt->passed) {
             \App\Services\CourseWorkCompletion::record($q->course_id, $u->id, 'quiz');

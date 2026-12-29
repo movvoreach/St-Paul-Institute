@@ -58,16 +58,16 @@ class PermissionHelper
 
     public static function module(string $name): string
     {
-        return self::$modules[$name] ?? $name;
+        return __(self::$modules[$name] ?? $name);
     }
 
     public static function action(string $name): string
     {
-        return self::$actions[$name] ?? $name;
+        return __(self::$actions[$name] ?? $name);
     }
 
     public static function roleName(string $slug, ?string $fallback = null): string
     {
-        return self::$roles[$slug] ?? $fallback ?? $slug;
+        return __(self::$roles[$slug] ?? $fallback ?? $slug);
     }
 }

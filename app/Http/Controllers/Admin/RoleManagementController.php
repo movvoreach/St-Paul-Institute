@@ -36,7 +36,7 @@ class RoleManagementController extends Controller
         $role = Role::create($validated + ['is_system' => false]);
         $role->permissions()->sync($request->input('permissions', []));
 
-        return redirect()->route('admin.roles.index')->with('success', 'បានបង្កើតតួនាទីដោយជោគជ័យ។');
+        return redirect()->route('admin.roles.index')->with('success', __('បានបង្កើតតួនាទីដោយជោគជ័យ។'));
     }
 
     public function edit(Role $role)
@@ -56,15 +56,15 @@ class RoleManagementController extends Controller
         $role->update($validated);
         $role->permissions()->sync($request->input('permissions', []));
 
-        return redirect()->route('admin.roles.index')->with('success', 'បានកែប្រែតួនាទីដោយជោគជ័យ។');
+        return redirect()->route('admin.roles.index')->with('success', __('បានកែប្រែតួនាទីដោយជោគជ័យ។'));
     }
 
     public function destroy(Role $role)
     {
-        abort_if($role->is_system, 422, 'មិនអាចលុបតួនាទីប្រព័ន្ធបានទេ។');
+        abort_if($role->is_system, 422, __('មិនអាចលុបតួនាទីប្រព័ន្ធបានទេ។'));
         $role->delete();
 
-        return redirect()->route('admin.roles.index')->with('success', 'បានលុបតួនាទីដោយជោគជ័យ។');
+        return redirect()->route('admin.roles.index')->with('success', __('បានលុបតួនាទីដោយជោគជ័យ។'));
     }
 
     private function validateRole(Request $request, ?Role $role = null): array

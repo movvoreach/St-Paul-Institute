@@ -36,6 +36,8 @@ Route::post('/forgot-password', [PasswordResetController::class, 'sendTemporaryP
 Route::post('/reset-password', [PasswordResetController::class, 'reset'])->middleware('throttle:password-reset');
 
 Route::get('lessons/{lesson}', [ElearningApiController::class, 'showLesson'])->middleware('auth:sanctum')->name('api.lessons.show');
+Route::get('lessons/{lesson}/files/{slot}', [ElearningApiController::class, 'download'])
+    ->middleware(['signed','throttle:90,1'])->name('api.lessons.download');
 Route::get('lessons/{lesson}/video', [ElearningApiController::class, 'streamVideo'])
     ->middleware('signed')->name('api.lessons.video');
 Route::get('certificates/verify/{code}', [CertificateApiController::class, 'verify'])->middleware('throttle:30,1')->name('api.certificates.verify');
@@ -61,27 +63,26 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('media/{id}', [MediaAssetApiController::class, 'show'])->whereNumber('id')->name('api.media.show');
     Route::get('media/{id}/file', [MediaAssetApiController::class, 'file'])->whereNumber('id')->name('api.media.file');
     Route::get('media/{id}/thumbnail', [MediaAssetApiController::class, 'thumbnail'])->whereNumber('id')->name('api.media.thumbnail');
-    Route::post('media/{id}/like', [MediaAssetApiController::class, 'like'])->middleware('throttle:30,1')->whereNumber('id')->name('api.media.like');
     Route::post('media', [MediaAssetApiController::class, 'store'])->middleware('permission:videos.create')->name('api.media.store');
     Route::delete('media/{id}', [MediaAssetApiController::class, 'destroy'])->whereNumber('id')->name('api.media.destroy');
 });
 
 // Curriculum editing (chapters & lessons): staff who manage the course.
 Route::middleware(['auth:sanctum', 'role:super-admin,admin,instructor,teacher,course-manager'])->group(function () {
+    Route::put('courses/{course}/curriculum', [CurriculumApiController::class, 'reorder'])->middleware('throttle:30,1');
+    Route::put('courses/{course}/prerequisites', [CurriculumApiController::class, 'prerequisites'])->middleware('throttle:20,1');
     Route::get('courses/{course}/curriculum', [CurriculumApiController::class, 'index'])->name('api.curriculum.index');
     Route::post('courses/{course}/modules', [CurriculumApiController::class, 'storeModule'])->name('api.curriculum.modules.store');
     Route::post('courses/{course}/lessons', [CurriculumApiController::class, 'storeLesson'])->name('api.curriculum.lessons.store');
+    Route::patch('lessons/{lesson}/access', [CurriculumApiController::class, 'access'])->middleware('throttle:30,1');
     Route::delete('lessons/{lesson}', [CurriculumApiController::class, 'destroyLesson'])->name('api.curriculum.lessons.destroy');
 });
 
 // Teaching & classroom management: signed-in staff only, scoped to their own classes.
 Route::middleware(['auth:sanctum', 'role:super-admin,admin,instructor,teacher,course-manager'])->prefix('teacher')->group(function () {
     Route::get('classes', [TeachingApiController::class, 'getClasses'])->name('api.teacher.classes');
-    Route::get('attendance', [TeachingApiController::class, 'getAttendance'])->name('api.teacher.attendance');
-    Route::post('attendance', [TeachingApiController::class, 'updateAttendance'])->name('api.teacher.attendance.update');
     Route::get('assignments', [TeachingApiController::class, 'getAssignments'])->name('api.teacher.assignments');
     Route::post('grade', [TeachingApiController::class, 'gradeSubmission'])->middleware('permission:assignments.grade')->name('api.teacher.grade');
-    Route::get('statistics', [TeachingApiController::class, 'getStatistics'])->name('api.teacher.statistics');
 });
 
 // Admin dashboard (school-wide stats & people directory)
@@ -105,17 +106,19 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::get('homework', [LearningApiController::class, 'homeworkIndex'])->name('api.homework.index');
     Route::get('homework/{id}', [LearningApiController::class, 'homeworkShow'])->whereNumber('id')->name('api.homework.show');
-    Route::post('homework/{id}/submit', [LearningApiController::class, 'homeworkSubmit'])->whereNumber('id')->name('api.homework.submit');
+    Route::post('homework/{id}/submit', [LearningApiController::class, 'homeworkSubmit'])->whereNumber('id')->middleware('throttle:10,1')->name('api.homework.submit');
 
     Route::get('quizzes', [LearningApiController::class, 'quizIndex'])->name('api.quizzes.index');
     Route::get('quizzes/{id}', [LearningApiController::class, 'quizShow'])->whereNumber('id')->name('api.quizzes.show');
-    Route::post('quizzes/{id}/attempts', [LearningApiController::class, 'quizAttempt'])->whereNumber('id')->name('api.quizzes.attempt');
+    Route::post('quizzes/{id}/start', [LearningApiController::class, 'quizShow'])->whereNumber('id')->middleware('throttle:12,1');
+    Route::post('quizzes/{id}/attempts', [LearningApiController::class, 'quizAttempt'])->whereNumber('id')->middleware('throttle:10,1')->name('api.quizzes.attempt');
 
     Route::middleware('role:super-admin,admin,instructor,teacher,course-manager')->group(function () {
         Route::post('homework', [LearningApiController::class, 'homeworkStore'])->name('api.homework.store');
         Route::delete('homework/{id}', [LearningApiController::class, 'homeworkDestroy'])->whereNumber('id')->name('api.homework.destroy');
         Route::post('homework-submissions/{id}/grade', [LearningApiController::class, 'submissionGrade'])->whereNumber('id')->name('api.homework.grade');
 
+        Route::get('courses/{course}/question-bank', [LearningApiController::class, 'bank']);
         Route::post('quizzes', [LearningApiController::class, 'quizStore'])->name('api.quizzes.store');
         Route::delete('quizzes/{id}', [LearningApiController::class, 'quizDestroy'])->whereNumber('id')->name('api.quizzes.destroy');
         Route::get('quizzes/{id}/results', [LearningApiController::class, 'quizResults'])->whereNumber('id')->name('api.quizzes.results');
@@ -130,18 +133,25 @@ Route::middleware('auth:sanctum')->group(function () {
     // Own profile (every role): view, edit names, change password, upload/remove photo.
     Route::get('/me', [ProfileApiController::class, 'show']);
     Route::put('/me', [ProfileApiController::class, 'update']);
+    Route::put('/me/education/{section}', [ProfileApiController::class, 'education']);
     Route::put('/me/password', [ProfileApiController::class, 'password'])->middleware('throttle:6,1');
     Route::post('/me/avatar', [ProfileApiController::class, 'uploadAvatar']);
     Route::delete('/me/avatar', [ProfileApiController::class, 'deleteAvatar']);
+
+    Route::get('courses/{course}/study', [\App\Http\Controllers\CollaborationController::class, 'study']);
+    Route::post('courses/{course}/review', [\App\Http\Controllers\CollaborationController::class, 'review']);
+    Route::match(['get','put'],'lessons/{lesson}/journal', [ElearningApiController::class, 'journal']);
+    Route::get('courses/{course}/collaboration', [\App\Http\Controllers\CollaborationController::class, 'student']);
+    Route::post('courses/{course}/messages', [\App\Http\Controllers\CollaborationController::class, 'send'])->middleware('throttle:30,1');
 
     // Student E-Learning progress & enrollment
     Route::get('enrollments', [ElearningApiController::class, 'enrollments'])->name('api.enrollments.index');
     Route::post('courses/{course}/enroll', [ElearningApiController::class, 'enroll'])->name('api.courses.enroll');
     Route::get('courses/{course}/progress', [ElearningApiController::class, 'progress'])->name('api.courses.progress');
+    Route::post('lessons/{lesson}/activity', [ElearningApiController::class, 'activity'])->middleware('throttle:12,1');
     Route::post('lessons/{lesson}/start', [ElearningApiController::class, 'startLesson'])->name('api.lessons.start');
     Route::post('lessons/{lesson}/complete', [ElearningApiController::class, 'completeLesson'])->name('api.lessons.complete');
 
-    // My academic results: GPA / CGPA / credits per semester (same rules as the transcript)
     Route::get('my/results', [App\Http\Controllers\Api\Student\MyResultsApiController::class, 'index'])->name('api.my.results');
 
     // Course completion records (web portal certificates)
@@ -180,6 +190,7 @@ Route::middleware('auth:sanctum')->name('api.')->group(function () {
     Route::put('course-categories/{courseCategory}', [CourseCategoryApiController::class, 'update'])->middleware('permission:categories.update');
     Route::delete('course-categories/{courseCategory}', [CourseCategoryApiController::class, 'destroy'])->middleware('permission:categories.delete');
 
+    Route::post('courses/{course}/workflow', [CourseApiController::class, 'workflow'])->middleware('throttle:30,1');
     Route::post('courses', [CourseApiController::class, 'store'])->middleware('permission:courses.create')->name('courses.store');
     Route::put('courses/{course}', [CourseApiController::class, 'update'])->middleware('permission:courses.update')->name('courses.update');
     Route::patch('courses/{course}', [CourseApiController::class, 'update'])->middleware('permission:courses.update')->name('courses.update');
@@ -214,6 +225,7 @@ Route::middleware(['auth:sanctum', 'permission:discussions.view'])->controller(A
     Route::post('discussions/{discussion}/comments', 'reply')->whereNumber('discussion')->middleware('throttle:20,1')->name('api.discussions.reply');
     Route::post('discussions/{discussion}/resolve', 'resolve')->whereNumber('discussion')->name('api.discussions.resolve');
     Route::post('discussions/{discussion}/moderate', 'moderate')->whereNumber('discussion')->name('api.discussions.moderate');
+    Route::match(['put','delete'], 'discussions/{discussion}/like/{comment?}', 'like')->middleware('throttle:40,1');
     Route::post('discussions/{discussion}/report', 'report')->whereNumber('discussion')->middleware('throttle:10,1')->name('api.discussions.report');
     Route::put('discussion-comments/{comment}', 'updateComment')->name('api.discussions.comments.update');
     Route::delete('discussion-comments/{comment}', 'destroyComment')->name('api.discussions.comments.destroy');

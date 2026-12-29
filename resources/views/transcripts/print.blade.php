@@ -142,9 +142,9 @@
             <img src="{{ asset($inst['logo']) }}" alt="">
             <div>{{ $heading }}<small>{{ $count }} {{ $count === 1 ? 'transcript' : 'transcripts' }} · A4 · {{ $issuedAt->format('d M Y') }}</small></div>
         </div>
-        <a href="{{ $backUrl }}" class="t-btn"><i class="fas fa-arrow-left"></i> ត្រឡប់ (Back)</a>
-        <button type="button" class="t-btn primary" id="btnPrint"><i class="fas fa-print"></i> បោះពុម្ព (Print)</button>
-        <button type="button" class="t-btn gold" id="btnPdf"><i class="fas fa-file-pdf"></i> ទាញយក PDF (Download PDF)</button>
+        <a href="{{ $backUrl }}" class="t-btn"><i class="fas fa-arrow-left"></i> {{ __('ត្រឡប់ (Back)') }}</a>
+        <button type="button" class="t-btn primary" id="btnPrint"><i class="fas fa-print"></i> {{ __('បោះពុម្ព (Print)') }}</button>
+        <button type="button" class="t-btn gold" id="btnPdf"><i class="fas fa-file-pdf"></i> {{ __('ទាញយក PDF (Download PDF)') }}</button>
         <div class="t-hint" id="pdfHint"><i class="fas fa-info-circle"></i> In the print dialog choose <b>Destination → Save as PDF</b>, paper <b>A4</b>, and turn on <b>Background graphics</b>. The file name is filled in for you.</div>
     </div>
     <div class="t-loading no-print" id="loading"><i class="fas fa-spinner fa-spin"></i> Preparing fonts for printing…</div>

@@ -1,114 +1,187 @@
 @extends('layouts.master')
 
-@section('title', 'សិទ្ធិអនុញ្ញាត | LMS')
+@section('title', __('សិទ្ធិអនុញ្ញាត | LMS'))
+
+@push('styles')
+<link rel="stylesheet" href="{{ asset('backend/dist/css/admin-pages.css') }}?v={{ filemtime(public_path('backend/dist/css/admin-pages.css')) }}">
+<style>
+    .permissions-page .table :is(th,td) { padding: .8rem 1rem; vertical-align: middle; }
+    .permissions-page .table th { font-size: .86rem; white-space: nowrap; }
+    .permissions-page .dataTables_wrapper > .row:nth-child(2) > div { overflow-x: auto; }
+    .permissions-page .permission-name { min-width: 12rem; overflow-wrap: anywhere; }
+    .permissions-page .permission-description { min-width: 12rem; max-width: 32rem; overflow-wrap: anywhere; }
+    .permissions-page code { color: #526173; font-size: .83rem; }
+    .permissions-page .action-label {
+        display: inline-block;
+        border-radius: 1rem;
+        padding: .25rem .7rem;
+        color: #135baa;
+        background: #eaf3ff;
+        font-weight: 600;
+        font-size: .84rem;
+        white-space: nowrap;
+    }
+    .permissions-page .action-label.create { color: #156641; background: #dcfce7; }
+    .permissions-page .action-label.delete { color: #ac2634; background: #fff0f1; }
+    .permissions-page .action-label.update { color: #884700; background: #fff3cf; }
+    .permissions-page .matrix-scroll { max-height: 60vh; overflow: auto; }
+    .permissions-page .matrix { border-collapse: separate; border-spacing: 0; }
+    .permissions-page .matrix thead th { position: sticky; top: 0; z-index: 2; min-width: 6rem; }
+    .permissions-page .matrix tr > th:first-child {
+        position: sticky; left: 0; z-index: 1; min-width: min(13rem, 43vw);
+        white-space: normal; overflow-wrap: anywhere; border-right: 1px solid #dee2e6;
+    }
+    .permissions-page .matrix thead tr > th:first-child { z-index: 3; }
+    .permissions-page .matrix tbody th { background: white; }
+    .permissions-page .matrix tbody tr:hover > :is(td,th) { background: #edf5ff; }
+    .permissions-page .matrix td:last-child { min-width: 12rem; }
+    @media (max-width: 767.98px) {
+        .permissions-page .lms-stats { grid-template-columns: repeat(3,minmax(0,1fr)); gap: .5rem; }
+        .permissions-page .lms-stats .lms-stat { min-height: 0; padding: .75rem .5rem; }
+        .permissions-page .lms-stat .ico { display: none; }
+        .permissions-page .table :is(th,td) { padding: .65rem; }
+    }
+</style>
+@endpush
 
 @section('content')
-<section class="content-header px-0">
-    <div class="container-fluid px-0">
-        <div class="row mb-2 align-items-center">
-            <div class="col-sm-7">
-                <h1 class="mb-1">សិទ្ធិអនុញ្ញាត</h1>
-                <p class="text-muted mb-0">ពិនិត្យ និងស្វែងរកសិទ្ធិអនុញ្ញាតតាមម៉ូឌុល និងសកម្មភាពនីមួយៗក្នុងប្រព័ន្ធ។</p>
+@php
+    $helper = \App\Helpers\PermissionHelper::class;
+    $standard = ['view', 'create', 'update', 'delete', 'publish', 'export'];
+    $actionOf = fn ($permission) => str($permission->slug)->after('.')->value();
+    $items = $permissions->flatten(1);
+    $stats = [
+        [__('សិទ្ធិ'), $items->count(), 'info', 'fa-key'],
+        [__('ម៉ូឌុល'), $permissions->count(), 'hero', 'fa-layer-group'],
+        [__('សកម្មភាព'), $items->map($actionOf)->unique()->count(), 'ok', 'fa-tasks'],
+    ];
+@endphp
+<div class="lms-page permissions-page">
+    @include('partials.lms.head', [
+        'icon' => 'fa-key', 'title' => __('សិទ្ធិអនុញ្ញាត'),
+        'subtitle' => __('ពិនិត្យសិទ្ធិតាមម៉ូឌុល និងសកម្មភាព'),
+    ])
+
+    <div class="lms-stats">
+        @foreach($stats as [$label, $count, $tone, $icon])
+            <div class="lms-stat {{ $tone }}">
+                <span class="ico"><i class="fas {{ $icon }}" aria-hidden="true"></i></span>
+                <div class="label">{{ $label }}</div>
+                <div class="value">{{ number_format($count) }}</div>
             </div>
-            <div class="col-sm-5 text-sm-right mt-2 mt-sm-0">
-                <ol class="breadcrumb float-sm-right mb-0">
-                    <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">ផ្ទាំងគ្រប់គ្រង</a></li>
-                    <li class="breadcrumb-item active">សិទ្ធិអនុញ្ញាត</li>
-                </ol>
-            </div>
+        @endforeach
+    </div>
+
+    <form class="lms-card lms-filter" method="GET" action="{{ route('admin.permissions.index') }}">
+        <div class="field grow">
+            <label for="permission-module">{{ __('ម៉ូឌុល') }}</label>
+            <select class="form-control" id="permission-module" name="module">
+                <option value="">{{ __('ទាំងអស់') }}</option>
+                @foreach($modules as $module)
+                    <option value="{{ $module }}" @selected($selectedModule === (string) $module)>{{ $helper::module($module) }}</option>
+                @endforeach
+            </select>
+        </div>
+        <button class="btn-lms" type="submit"><i class="fas fa-filter" aria-hidden="true"></i> {{ __('ចម្រាញ់') }}</button>
+        @if($selectedModule !== '' || request()->filled('search'))
+            <a href="{{ route('admin.permissions.index') }}" class="btn-lms-soft">{{ __('សម្អាត') }}</a>
+        @endif
+    </form>
+
+    <div class="lms-card">
+        <div class="lms-card-head">
+            <h3 id="permission-title"><i class="fas fa-list text-primary" aria-hidden="true"></i> {{ __('បញ្ជីសិទ្ធិ') }}</h3>
+        </div>
+        <div class="table-responsive">
+            <table id="permission-list" class="table table-hover datatable w-100 mb-0" aria-labelledby="permission-title">
+                <thead>
+                    <tr>
+                        <th scope="col">{{ __('ល.រ') }}</th>
+                        <th scope="col" data-priority="3">{{ __('ម៉ូឌុល') }}</th>
+                        <th scope="col" data-priority="1">{{ __('ឈ្មោះ និងកូដសិទ្ធិ') }}</th>
+                        <th scope="col" data-priority="2">{{ __('សកម្មភាព') }}</th>
+                        <th scope="col">{{ __('ការពិពណ៌នា') }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($items as $permission)
+                        @php($action = $actionOf($permission))
+                        <tr>
+                            <td class="text-muted">{{ $loop->iteration }}</td>
+                            <td>
+                                {{ $helper::module($permission->module) }}
+                                @if($helper::module($permission->module) !== $permission->module)
+                                    <small class="d-block text-muted">{{ $permission->module }}</small>
+                                @endif
+                            </td>
+                            <td class="permission-name">
+                                <strong>{{ $permission->name }}</strong>
+                                <code class="d-block">{{ $permission->slug }}</code>
+                            </td>
+                            <td><span class="action-label {{ $action }}">{{ $helper::action($action) }}</span></td>
+                            <td class="permission-description">{{ $permission->description ?: '—' }}</td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
         </div>
     </div>
-</section>
 
-<!-- Dynamic Permissions DataTable (matches Courses layout) -->
-<div class="card shadow-sm mb-4">
-    <div class="card-header d-flex align-items-center">
-        <h3 class="card-title mb-0 font-weight-bold">បញ្ជីសិទ្ធិអនុញ្ញាត</h3>
-    </div>
-    <div class="card-body">
-        <table class="table table-bordered table-striped datatable">
-            <thead>
-                <tr>
-                    <th style="width: 60px;">ល.រ</th>
-                    <th>ម៉ូឌុល (Module)</th>
-                    <th>ឈ្មោះសិទ្ធិ</th>
-                    <th>កូដសម្គាល់ (Slug)</th>
-                    <th>ការពិពណ៌នា</th>
-                    <th style="width: 120px;">ប្រភេទសកម្មភាព</th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach($allPermissions as $perm)
+    @if($permissions->isNotEmpty())
+    <div class="lms-card">
+        <div class="lms-card-head">
+            <h3 id="permission-matrix"><i class="fas fa-th text-primary" aria-hidden="true"></i> {{ __('សិទ្ធិតាមម៉ូឌុល') }}</h3>
+        </div>
+        <div class="matrix-scroll" role="region" tabindex="0" aria-labelledby="permission-matrix">
+            <table class="table matrix mb-0" aria-labelledby="permission-matrix">
+                <thead>
                     <tr>
-                        <td>{{ $loop->iteration }}</td>
-                        <td>
-                            <span class="font-weight-bold">{{ \App\Helpers\PermissionHelper::module($perm->module) }}</span>
-                            <small class="text-muted d-block font-weight-normal">({{ $perm->module }})</small>
-                        </td>
-                        <td>{{ $perm->name }}</td>
-                        <td><code>{{ $perm->slug }}</code></td>
-                        <td>{{ $perm->description ?? '-' }}</td>
-                        <td>
-                            <span class="badge badge-info">
-                                {{ \App\Helpers\PermissionHelper::action(str($perm->slug)->after('.')->value()) }}
-                            </span>
-                        </td>
-                    </tr>
-                @endforeach
-            </tbody>
-        </table>
-    </div>
-</div>
-
-<!-- Module Overview Matrix -->
-<div class="card shadow-sm">
-    <div class="card-header bg-white d-flex align-items-center">
-        <h3 class="card-title mb-0 font-weight-bold">
-            <i class="fas fa-table mr-2 text-primary"></i>តារាងសង្ខេបសិទ្ធិអនុញ្ញាតតាមម៉ូឌុល
-        </h3>
-    </div>
-    <div class="card-body table-responsive p-0">
-        <table class="table table-hover mb-0">
-            <thead class="thead-light">
-                <tr>
-                    <th style="min-width: 220px;">ម៉ូឌុល (Module)</th>
-                    <th class="text-center" style="min-width: 90px;">មើល<br><small class="text-muted">(View)</small></th>
-                    <th class="text-center" style="min-width: 90px;">បង្កើត<br><small class="text-muted">(Create)</small></th>
-                    <th class="text-center" style="min-width: 90px;">កែប្រែ<br><small class="text-muted">(Update)</small></th>
-                    <th class="text-center" style="min-width: 90px;">លុប<br><small class="text-muted">(Delete)</small></th>
-                    <th class="text-center" style="min-width: 100px;">បោះពុម្ព<br><small class="text-muted">(Publish)</small></th>
-                    <th class="text-center" style="min-width: 100px;">នាំចេញ<br><small class="text-muted">(Export)</small></th>
-                    <th style="min-width: 140px;">សកម្មភាពផ្សេងៗ<br><small class="text-muted">(Other Actions)</small></th>
-                </tr>
-            </thead>
-            <tbody>
-                @foreach($permissions as $module => $group)
-                    @php
-                        $actions = $group->mapWithKeys(fn($permission) => [str($permission->slug)->after('.')->value() => $permission->slug]);
-                        $standard = ['view', 'create', 'update', 'delete', 'publish', 'export'];
-                    @endphp
-                    <tr>
-                        <td class="font-weight-bold align-middle">
-                            <i class="fas fa-layer-group text-primary mr-2"></i>{{ \App\Helpers\PermissionHelper::module($module) }}
-                            <small class="text-muted d-block font-weight-normal pl-4">({{ $module }})</small>
-                        </td>
+                        <th scope="col">{{ __('ម៉ូឌុល') }}</th>
                         @foreach($standard as $action)
-                            <td class="text-center align-middle">
-                                {!! $actions->has($action) ? '<span class="badge badge-success" title="'.$actions->get($action).'"><i class="fas fa-check"></i></span>' : '<span class="text-muted">-</span>' !!}
-                            </td>
+                            <th scope="col" class="text-center">{{ $helper::action($action) }}</th>
                         @endforeach
-                        <td class="align-middle">
-                            @foreach($actions->keys()->diff($standard) as $action)
-                                <span class="badge badge-light border mb-1" title="{{ $actions->get($action) }}">
-                                    {{ \App\Helpers\PermissionHelper::action($action) }}
-                                    <small class="text-muted">({{ $action }})</small>
-                                </span>
-                            @endforeach
-                        </td>
+                        <th scope="col">{{ __('សកម្មភាពផ្សេងៗ') }}</th>
                     </tr>
-                @endforeach
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    @foreach($permissions as $module => $group)
+                        @php($actions = $group->keyBy($actionOf))
+                        <tr>
+                            <th scope="row">{{ $helper::module($module) }}</th>
+                            @foreach($standard as $action)
+                                <td class="text-center">
+                                    @if($actions->has($action))
+                                        <i class="fas fa-check-circle text-success" aria-hidden="true" title="{{ $actions[$action]->slug }}"></i>
+                                        <span class="sr-only">{{ __('មានសិទ្ធិ') }}</span>
+                                    @else
+                                        <span class="text-muted" aria-hidden="true">—</span>
+                                        <span class="sr-only">{{ __('គ្មានសិទ្ធិ') }}</span>
+                                    @endif
+                                </td>
+                            @endforeach
+                            <td>
+                                @forelse($actions->except($standard) as $action => $permission)
+                                    <span class="action-label my-1" title="{{ $permission->slug }}">{{ $helper::action($action) }}</span>
+                                @empty
+                                    <span class="text-muted">—</span>
+                                @endforelse
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
     </div>
+    @endif
 </div>
 @endsection
+
+@if(request()->filled('search'))
+    @push('scripts')
+    <script>
+        $(function () {
+            $('#permission-list').DataTable().search(@js(request()->string('search')->value())).draw();
+        });
+    </script>
+    @endpush
+@endif

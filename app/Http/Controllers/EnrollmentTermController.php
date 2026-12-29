@@ -36,11 +36,11 @@ class EnrollmentTermController extends Controller
             'enrollment_ids.*' => ['integer', 'exists:enrollments,enrollment_id'],
             'semester_id' => ['required', 'integer', 'exists:semesters,semester_id'],
             'note' => ['nullable', 'string', 'max:300'],
-        ], ['enrollment_ids.required' => 'សូមជ្រើសរើសការចុះឈ្មោះយ៉ាងហោចណាស់មួយ។']);
+        ], ['enrollment_ids.required' => __('សូមជ្រើសរើសការចុះឈ្មោះយ៉ាងហោចណាស់មួយ។')]);
 
         $semester = Semester::with('academicYear')->findOrFail($data['semester_id']);
         $n = $terms->assign(collect($data['enrollment_ids']), $semester, $request->user(), $data['note'] ?? null);
 
-        return back()->with('success', "បានភ្ជាប់ការចុះឈ្មោះ {$n} ទៅ {$semester->label}។");
+        return back()->with('success', __('បានភ្ជាប់ការចុះឈ្មោះ :n ទៅ :label។', ['n' => $n, 'label' => $semester->label]));
     }
 }

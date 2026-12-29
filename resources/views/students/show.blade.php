@@ -1,6 +1,6 @@
 @extends('layouts.master')
 
-@section('title', 'ព័ត៌មាននិស្សិត | LMS')
+@section('title', __('ព័ត៌មាននិស្សិត | LMS'))
 
 @push('styles')
     <link rel="stylesheet" href="{{ asset('backend/dist/css/admin-pages.css') }}?v={{ filemtime(public_path('backend/dist/css/admin-pages.css')) }}">
@@ -79,7 +79,7 @@
 @endpush
 
 @php
-    $statusLabel = ['studying' => 'កំពុងសិក្សា (Studying)', 'completed' => 'បានបញ្ចប់ (Completed)', 'dropped' => 'បោះបង់ (Dropped)'];
+    $statusLabel = ['studying' => __('កំពុងសិក្សា (Studying)'), 'completed' => __('បានបញ្ចប់ (Completed)'), 'dropped' => __('បោះបង់ (Dropped)')];
     $badge = fn ($s) => '<span class="sd-badge '.e($s).'">'.e($statusLabel[$s] ?? \Illuminate\Support\Str::headline((string) $s)).'</span>';
     $pct = fn ($v) => $v === null ? '<span class="lms-muted">—</span>' : '<span class="sd-pct">'.$v.'%</span>';
     $notRecorded = '—';
@@ -89,21 +89,20 @@
 
 @section('content')
 <div class="lms-page sd-page">
-    @include('partials.lms.head', ['icon' => 'fa-user-graduate', 'title' => 'ព័ត៌មាននិស្សិត', 'subtitle' => '',
-        'crumbs' => ['និស្សិត' => route('students.index'), $student->student_code => null]])
+    @include('partials.lms.head', ['icon' => 'fa-user-graduate', 'title' => __('ព័ត៌មាននិស្សិត'), 'subtitle' => '',
+        'crumbs' => [__('និស្សិត') => route('students.index'), $student->student_code => null]])
 
     @if ($student->archived_at)
         <div class="alert alert-warning d-flex flex-wrap align-items-center justify-content-between" role="status" style="border-radius:14px;gap:10px">
             <div>
                 <i class="fas fa-archive mr-1"></i>
-                <b>និស្សិតនេះស្ថិតក្នុងបណ្ណសារ</b> តាំងពី {{ $student->archived_at->format('d/m/Y') }}{{ $student->archivedBy ? ' ដោយ '.$student->archivedBy->name : '' }}។
-                ប្រវត្តិសិក្សាទាំងអស់នៅដដែល ប៉ុន្តែគណនីចូលប្រើត្រូវបានបិទ។
+                <b>{{ __('និស្សិតនេះស្ថិតក្នុងបណ្ណសារ') }}</b> {{ __('តាំងពី') }} {{ $student->archived_at->format('d/m/Y') }}{{ $student->archivedBy ? __(' ដោយ ').$student->archivedBy->name : '' }}{{ __('។ ប្រវត្តិសិក្សាទាំងអស់នៅដដែល ប៉ុន្តែគណនីចូលប្រើត្រូវបានបិទ។') }}
                 <span class="lms-muted">(Archived — all academic history is kept; the login is closed.)</span>
             </div>
             @perm('students.delete')
-                <form method="POST" action="{{ route('students.restore', $student) }}" onsubmit="return confirm('ស្ដារនិស្សិតនេះវិញ? (Restore this student?)')">
+                <form method="POST" action="{{ route('students.restore', $student) }}" onsubmit="return confirm(@js(__('ស្ដារនិស្សិតនេះវិញ? (Restore this student?)')))">
                     @csrf
-                    <button type="submit" class="btn-lms"><i class="fas fa-undo"></i> ស្ដារវិញ (Restore)</button>
+                    <button type="submit" class="btn-lms"><i class="fas fa-undo"></i> {{ __('ស្ដារវិញ (Restore)') }}</button>
                 </form>
             @endperm
         </div>
@@ -120,73 +119,71 @@
                     <div class="mt-1"><span class="lms-code">{{ $student->student_code }}</span> {!! $badge($student->status === 'active' ? 'active' : 'inactive') !!}</div>
                 </div>
                 <div class="actions">
-                    <a href="{{ route('students.index') }}" class="btn-lms-soft" title="Back"><i class="fas fa-arrow-left"></i> ត្រឡប់</a>
+                    <a href="{{ route('students.index') }}" class="btn-lms-soft" title="Back"><i class="fas fa-arrow-left"></i> {{ __('ត្រឡប់') }}</a>
                     @if ($canPrint)
-                        <a href="{{ route('students.transcript', $student) }}" class="btn-lms-soft" title="Academic Transcript" target="_blank" rel="noopener"><i class="fas fa-scroll"></i> ប្រតិបត្តិពិន្ទុ</a>
-                        <a href="{{ route('students.transcript', [$student, 'print' => 1]) }}" class="btn-lms" title="Print Transcript" target="_blank" rel="noopener"><i class="fas fa-print"></i> បោះពុម្ព</a>
+                        <a href="{{ route('students.transcript', $student) }}" class="btn-lms-soft" title="Academic Transcript" target="_blank" rel="noopener"><i class="fas fa-scroll"></i> {{ __('ប្រតិបត្តិពិន្ទុ') }}</a>
+                        <a href="{{ route('students.transcript', [$student, 'print' => 1]) }}" class="btn-lms" title="Print Transcript" target="_blank" rel="noopener"><i class="fas fa-print"></i> {{ __('បោះពុម្ព') }}</a>
                     @endif
                     @perm('students.update')
-                        <a href="{{ route('students.edit', $student) }}" class="btn-lms-soft" title="Edit"><i class="fas fa-edit"></i> កែសម្រួល</a>
+                        <a href="{{ route('students.edit', $student) }}" class="btn-lms-soft" title="Edit"><i class="fas fa-edit"></i> {{ __('កែសម្រួល') }}</a>
                     @endperm
                 </div>
             </div>
         </div>
         <dl class="sd-summary">
-            <div><dt>វគ្គសិក្សាសរុប</dt><dd>{{ $record['stats']['courses'] }}</dd></div>
-            <div><dt>កំពុងសិក្សា</dt><dd>{{ $record['stats']['studying'] }}</dd></div>
-            <div><dt>បានបញ្ចប់</dt><dd>{{ $record['stats']['completed'] }}</dd></div>
-            <div><dt>ឆ្នាំសិក្សា</dt><dd>{{ $record['stats']['years'] }}</dd></div>
-            <div><dt>វត្តមាន</dt><dd>{{ $record['stats']['attendance'] !== null ? $record['stats']['attendance'].'%' : '—' }}</dd></div>
+            <div><dt>{{ __('វគ្គសិក្សាសរុប') }}</dt><dd>{{ $record['stats']['courses'] }}</dd></div>
+            <div><dt>{{ __('កំពុងសិក្សា') }}</dt><dd>{{ $record['stats']['studying'] }}</dd></div>
+            <div><dt>{{ __('បានបញ្ចប់') }}</dt><dd>{{ $record['stats']['completed'] }}</dd></div>
+            <div><dt>{{ __('ឆ្នាំសិក្សា') }}</dt><dd>{{ $record['stats']['years'] }}</dd></div>
         </dl>
     </div>
     @if ($scoped)
         <div class="sd-note"><i class="fas fa-info-circle mt-1"></i>
-            <div>បង្ហាញតែកំណត់ត្រាពីវគ្គសិក្សារបស់អ្នកប៉ុណ្ណោះ។ <span class="lms-muted">Showing only records from your own courses. Enrollment changes are made by the registrar.</span></div>
+            <div>{{ __('បង្ហាញតែកំណត់ត្រាពីវគ្គសិក្សារបស់អ្នកប៉ុណ្ណោះ។') }} <span class="lms-muted">Showing only records from your own courses. Enrollment changes are made by the registrar.</span></div>
         </div>
     @endif
 
     <nav class="sd-tabs" role="tablist" aria-label="Student details">
-        <a href="#overview" class="active" role="tab" title="Overview" data-pane="overview">ទិដ្ឋភាពទូទៅ</a>
-        <a href="#courses" role="tab" title="Enrolled Courses" data-pane="courses">វគ្គសិក្សា <span class="n">{{ $record['enrollments']->where('status', 'studying')->count() }}</span></a>
-        <a href="#history" role="tab" title="Academic History" data-pane="history">ប្រវត្តិសិក្សា <span class="n">{{ $record['years']->count() }}</span></a>
-        <a href="#enrollments" role="tab" title="Enrollment History" data-pane="enrollments">ប្រវត្តិចុះឈ្មោះ <span class="n">{{ $record['enrollments']->count() }}</span></a>
-        <a href="#grades" role="tab" title="Grades & Results" data-pane="grades">ពិន្ទុ និងលទ្ធផល</a>
+        <a href="#overview" class="active" role="tab" title="Overview" data-pane="overview">{{ __('ទិដ្ឋភាពទូទៅ') }}</a>
+        <a href="#courses" role="tab" title="Enrolled Courses" data-pane="courses">{{ __('វគ្គសិក្សា') }} <span class="n">{{ $record['enrollments']->where('status', 'studying')->count() }}</span></a>
+        <a href="#history" role="tab" title="Academic History" data-pane="history">{{ __('ប្រវត្តិសិក្សា') }} <span class="n">{{ $record['years']->count() }}</span></a>
+        <a href="#enrollments" role="tab" title="Enrollment History" data-pane="enrollments">{{ __('ប្រវត្តិចុះឈ្មោះ') }} <span class="n">{{ $record['enrollments']->count() }}</span></a>
+        <a href="#grades" role="tab" title="Grades & Results" data-pane="grades">{{ __('ពិន្ទុ និងលទ្ធផល') }}</a>
     </nav>
 
     {{-- ============ Overview ============ --}}
     <section class="sd-pane is-active" id="pane-overview" role="tabpanel">
         <div class="sd-overview">
             <div class="lms-card">
-                <div class="lms-card-head"><h3><i class="fas fa-user text-primary mr-1"></i> ព័ត៌មានផ្ទាល់ខ្លួន <small>Personal information</small></h3></div>
+                <div class="lms-card-head"><h3><i class="fas fa-user text-primary mr-1"></i> {{ __('ព័ត៌មានផ្ទាល់ខ្លួន') }} <small class="sub-en">Personal information</small></h3></div>
                 <div class="lms-card-body">
                     <dl class="sd-dl">
-                        <div><dt>ភេទ (Gender)</dt><dd>{{ $student->gender ?: '-' }}</dd></div>
-                        <div><dt>អ៊ីមែល (Email)</dt><dd>{{ $student->email ?: '-' }}</dd></div>
+                        <div><dt>{{ __('ភេទ (Gender)') }}</dt><dd>{{ $student->gender ?: '-' }}</dd></div>
+                        <div><dt>{{ __('អ៊ីមែល (Email)') }}</dt><dd>{{ $student->email ?: '-' }}</dd></div>
                         @if ($canSeePersonal)
-                            <div><dt>ថ្ងៃខែឆ្នាំកំណើត (Date of birth)</dt><dd>{{ $student->date_of_birth ? \Carbon\Carbon::parse($student->date_of_birth)->format('d/m/Y') : '-' }}</dd></div>
-                            <div><dt>លេខទូរស័ព្ទ (Phone)</dt><dd>{{ $student->phone ?: '-' }}</dd></div>
-                            <div><dt>អាសយដ្ឋាន (Address)</dt><dd>{{ $student->address ?: '-' }}</dd></div>
+                            <div><dt>{{ __('ថ្ងៃខែឆ្នាំកំណើត (Date of birth)') }}</dt><dd>{{ $student->date_of_birth ? \Carbon\Carbon::parse($student->date_of_birth)->format('d/m/Y') : '-' }}</dd></div>
+                            <div><dt>{{ __('លេខទូរស័ព្ទ (Phone)') }}</dt><dd>{{ $student->phone ?: '-' }}</dd></div>
+                            <div><dt>{{ __('អាសយដ្ឋាន (Address)') }}</dt><dd>{{ $student->address ?: '-' }}</dd></div>
                         @endif
-                        <div><dt>គណនីចូលប្រើ (Portal account)</dt><dd class="{{ $record['user'] ? '' : 'na' }}">{{ $record['user'] ? 'មាន (Linked)' : 'មិនមាន (No account)' }}</dd></div>
+                        <div><dt>{{ __('គណនីចូលប្រើ (Portal account)') }}</dt><dd class="{{ $record['user'] ? '' : 'na' }}">{{ $record['user'] ? __('មាន (Linked)') : __('មិនមាន (No account)') }}</dd></div>
                     </dl>
                 </div>
             </div>
 
             <div class="lms-card">
-                <div class="lms-card-head"><h3><i class="fas fa-university text-primary mr-1"></i> ស្ថានភាពសិក្សាបច្ចុប្បន្ន <small>Current academic status</small></h3></div>
+                <div class="lms-card-head"><h3><i class="fas fa-university text-primary mr-1"></i> {{ __('ស្ថានភាពសិក្សាបច្ចុប្បន្ន') }} <small class="sub-en">Current academic status</small></h3></div>
                 <div class="lms-card-body">
                     <dl class="sd-dl">
-                        <div><dt>កម្មវិធីសិក្សា (Program)</dt><dd class="{{ $student->program ? '' : 'na' }}">{{ $student->program?->department_name ?? $notRecorded }}</dd></div>
-                        <div><dt>មហាវិទ្យាល័យ (Faculty)</dt><dd class="{{ $current['faculty'] ? '' : 'na' }}">{{ $current['faculty']->faculty_name ?? $notRecorded }}</dd></div>
-                        <div><dt>ដេប៉ាតឺម៉ង់ (Department)</dt><dd class="{{ $current['department'] ? '' : 'na' }}">{{ $current['department']->department_name ?? $notRecorded }}</dd></div>
-                        <div><dt>ឆ្នាំសិក្សា (Academic year)</dt><dd class="{{ $current['academic_year'] ? '' : 'na' }}">{{ $current['academic_year']->year_name ?? $notRecorded }}</dd></div>
-                        <div><dt>ឆមាស (Semester)</dt><dd class="{{ $current['semester'] ? '' : 'na' }}">{{ $current['semester'] ?? $notRecorded }}</dd></div>
-                        <div><dt>កម្រិតឆ្នាំ (Year level)</dt><dd class="{{ $student->year_level ? '' : 'na' }}">{{ \App\Models\Student::YEAR_LEVELS[$student->year_level] ?? $notRecorded }}</dd></div>
-                        <div><dt>ឆ្នាំចូលរៀន (Admission year)</dt><dd class="{{ $student->admissionYear ? '' : 'na' }}">{{ $student->admissionYear?->year_name ?? $notRecorded }}</dd></div>
-                        <div><dt>ស្ថានភាពចុះឈ្មោះ (Enrollment status)</dt><dd>
+                        <div><dt>{{ __('កម្មវិធីសិក្សា (Program)') }}</dt><dd class="{{ $student->program ? '' : 'na' }}">{{ $student->program?->department_name ?? $notRecorded }}</dd></div>
+                        <div><dt>{{ __('មហាវិទ្យាល័យ (Faculty)') }}</dt><dd class="{{ $current['faculty'] ? '' : 'na' }}">{{ $current['faculty']->faculty_name ?? $notRecorded }}</dd></div>
+                        <div><dt>{{ __('ដេប៉ាតឺម៉ង់ (Department)') }}</dt><dd class="{{ $current['department'] ? '' : 'na' }}">{{ $current['department']->department_name ?? $notRecorded }}</dd></div>
+                        <div><dt>{{ __('ឆ្នាំសិក្សា (Academic year)') }}</dt><dd class="{{ $current['academic_year'] ? '' : 'na' }}">{{ $current['academic_year']->year_name ?? $notRecorded }}</dd></div>
+                        <div><dt>{{ __('ឆមាស (Semester)') }}</dt><dd class="{{ $current['semester'] ? '' : 'na' }}">{{ $current['semester'] ?? $notRecorded }}</dd></div>
+                        <div><dt>{{ __('កម្រិតឆ្នាំ (Year level)') }}</dt><dd class="{{ $student->year_level ? '' : 'na' }}">{{ __(\App\Models\Student::YEAR_LEVELS[$student->year_level] ?? $notRecorded) }}</dd></div>
+                        <div><dt>{{ __('ស្ថានភាពចុះឈ្មោះ (Enrollment status)') }}</dt><dd>
                             @if ($current['enrollment_status'] === 'studying') {!! $badge('studying') !!}
-                            @elseif ($current['enrollment_status'] === 'not_studying') <span class="sd-badge not_studying">មិនមានវគ្គកំពុងសិក្សា (No active course)</span>
-                            @else <span class="sd-badge none">មិនទាន់ចុះឈ្មោះ (Not enrolled)</span>
+                            @elseif ($current['enrollment_status'] === 'not_studying') <span class="sd-badge not_studying">{{ __('មិនមានវគ្គកំពុងសិក្សា (No active course)') }}</span>
+                            @else <span class="sd-badge none">{{ __('មិនទាន់ចុះឈ្មោះ (Not enrolled)') }}</span>
                             @endif
                         </dd></div>
                     </dl>
@@ -194,42 +191,25 @@
             </div>
         </div>
 
-        @php $promotions = $student->promotions()->with(['academicYear', 'promoter:id,name'])->latest('created_at')->get(); @endphp
-        @if ($promotions->isNotEmpty())
-            <div class="lms-card">
-                <div class="lms-card-head"><h3><i class="fas fa-level-up-alt text-primary mr-1"></i> ប្រវត្តិដំឡើងឆ្នាំ (Year-level history)</h3></div>
-                <div class="table-responsive"><table class="lms-table">
-                    <thead><tr><th>ពេល</th><th>ពី → ទៅ</th><th>ឆ្នាំសិក្សា</th><th>ដោយ</th><th>កំណត់សម្គាល់</th></tr></thead>
-                    <tbody>
-                    @foreach ($promotions as $p)
-                        <tr><td>{{ $p->created_at?->format('d/m/Y') }}</td><td>{{ $p->from_level ?? '—' }} → <b>{{ $p->to_level }}</b></td>
-                            <td>{{ $p->academicYear?->year_name ?? '—' }}</td><td>{{ $p->promoter?->name ?? '—' }}</td><td class="lms-muted">{{ $p->note }}</td></tr>
-                    @endforeach
-                    </tbody>
-                </table></div>
-            </div>
-        @endif
     </section>
 
     {{-- ============ Enrolled courses (current) ============ --}}
     <section class="sd-pane" id="pane-courses" role="tabpanel">
         <div class="lms-card">
-            <div class="lms-card-head"><h3><i class="fas fa-book-reader text-primary mr-1"></i> វគ្គសិក្សាកំពុងសិក្សា (Currently enrolled)</h3></div>
+            <div class="lms-card-head"><h3><i class="fas fa-book-reader text-primary mr-1"></i> {{ __('វគ្គសិក្សាកំពុងសិក្សា (Currently enrolled)') }}</h3></div>
             @if ($record['courses']->filter(fn ($r) => $r['enrollment']->status === 'studying')->isEmpty())
-                <div class="lms-empty"><i class="fas fa-book"></i>មិនមានវគ្គសិក្សាកំពុងសិក្សាទេ។ No active course enrollments.</div>
+                <div class="lms-empty"><i class="fas fa-book"></i>{{ __('មិនមានវគ្គសិក្សាកំពុងសិក្សាទេ។ No active course enrollments.') }}</div>
             @else
                 <div class="table-responsive">
                     <table class="lms-table">
-                        <thead><tr><th>វគ្គសិក្សា (Course)</th><th>ដេប៉ាតឺម៉ង់</th><th>ថ្នាក់ / បន្ទប់ (Class)</th><th>ឆ្នាំ / ឆមាស</th><th>វឌ្ឍនភាព (Progress)</th><th>វត្តមាន</th><th>ចុះឈ្មោះ (Enrolled)</th></tr></thead>
+                        <thead><tr><th>{{ __('វគ្គសិក្សា (Course)') }}</th><th>{{ __('ដេប៉ាតឺម៉ង់') }}</th><th>{{ __('ឆ្នាំ / ឆមាស') }}</th><th>{{ __('វឌ្ឍនភាព (Progress)') }}</th><th>{{ __('ចុះឈ្មោះ (Enrolled)') }}</th></tr></thead>
                         <tbody>
                             @foreach ($record['courses']->filter(fn ($r) => $r['enrollment']->status === 'studying') as $r)
                                 <tr>
                                     <td><div style="font-weight:700">{{ $r['course']->course_name ?? 'N/A' }}</div><span class="lms-code">{{ $r['course']->course_code ?? '' }}</span></td>
                                     <td>{{ $r['course']?->department?->department_name ?? '—' }}</td>
-                                    <td>{!! $r['enrollment']->class_room ? e($r['enrollment']->class_room->room_code).' <span class="lms-muted">'.e($r['enrollment']->class_room->room_name).'</span>' : '<span class="lms-muted">—</span>' !!}</td>
                                     <td>{{ $r['enrollment']->academicYear->year_name ?? '—' }}<div class="lms-muted" style="font-size:12px">{{ $r['enrollment']->semester_name ?? '' }}</div></td>
                                     <td>@if ($r['progress_pct'] !== null)<div class="lms-metric"><div class="top">{{ $r['progress_pct'] }}%</div><div class="lms-bar"><span style="width: {{ $r['progress_pct'] }}%"></span></div></div>@else<span class="lms-muted">—</span>@endif</td>
-                                    <td>{!! $pct($r['attendance_pct']) !!}</td>
                                     <td class="lms-muted">{{ $r['enrollment']->enrollment_date ? \Carbon\Carbon::parse($r['enrollment']->enrollment_date)->format('d/m/Y') : '—' }}</td>
                                 </tr>
                             @endforeach
@@ -243,29 +223,28 @@
     {{-- ============ Academic history (years → semesters → courses) ============ --}}
     <section class="sd-pane" id="pane-history" role="tabpanel">
         <div class="sd-note"><i class="fas fa-lock mt-1"></i>
-            <div>កំណត់ត្រាឆ្នាំមុនៗត្រូវបានរក្សាទុកដដែល។ <span class="lms-muted">Past years are read-only and kept exactly as recorded.</span></div>
+            <div>{{ __('កំណត់ត្រាឆ្នាំមុនៗត្រូវបានរក្សាទុកដដែល។') }} <span class="lms-muted">Past years are read-only and kept exactly as recorded.</span></div>
         </div>
         @forelse ($record['years'] as $i => $y)
             <div class="sd-year">
                 <div class="sd-year-head">
                     <span class="step">{{ $i + 1 }}</span>
                     <div>
-                        <h4>{{ $y['year']->year_name ?? 'មិនបានកំណត់ឆ្នាំសិក្សា (No academic year recorded)' }}</h4>
+                        <h4>{{ $y['year']->year_name ?? __('មិនបានកំណត់ឆ្នាំសិក្សា (No academic year recorded)') }}</h4>
                         @if ($y['year'])
                             <div class="lms-muted" style="font-size:12.5px">{{ \Carbon\Carbon::parse($y['year']->start_date)->format('d/m/Y') }} – {{ \Carbon\Carbon::parse($y['year']->end_date)->format('d/m/Y') }}</div>
                         @endif
                     </div>
-                    <span class="ml-auto lms-muted">{{ $y['count'] }} វគ្គ (courses)</span>
+                    <span class="ml-auto lms-muted">{{ $y['count'] }} {{ __('វគ្គ (courses)') }}</span>
                 </div>
                 @foreach ($y['semesters'] as $sem => $rows)
-                    <div class="sd-sem"><i class="fas fa-calendar-week mr-1"></i> {{ $sem !== '' ? $sem : 'មិនបានកំណត់ឆមាស (No semester recorded)' }}</div>
+                    <div class="sd-sem"><i class="fas fa-calendar-week mr-1"></i> {{ $sem !== '' ? $sem : __('មិនបានកំណត់ឆមាស (No semester recorded)') }}</div>
                     <div class="table-responsive">
                         <table class="lms-table">
                             <tbody>
                                 @foreach ($rows as $e)
                                     <tr>
                                         <td style="width:45%"><span style="font-weight:600">{{ $e->course->course_name ?? 'N/A' }}</span> <span class="lms-code">{{ $e->course->course_code ?? '' }}</span></td>
-                                        <td>{{ $e->class_room->room_code ?? '—' }}</td>
                                         <td>{!! $badge($e->status) !!}</td>
                                         <td class="lms-muted">{{ $e->enrollment_date ? \Carbon\Carbon::parse($e->enrollment_date)->format('d/m/Y') : '—' }}</td>
                                     </tr>
@@ -276,21 +255,20 @@
                 @endforeach
             </div>
         @empty
-            <div class="lms-card"><div class="lms-empty"><i class="fas fa-route"></i>មិនទាន់មានប្រវត្តិសិក្សាទេ។ No academic history yet.</div></div>
+            <div class="lms-card"><div class="lms-empty"><i class="fas fa-route"></i>{{ __('មិនទាន់មានប្រវត្តិសិក្សាទេ។ No academic history yet.') }}</div></div>
         @endforelse
-        <p class="lms-muted" style="font-size:12.5px"><i class="fas fa-info-circle"></i> កម្រិតឆ្នាំ (Year 1–4) និងការឡើងថ្នាក់នឹងបង្ហាញនៅពេលមានការចុះឈ្មោះឆ្នាំសិក្សា។ Year levels and promotion decisions will appear here once academic-year registration is recorded.</p>
     </section>
 
     {{-- ============ Enrollment history (every record, newest first) ============ --}}
     <section class="sd-pane" id="pane-enrollments" role="tabpanel">
         <div class="lms-card">
-            <div class="lms-card-head"><h3><i class="fas fa-history text-primary mr-1"></i> ប្រវត្តិចុះឈ្មោះទាំងអស់ (Complete enrollment history)</h3></div>
+            <div class="lms-card-head"><h3><i class="fas fa-history text-primary mr-1"></i> {{ __('ប្រវត្តិចុះឈ្មោះទាំងអស់ (Complete enrollment history)') }}</h3></div>
             @if ($record['enrollments']->isEmpty())
-                <div class="lms-empty"><i class="fas fa-history"></i>មិនទាន់មានការចុះឈ្មោះទេ។ No enrollments recorded.</div>
+                <div class="lms-empty"><i class="fas fa-history"></i>{{ __('មិនទាន់មានការចុះឈ្មោះទេ។ No enrollments recorded.') }}</div>
             @else
                 <div class="table-responsive">
                     <table class="lms-table datatable" style="width:100%">
-                        <thead><tr><th>កាលបរិច្ឆេទ (Date)</th><th>វគ្គសិក្សា (Course)</th><th>ឆ្នាំសិក្សា</th><th>ឆមាស</th><th>ថ្នាក់ (Class)</th><th>ស្ថានភាព</th><th>កំណត់សម្គាល់ (Note)</th></tr></thead>
+                        <thead><tr><th>{{ __('កាលបរិច្ឆេទ (Date)') }}</th><th>{{ __('វគ្គសិក្សា (Course)') }}</th><th>{{ __('ឆ្នាំសិក្សា') }}</th><th>{{ __('ឆមាស') }}</th><th>{{ __('ស្ថានភាព') }}</th><th>{{ __('កំណត់សម្គាល់ (Note)') }}</th></tr></thead>
                         <tbody>
                             @foreach ($record['enrollments']->sortByDesc('enrollment_date') as $e)
                                 <tr>
@@ -298,7 +276,6 @@
                                     <td><span style="font-weight:600">{{ $e->course->course_name ?? 'N/A' }}</span><div><span class="lms-code">{{ $e->course->course_code ?? '' }}</span></div></td>
                                     <td>{{ $e->academicYear->year_name ?? '—' }}</td>
                                     <td>{{ $e->semester_name ?? '—' }}</td>
-                                    <td>{{ $e->class_room->room_code ?? '—' }}</td>
                                     <td>{!! $badge($e->status) !!}</td>
                                     <td class="lms-muted" style="max-width:260px">{{ $e->note ?: '—' }}</td>
                                 </tr>
@@ -312,18 +289,15 @@
 
     {{-- ============ Grades & results ============ --}}
     <section class="sd-pane" id="pane-grades" role="tabpanel">
-        <div class="sd-note"><i class="fas fa-info-circle mt-1"></i>
-            <div>ពិន្ទុចុងក្រោយផ្លូវការ (GPA) មិនទាន់មានកំណត់ត្រាទេ — ខាងក្រោមជាលទ្ធផលកិច្ចការ និងតេស្ត។ <span class="lms-muted">Official final grades / GPA are not recorded yet; these are coursework, quiz and attendance results.</span></div>
-        </div>
 
         <div class="lms-card">
-            <div class="lms-card-head"><h3><i class="fas fa-chart-bar text-primary mr-1"></i> លទ្ធផលតាមវគ្គសិក្សា (Results by course)</h3></div>
+            <div class="lms-card-head"><h3><i class="fas fa-chart-bar text-primary mr-1"></i> {{ __('លទ្ធផលតាមវគ្គសិក្សា (Results by course)') }}</h3></div>
             @if ($record['courses']->isEmpty())
-                <div class="lms-empty"><i class="fas fa-chart-bar"></i>មិនទាន់មានលទ្ធផលទេ។ No results yet.</div>
+                <div class="lms-empty"><i class="fas fa-chart-bar"></i>{{ __('មិនទាន់មានលទ្ធផលទេ។ No results yet.') }}</div>
             @else
                 <div class="table-responsive">
                     <table class="lms-table">
-                        <thead><tr><th>វគ្គសិក្សា (Course)</th><th>ឆ្នាំ / ឆមាស</th><th>កិច្ចការ (Homework)</th><th>តេស្ត (Quizzes)</th><th>វត្តមាន (Attendance)</th><th>វឌ្ឍនភាព</th><th>ស្ថានភាព</th></tr></thead>
+                        <thead><tr><th>{{ __('វគ្គសិក្សា (Course)') }}</th><th>{{ __('ឆ្នាំ / ឆមាស') }}</th><th>{{ __('កិច្ចការ (Homework)') }}</th><th>{{ __('តេស្ត (Quizzes)') }}</th><th>{{ __('វឌ្ឍនភាព') }}</th><th>{{ __('ស្ថានភាព') }}</th></tr></thead>
                         <tbody>
                             @foreach ($record['courses'] as $r)
                                 <tr>
@@ -331,7 +305,6 @@
                                     <td>{{ $r['enrollment']->academicYear->year_name ?? '—' }}<div class="lms-muted" style="font-size:12px">{{ $r['enrollment']->semester_name ?? '' }}</div></td>
                                     <td>{!! $pct($r['homework_pct']) !!} @if ($r['homework_count'])<span class="lms-muted" style="font-size:12px">({{ $r['homework_count'] }})</span>@endif</td>
                                     <td>{!! $pct($r['quiz_pct']) !!} @if ($r['quiz_count'])<span class="lms-muted" style="font-size:12px">({{ $r['quiz_count'] }})</span>@endif</td>
-                                    <td>{!! $pct($r['attendance_pct']) !!} @if ($r['attendance_marked'])<span class="lms-muted" style="font-size:12px">({{ $r['attendance_marked'] }} ថ្ងៃ)</span>@endif</td>
                                     <td>{!! $pct($r['progress_pct']) !!}</td>
                                     <td>{!! $badge($r['enrollment']->status) !!}</td>
                                 </tr>
@@ -345,19 +318,19 @@
         <div class="sd-results">
             <div>
                 <div class="lms-card">
-                    <div class="lms-card-head"><h3><i class="fas fa-tasks text-primary mr-1"></i> កិច្ចការ (Homework)</h3></div>
+                    <div class="lms-card-head"><h3><i class="fas fa-tasks text-primary mr-1"></i> {{ __('កិច្ចការ (Homework)') }}</h3></div>
                     @if ($record['homework']->isEmpty())
-                        <div class="lms-empty"><i class="fas fa-tasks"></i>មិនទាន់មានការដាក់កិច្ចការទេ។ No homework submitted.</div>
+                        <div class="lms-empty"><i class="fas fa-tasks"></i>{{ __('មិនទាន់មានការដាក់កិច្ចការទេ។ No homework submitted.') }}</div>
                     @else
                         <div class="table-responsive">
                             <table class="lms-table">
-                                <thead><tr><th>កិច្ចការ</th><th>ពិន្ទុ (Grade)</th><th>ស្ថានភាព</th></tr></thead>
+                                <thead><tr><th>{{ __('កិច្ចការ') }}</th><th>{{ __('ពិន្ទុ (Grade)') }}</th><th>{{ __('ស្ថានភាព') }}</th></tr></thead>
                                 <tbody>
                                     @foreach ($record['homework'] as $s)
                                         <tr>
                                             <td><span style="font-weight:600">{{ $s->homework->title ?? '—' }}</span><div class="lms-muted" style="font-size:12px">{{ $s->submitted_at ? \Carbon\Carbon::parse($s->submitted_at)->format('d/m/Y') : '' }}</div></td>
                                             <td class="sd-pct">{{ $s->grade !== null ? $s->grade.' / '.($s->homework->max_points ?? '—') : '—' }}</td>
-                                            <td>{{ $s->status === 'graded' ? 'បានដាក់ពិន្ទុ (Graded)' : 'បានដាក់ (Submitted)' }}</td>
+                                            <td>{{ $s->status === 'graded' ? __('បានដាក់ពិន្ទុ (Graded)') : __('បានដាក់ (Submitted)') }}</td>
                                         </tr>
                                     @endforeach
                                 </tbody>
@@ -368,19 +341,19 @@
             </div>
             <div>
                 <div class="lms-card">
-                    <div class="lms-card-head"><h3><i class="fas fa-question-circle text-primary mr-1"></i> តេស្ត (Quizzes — best attempt)</h3></div>
+                    <div class="lms-card-head"><h3><i class="fas fa-question-circle text-primary mr-1"></i> {{ __('តេស្ត (Quizzes — best attempt)') }}</h3></div>
                     @if ($record['quizzes']->isEmpty())
-                        <div class="lms-empty"><i class="fas fa-question-circle"></i>មិនទាន់មានការធ្វើតេស្តទេ។ No quiz attempts.</div>
+                        <div class="lms-empty"><i class="fas fa-question-circle"></i>{{ __('មិនទាន់មានការធ្វើតេស្តទេ។ No quiz attempts.') }}</div>
                     @else
                         <div class="table-responsive">
                             <table class="lms-table">
-                                <thead><tr><th>តេស្ត</th><th>ពិន្ទុ</th><th>លទ្ធផល</th></tr></thead>
+                                <thead><tr><th>{{ __('តេស្ត') }}</th><th>{{ __('ពិន្ទុ') }}</th><th>{{ __('លទ្ធផល') }}</th></tr></thead>
                                 <tbody>
                                     @foreach ($record['quizzes'] as $a)
                                         <tr>
-                                            <td><span style="font-weight:600">{{ $a->quiz->title ?? '—' }}</span><div class="lms-muted" style="font-size:12px">{{ $a->attempts }} ដង (attempts)</div></td>
+                                            <td><span style="font-weight:600">{{ $a->quiz->title ?? '—' }}</span><div class="lms-muted" style="font-size:12px">{{ $a->attempts }} {{ __('ដង (attempts)') }}</div></td>
                                             <td class="sd-pct">{{ $a->score }} / {{ $a->total_points }} <span class="lms-muted">({{ (int) $a->percent }}%)</span></td>
-                                            <td>{!! $a->passed ? '<span class="sd-badge studying">ជាប់ (Passed)</span>' : '<span class="sd-badge dropped">មិនជាប់ (Not passed)</span>' !!}</td>
+                                            <td>{!! $a->passed ? __('<span class="sd-badge studying">ជាប់ (Passed)</span>') : __('<span class="sd-badge dropped">មិនជាប់ (Not passed)</span>') !!}</td>
                                         </tr>
                                     @endforeach
                                 </tbody>

@@ -54,7 +54,7 @@ class CourseApprovalTest extends TestCase
 
         // Not visible to guests or students, but the teacher can open it.
         $this->app['auth']->forgetGuards();
-        $this->getJson('/api/courses/'.$course->course_id)->assertNotFound();
+        $this->getJson('/api/courses/'.$course->course_id)->assertUnauthorized();
         $student = User::where('email', 'student@example.com')->firstOrFail();
         Sanctum::actingAs($student);
         $this->getJson('/api/courses/'.$course->course_id)->assertNotFound();

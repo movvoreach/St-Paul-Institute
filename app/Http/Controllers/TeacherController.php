@@ -48,8 +48,8 @@ class TeacherController extends Controller
         });
 
         $message = $withLogin
-            ? "បានបង្កើតគ្រូ {$teacher->teacher_code} និងគណនីចូលប្រព័ន្ធ ({$teacher->email}) ដោយជោគជ័យ។"
-            : "បានបង្កើតគ្រូ {$teacher->teacher_code} ដោយជោគជ័យ។";
+            ? __('បានបង្កើតគ្រូ :teacher_code និងគណនីចូលប្រព័ន្ធ (:email) ដោយជោគជ័យ។', ['teacher_code' => $teacher->teacher_code, 'email' => $teacher->email])
+            : __('បានបង្កើតគ្រូ :teacher_code ដោយជោគជ័យ។', ['teacher_code' => $teacher->teacher_code]);
 
         return redirect()->route('teachers.index')->with('success', $message);
     }
@@ -81,7 +81,7 @@ class TeacherController extends Controller
             }
         });
 
-        return redirect()->route('teachers.index')->with('success', "បានកែប្រែព័ត៌មានគ្រូ {$teacher->teacher_code} ដោយជោគជ័យ។");
+        return redirect()->route('teachers.index')->with('success', __('បានកែប្រែព័ត៌មានគ្រូ :teacher_code ដោយជោគជ័យ។', ['teacher_code' => $teacher->teacher_code]));
     }
 
     public function destroy(Teacher $teacher): RedirectResponse

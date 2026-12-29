@@ -15,6 +15,8 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         // Render terminates TLS at its proxy and supplies the forwarded request headers.
         $middleware->trustProxies(at: env('TRUSTED_PROXIES'));
+        $middleware->web(append: [\App\Http\Middleware\SetLocale::class]);
+        $middleware->api(append: [\App\Http\Middleware\SetApiLocale::class]);
         $middleware->alias([
             'role' => \App\Http\Middleware\CheckRole::class,
             'permission' => \App\Http\Middleware\CheckPermission::class,

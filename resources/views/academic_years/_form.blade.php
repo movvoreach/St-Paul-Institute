@@ -1,7 +1,7 @@
 @csrf
 
 <div class="form-group">
-    <label for="year_name">ឈ្មោះឆ្នាំសិក្សា</label>
+    <label for="year_name">{{ __('ឈ្មោះឆ្នាំសិក្សា') }}</label>
     <input type="text"
         name="year_name"
         id="year_name"
@@ -15,7 +15,7 @@
 
 <div class="row">
     <div class="col-md-6 form-group">
-        <label for="start_date">ថ្ងៃចាប់ផ្តើម</label>
+        <label for="start_date">{{ __('ថ្ងៃចាប់ផ្តើម') }}</label>
         <input type="date"
             name="start_date"
             id="start_date"
@@ -27,7 +27,7 @@
     </div>
 
     <div class="col-md-6 form-group">
-        <label for="end_date">ថ្ងៃបញ្ចប់</label>
+        <label for="end_date">{{ __('ថ្ងៃបញ្ចប់') }}</label>
         <input type="date"
             name="end_date"
             id="end_date"
@@ -47,16 +47,9 @@
         class="form-check-input"
         value="1"
         {{ old('is_active', $academicYear->is_active ?? false) ? 'checked' : '' }}>
-    <label class="form-check-label" for="is_active">សកម្ម</label>
+    <label class="form-check-label" for="is_active">{{ __('សកម្ម') }}</label>
 </div>
 
-<div class="d-flex justify-content-end">
-    <a href="{{ route('academic-years.index') }}" class="btn btn-secondary mr-2">
-        <i class="fas fa-arrow-left mr-1"></i>
-        ត្រឡប់ក្រោយ
-    </a>
-    <button type="submit" class="btn btn-primary">
-        <i class="fas fa-save mr-1"></i>
-        រក្សាទុក
-    </button>
-</div>
+@unless($inModal ?? false)
+    @include('partials.back-save', ['backUrl' => route('academic-years.index')])
+@endunless

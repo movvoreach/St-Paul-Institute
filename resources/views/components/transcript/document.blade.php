@@ -22,15 +22,15 @@
     $docNo = 'TR-'.$s->student_code.'-'.$issued->format('Ymd');
 
     if ($sum['courses'] === 0) {
-        $final = ['មិនទាន់មានកំណត់ត្រាសិក្សា', 'No academic records'];
+        $final = [__('មិនទាន់មានកំណត់ត្រាសិក្សា'), 'No academic records'];
     } elseif ($sum['in_progress'] > 0) {
-        $final = ['កំពុងសិក្សា', 'Studies in progress'];
+        $final = [__('កំពុងសិក្សា'), 'Studies in progress'];
     } elseif ($sum['failed'] > 0) {
-        $final = ['ធ្លាក់ '.$sum['failed'].' មុខវិជ្ជា', $sum['failed'].' course(s) failed'];
+        $final = [__('ធ្លាក់ ').$sum['failed'].__(' មុខវិជ្ជា'), $sum['failed'].' course(s) failed'];
     } elseif ($sum['graded'] > 0 && $sum['not_graded'] === 0) {
-        $final = ['ជាប់គ្រប់មុខវិជ្ជា', 'Passed all courses'];
+        $final = [__('ជាប់គ្រប់មុខវិជ្ជា'), 'Passed all courses'];
     } else {
-        $final = ['មិនទាន់មានពិន្ទុពេញលេញ', 'Results incomplete'];
+        $final = [__('មិនទាន់មានពិន្ទុពេញលេញ'), 'Results incomplete'];
     }
 @endphp
 
@@ -55,7 +55,7 @@
         <div class="t-rule"></div>
 
         <div class="t-title">
-            <h1 class="kh">ប្រតិបត្តិពិន្ទុ</h1>
+            <h1 class="kh">{{ __('ប្រតិបត្តិពិន្ទុ') }}</h1>
             <h2>ACADEMIC TRANSCRIPT</h2>
             <div class="t-docno">No. {{ $docNo }}</div>
         </div>
@@ -63,24 +63,24 @@
         {{-- Student information --}}
         <table class="t-info">
             <tr>
-                <th>អត្តលេខ / Student ID</th><td class="strong">{{ $s->student_code }}</td>
-                <th>ភេទ / Gender</th><td>{{ $s->gender ?: '—' }}</td>
+                <th>{{ __('អត្តលេខ / Student ID') }}</th><td class="strong">{{ $s->student_code }}</td>
+                <th>{{ __('ភេទ / Gender') }}</th><td>{{ $s->gender ?: '—' }}</td>
             </tr>
             <tr>
-                <th>ឈ្មោះ / Name</th><td class="strong">{{ $khmer ?: '—' }}<div class="sub">{{ strtoupper($latin) ?: '—' }}</div></td>
-                <th>ថ្ងៃកំណើត / Date of birth</th><td>{{ $s->date_of_birth ? \Carbon\Carbon::parse($s->date_of_birth)->format('d F Y') : '—' }}</td>
+                <th>{{ __('ឈ្មោះ / Name') }}</th><td class="strong">{{ $khmer ?: '—' }}<div class="sub">{{ strtoupper($latin) ?: '—' }}</div></td>
+                <th>{{ __('ថ្ងៃកំណើត / Date of birth') }}</th><td>{{ $s->date_of_birth ? \Carbon\Carbon::parse($s->date_of_birth)->format('d F Y') : '—' }}</td>
             </tr>
             <tr>
-                <th>មហាវិទ្យាល័យ / Faculty</th><td>{{ $t['faculty']->faculty_name ?? '—' }}</td>
-                <th>ដេប៉ាតឺម៉ង់ / Department</th><td>{{ $t['department']->department_name ?? '—' }}</td>
+                <th>{{ __('មហាវិទ្យាល័យ / Faculty') }}</th><td>{{ $t['faculty']->faculty_name ?? '—' }}</td>
+                <th>{{ __('ដេប៉ាតឺម៉ង់ / Department') }}</th><td>{{ $t['department']->department_name ?? '—' }}</td>
             </tr>
             <tr>
-                <th>ជំនាញ / Major · Program</th><td>{{ $t['program']?->department_name ?? '—' }}@if ($t['year_level']) · Year {{ $t['year_level'] }}@endif</td>
-                <th>ឆ្នាំសិក្សាចុងក្រោយ / Latest year</th><td>{{ $t['latest_year'] ?? '—' }}@if ($t['latest_semester']) · {{ $t['latest_semester'] }}@endif</td>
+                <th>{{ __('ជំនាញ / Major · Program') }}</th><td>{{ $t['program']?->department_name ?? '—' }}@if ($t['year_level']) · Year {{ $t['year_level'] }}@endif</td>
+                <th>{{ __('ឆ្នាំសិក្សាចុងក្រោយ / Latest year') }}</th><td>{{ $t['latest_year'] ?? '—' }}@if ($t['latest_semester']) · {{ $t['latest_semester'] }}@endif</td>
             </tr>
             @if ($t['focus'])
                 <tr class="t-focus-row">
-                    <th>មុខវិជ្ជាជ្រើសរើស / Course</th>
+                    <th>{{ __('មុខវិជ្ជាជ្រើសរើស / Course') }}</th>
                     <td colspan="3"><strong>{{ $t['focus']->course_code }}</strong> — {{ $t['focus']->course_name }} <span class="sub">(highlighted below)</span></td>
                 </tr>
             @endif
@@ -90,7 +90,7 @@
         @forelse ($t['years'] as $year)
             <section class="t-year">
                 <div class="t-year-head">
-                    <span class="kh">ឆ្នាំសិក្សា</span> Academic Year {{ $year['name'] ?? '— (not recorded)' }}
+                    <span class="kh">{{ __('ឆ្នាំសិក្សា') }}</span> Academic Year {{ $year['name'] ?? '— (not recorded)' }}
                 </div>
                 @foreach ($year['semesters'] as $sem)
                     <div class="t-sem">
@@ -98,7 +98,7 @@
                             <thead>
                                 <tr class="t-sem-title"><th colspan="8">{{ $sem['name'] ?? 'Semester not recorded' }}</th></tr>
                                 <tr>
-                                    <th class="c-no">No.</th><th class="c-code">Code</th><th>Course title / មុខវិជ្ជា</th>
+                                    <th class="c-no">No.</th><th class="c-code">Code</th><th>{{ __('Course title / មុខវិជ្ជា') }}</th>
                                     <th class="c-num">Credits</th><th class="c-num">Score</th><th class="c-num">Grade</th><th class="c-num">Points</th><th class="c-res">Result</th>
                                 </tr>
                             </thead>
@@ -114,7 +114,7 @@
                                         <td class="c-num">{{ $fmtNum($r['points']) }}</td>
                                         <td class="c-res">
                                             @if ($r['state'] === 'graded')
-                                                <span class="t-pass {{ $r['passed'] ? 'ok' : 'bad' }}">{{ $r['passed'] ? 'ជាប់ · Pass' : 'ធ្លាក់ · Fail' }}</span>
+                                                <span class="t-pass {{ $r['passed'] ? 'ok' : 'bad' }}">{{ $r['passed'] ? __('ជាប់ · Pass') : __('ធ្លាក់ · Fail') }}</span>
                                             @else
                                                 {{ $resultText[$r['state']][1] ?? '—' }}
                                             @endif
@@ -136,7 +136,7 @@
                 @endforeach
             </section>
         @empty
-            <div class="t-empty">មិនទាន់មានកំណត់ត្រាសិក្សាទេ · No academic records have been recorded for this student.</div>
+            <div class="t-empty">{{ __('មិនទាន់មានកំណត់ត្រាសិក្សាទេ · No academic records have been recorded for this student.') }}</div>
         @endforelse
 
         {{-- Summary --}}
@@ -149,7 +149,7 @@
                 <div><span>Credits earned</span><b>{{ $sum['credits_earned'] === null ? '—' : rtrim(rtrim(number_format($sum['credits_earned'], 1), '0'), '.') }}</b></div>
                 <div class="hl"><span>CGPA</span><b>{{ $fmtNum($sum['cgpa']) }}</b></div>
             </div>
-            <div class="t-final"><span class="kh">លទ្ធផលចុងក្រោយ</span> Final result: <b>{{ $final[0] }} · {{ $final[1] }}</b></div>
+            <div class="t-final"><span class="kh">{{ __('លទ្ធផលចុងក្រោយ') }}</span> Final result: <b>{{ $final[0] }} · {{ $final[1] }}</b></div>
             @unless ($sum['gpa_configured'] && $sum['credits_configured'])
                 <div class="t-note">GPA, CGPA and credits are shown as “—” because the institute's grade-point scale and course credit hours have not been configured.</div>
             @endunless
@@ -157,19 +157,18 @@
 
         <div class="t-key">
             <b>Grading:</b> A ≥ 85 · B ≥ 70 · C ≥ 55 · D ≥ 50 · F &lt; 50 (pass mark {{ \App\Support\GradingPolicy::PASS_MARK }}) ·
-            Score = homework 40% + quizzes 40% + attendance 20% ·
-            IP = in progress (កំពុងសិក្សា) · W = withdrawn (បោះបង់) · NG = not graded (មិនទាន់មានពិន្ទុ)
+            {{ __('Score = homework 40% + quizzes 40% + attendance 20% · IP = in progress (កំពុងសិក្សា) · W = withdrawn (បោះបង់) · NG = not graded (មិនទាន់មានពិន្ទុ)') }}
         </div>
 
         {{-- Issue date, signatures and seal --}}
         <footer class="t-sign">
             <div class="t-issued">
-                <div>ធ្វើនៅ ថ្ងៃទី {{ $issued->format('d') }} ខែ {{ $issued->format('m') }} ឆ្នាំ {{ $issued->format('Y') }}</div>
+                <div>{{ __('ធ្វើនៅ ថ្ងៃទី') }} {{ $issued->format('d') }} {{ __('ខែ') }} {{ $issued->format('m') }} {{ __('ឆ្នាំ') }} {{ $issued->format('Y') }}</div>
                 <div>Issued on {{ $issued->format('d F Y') }}</div>
             </div>
             <div class="t-sign-row">
                 <div class="t-sig"><div class="line"></div>{{ $inst['registrar_title'] }}</div>
-                <div class="t-seal"><span>OFFICIAL<br>SEAL<br><small>ត្រា</small></span></div>
+                <div class="t-seal"><span>OFFICIAL<br>SEAL<br><small>{{ __('ត្រា') }}</small></span></div>
                 <div class="t-sig"><div class="line"></div>{{ $inst['director_title'] }}</div>
             </div>
             <div class="t-valid">This transcript is valid only when signed and bearing the official seal of {{ $inst['name_en'] }}. · Document {{ $docNo }}</div>

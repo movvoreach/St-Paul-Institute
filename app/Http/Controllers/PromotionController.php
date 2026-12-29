@@ -55,12 +55,12 @@ class PromotionController extends Controller
             'to_level' => ['required', 'integer', Rule::in(array_keys(Student::YEAR_LEVELS))],
             'academic_year_id' => ['nullable', 'integer', 'exists:academic_years,academic_year_id'],
             'note' => ['nullable', 'string', 'max:500'],
-        ], ['student_ids.required' => 'សូមជ្រើសរើសនិស្សិតយ៉ាងហោចណាស់ម្នាក់។']);
+        ], ['student_ids.required' => __('សូមជ្រើសរើសនិស្សិតយ៉ាងហោចណាស់ម្នាក់។')]);
 
         $r = $promotions->promote(Student::whereIn('student_id', $data['student_ids'])->get(), (int) $data['to_level'],
             $request->user(), $data['academic_year_id'] ?? null, $data['note'] ?? null);
 
-        return back()->with('success', "បានដំឡើងឆ្នាំ {$r['promoted']} នាក់ទៅ ".Student::YEAR_LEVELS[$data['to_level']]
-            .($r['skipped'] ? " · រំលង {$r['skipped']} នាក់ (មិនទាន់កំណត់ឆ្នាំ ឬនៅឆ្នាំនោះរួចហើយ)" : '').'។');
+        return back()->with('success', __('បានដំឡើងឆ្នាំ :promoted នាក់ទៅ ', ['promoted' => $r['promoted']]).__(Student::YEAR_LEVELS[$data['to_level']])
+            .($r['skipped'] ? __(' · រំលង :skipped នាក់ (មិនទាន់កំណត់ឆ្នាំ ឬនៅឆ្នាំនោះរួចហើយ)', ['skipped' => $r['skipped']]) : '').__('។'));
     }
 }

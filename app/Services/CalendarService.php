@@ -134,7 +134,7 @@ class CalendarService
             'source' => 'event',
             'source_id' => $e->id,
             'type' => $e->event_type ?: 'event',
-            'type_label' => $info['label'],
+            'type_label' => __($info['label']),
             'title' => $e->title,
             'title_kh' => $e->title_kh,
             'start' => $e->all_day ? $e->starts_at?->toDateString() : $e->starts_at?->toIso8601String(),
@@ -193,9 +193,9 @@ class CalendarService
         ];
 
         return Homework::query()->where($scope)->get()->toBase()
-            ->map(fn ($h) => $row('homework', $h, 'ថ្ងៃផុតកំណត់កិច្ចការ', route('assignments.index', ['course_id' => $h->course_id]), '/student/homework/'.$h->id))
+            ->map(fn ($h) => $row('homework', $h, __('ថ្ងៃផុតកំណត់កិច្ចការ'), route('assignments.index', ['course_id' => $h->course_id]), '/student/homework/'.$h->id))
             ->merge(Quiz::query()->where($scope)->get()->toBase()
-                ->map(fn ($q) => $row('quiz', $q, 'ថ្ងៃផុតកំណត់តេស្ត', route('exams.show', $q), '/student/quiz/'.$q->id)));
+                ->map(fn ($q) => $row('quiz', $q, __('ថ្ងៃផុតកំណត់តេស្ត'), route('exams.show', $q), '/student/quiz/'.$q->id)));
     }
 
     private function terms(CarbonInterface $from, CarbonInterface $to, array $filters): Collection
@@ -210,7 +210,7 @@ class CalendarService
                 'source' => 'semester',
                 'source_id' => $s->semester_id,
                 'type' => 'term',
-                'type_label' => 'រយៈពេលឆមាស',
+                'type_label' => __('រយៈពេលឆមាស'),
                 'title' => $s->label,
                 'title_kh' => null,
                 'start' => $s->start_date->toDateString(),

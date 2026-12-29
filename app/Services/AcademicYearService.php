@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\AcademicYear;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Validation\ValidationException;
 
 class AcademicYearService
 {
@@ -34,6 +35,12 @@ class AcademicYearService
 
     public function delete(AcademicYear $academicYear): bool
     {
+        if ($academicYear->isInUse()) {
+            throw ValidationException::withMessages([
+                'academic_year' => __('ឆ្នាំសិក្សា :year_name មានទិន្នន័យសិក្សា — មិនអាចលុបបានទេ។', ['year_name' => $academicYear->year_name]),
+            ]);
+        }
+
         return $academicYear->delete();
     }
 }

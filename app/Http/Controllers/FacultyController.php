@@ -18,7 +18,7 @@ class FacultyController extends Controller
 
     public function index(Request $request): View
     {
-        $faculties = $this->facultyService->getAll();
+        $faculties = $this->facultyService->getAll()->loadCount('departments');
 
         return view('faculties.index', compact('faculties'));
     }
@@ -36,7 +36,7 @@ class FacultyController extends Controller
 
         return redirect()
             ->route('faculties.index')
-            ->with('success', 'បានបង្កើតមហាវិទ្យាល័យដោយជោគជ័យ។');
+            ->with('success', __('បានបង្កើតមហាវិទ្យាល័យដោយជោគជ័យ។'));
     }
 
     public function edit(Faculty $faculty): View
@@ -50,7 +50,7 @@ class FacultyController extends Controller
 
         return redirect()
             ->route('faculties.index')
-            ->with('success', 'បានកែប្រែមហាវិទ្យាល័យដោយជោគជ័យ។');
+            ->with('success', __('បានកែប្រែមហាវិទ្យាល័យដោយជោគជ័យ។'));
     }
 
     public function destroy(Faculty $faculty): RedirectResponse
@@ -59,6 +59,6 @@ class FacultyController extends Controller
 
         return redirect()
             ->route('faculties.index')
-            ->with('success', 'បានលុបមហាវិទ្យាល័យដោយជោគជ័យ។');
+            ->with('success', __('បានលុបមហាវិទ្យាល័យដោយជោគជ័យ។'));
     }
 }

@@ -1,6 +1,6 @@
 @extends('layouts.master')
 
-@section('title', 'ប្រវត្តិរូបអ្នកប្រើប្រាស់ | LMS')
+@section('title', __('ប្រវត្តិរូបអ្នកប្រើប្រាស់ | LMS'))
 
 @section('content')
 @php
@@ -47,10 +47,10 @@
     $av = $errors->getBag('avatar');
 
     $actionLabels = [
-        'view' => 'មើល', 'create' => 'បង្កើត', 'update' => 'កែប្រែ', 'delete' => 'លុប',
-        'publish' => 'ផ្សព្វផ្សាយ', 'archive' => 'ទុកក្នុងបណ្ណសារ', 'export' => 'នាំចេញ', 'reorder' => 'តម្រៀប',
-        'download' => 'ទាញយក', 'grade' => 'ដាក់ពិន្ទុ', 'manage' => 'គ្រប់គ្រង', 'assign' => 'ផ្តល់សិទ្ធិ',
-        'verify' => 'ផ្ទៀងផ្ទាត់', 'view_own' => 'មើលផ្ទាល់ខ្លួន',
+        'view' => __('មើល'), 'create' => __('បង្កើត'), 'update' => __('កែប្រែ'), 'delete' => __('លុប'),
+        'publish' => __('ផ្សព្វផ្សាយ'), 'archive' => __('ទុកក្នុងបណ្ណសារ'), 'export' => __('នាំចេញ'), 'reorder' => __('តម្រៀប'),
+        'download' => __('ទាញយក'), 'grade' => __('ដាក់ពិន្ទុ'), 'manage' => __('គ្រប់គ្រង'), 'assign' => __('ផ្តល់សិទ្ធិ'),
+        'verify' => __('ផ្ទៀងផ្ទាត់'), 'view_own' => __('មើលផ្ទាល់ខ្លួន'),
     ];
 @endphp
 
@@ -58,13 +58,13 @@
     <div class="container-fluid px-0">
         <div class="row mb-2 align-items-center">
             <div class="col-sm-7">
-                <h1 class="mb-1">ប្រវត្តិរូបរបស់ខ្ញុំ (My Profile)</h1>
-                <p class="text-muted mb-0">ព័ត៌មានផ្ទាល់ខ្លួន សុវត្ថិភាព និងសិទ្ធិនៃគណនីរបស់អ្នក។</p>
+                <h1 class="mb-1">{{ __('ប្រវត្តិរូបរបស់ខ្ញុំ (My Profile)') }}</h1>
+                <p class="text-muted mb-0">{{ __('ព័ត៌មានផ្ទាល់ខ្លួន សុវត្ថិភាព និងសិទ្ធិនៃគណនីរបស់អ្នក។') }}</p>
             </div>
             <div class="col-sm-5">
                 <ol class="breadcrumb float-sm-right mb-0">
-                    <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">ផ្ទាំងគ្រប់គ្រង</a></li>
-                    <li class="breadcrumb-item active">ប្រវត្តិរូប</li>
+                    <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('ផ្ទាំងគ្រប់គ្រង') }}</a></li>
+                    <li class="breadcrumb-item active">{{ __('ប្រវត្តិរូប') }}</li>
                 </ol>
             </div>
         </div>
@@ -87,15 +87,15 @@
                 <div class="profile-avatar-wrap">
                     <div class="profile-avatar">
                         @if($user->avatar_url)
-                            <img src="{{ $user->avatar_url }}" alt="រូបភាពប្រវត្តិរូបរបស់ {{ $displayName }}" id="avatar-preview">
+                            <img src="{{ $user->avatar_url }}" alt="{{ __('រូបភាពប្រវត្តិរូបរបស់') }} {{ $displayName }}" id="avatar-preview">
                         @else
                             <span class="profile-avatar-initials" id="avatar-initials" aria-hidden="true">{{ $initials }}</span>
                             <img src="" alt="" id="avatar-preview" class="d-none">
                         @endif
                     </div>
-                    <label for="avatar-input" class="avatar-edit" title="ប្តូររូបភាព (Change photo)">
+                    <label for="avatar-input" class="avatar-edit" title="{{ __('ប្តូររូបភាព (Change photo)') }}">
                         <i class="fas fa-camera" aria-hidden="true"></i>
-                        <span class="sr-only">ប្តូររូបភាព</span>
+                        <span class="sr-only">{{ __('ប្តូររូបភាព') }}</span>
                     </label>
                 </div>
 
@@ -111,7 +111,7 @@
                             <i class="fas {{ $style['icon'] }} mr-1" aria-hidden="true"></i>{{ $role->name }}
                         </span>
                     @empty
-                        <span class="badge badge-light border text-muted profile-role-badge">មិនទាន់កំណត់តួនាទី</span>
+                        <span class="badge badge-light border text-muted profile-role-badge">{{ __('មិនទាន់កំណត់តួនាទី') }}</span>
                     @endforelse
                 </div>
 
@@ -121,8 +121,8 @@
                     <input type="file" name="avatar" id="avatar-input" accept="image/png,image/jpeg,image/webp" class="d-none">
                     <div id="avatar-actions" class="d-none">
                         <p class="profile-note mb-2" id="avatar-filename"></p>
-                        <button type="submit" class="btn btn-primary btn-sm px-3"><i class="fas fa-upload mr-1" aria-hidden="true"></i>រក្សាទុករូបភាព</button>
-                        <button type="button" class="btn btn-light border btn-sm" id="avatar-cancel">បោះបង់</button>
+                        <button type="submit" class="btn btn-primary btn-sm px-3"><i class="fas fa-upload mr-1" aria-hidden="true"></i>{{ __('រក្សាទុករូបភាព') }}</button>
+                        <button type="button" class="btn btn-light border btn-sm" id="avatar-cancel">{{ __('បោះបង់') }}</button>
                     </div>
                     @if($av->any())
                         <div class="text-danger small mt-2" role="alert">{{ $av->first('avatar') }}</div>
@@ -130,52 +130,52 @@
                 </form>
                 @if($user->avatar_url)
                     <form action="{{ route('profile.avatar.destroy') }}" method="POST" class="mt-2" id="avatar-remove-form"
-                          onsubmit="return confirm('លុបរូបភាពប្រវត្តិរូប?');">
+                          onsubmit="return confirm(@js(__('លុបរូបភាពប្រវត្តិរូប?')));">
                         @csrf
                         @method('DELETE')
-                        <button type="submit" class="btn btn-link btn-sm text-danger p-0"><i class="far fa-trash-alt mr-1" aria-hidden="true"></i>លុបរូបភាព</button>
+                        <button type="submit" class="btn btn-link btn-sm text-danger p-0"><i class="far fa-trash-alt mr-1" aria-hidden="true"></i>{{ __('លុបរូបភាព') }}</button>
                     </form>
                 @else
-                    <p class="profile-note mt-2 mb-0">JPG, PNG ឬ WEBP · មិនលើស 5MB</p>
+                    <p class="profile-note mt-2 mb-0">{{ __('JPG, PNG ឬ WEBP · មិនលើស 5MB') }}</p>
                 @endif
             </div>
 
             <div class="profile-stats">
                 <div class="profile-stat">
                     <span class="profile-stat-value">{{ count($granted) }}</span>
-                    <span class="profile-stat-label">សិទ្ធិ</span>
+                    <span class="profile-stat-label">{{ __('សិទ្ធិ') }}</span>
                 </div>
                 <div class="profile-stat">
                     <span class="profile-stat-value">{{ $sessions->count() }}</span>
-                    <span class="profile-stat-label">ឧបករណ៍</span>
+                    <span class="profile-stat-label">{{ __('ឧបករណ៍') }}</span>
                 </div>
                 <div class="profile-stat">
                     <span class="profile-stat-value">{{ $user->created_at ? $user->created_at->diffInDays(now()) >= 365 ? floor($user->created_at->diffInDays(now()) / 365) . 'y' : (int) $user->created_at->diffInDays(now()) . 'd' : '—' }}</span>
-                    <span class="profile-stat-label">សមាជិកភាព</span>
+                    <span class="profile-stat-label">{{ __('សមាជិកភាព') }}</span>
                 </div>
             </div>
 
             <div class="card-body py-2">
                 <div class="account-row">
-                    <span class="account-label"><i class="far fa-envelope" aria-hidden="true"></i> អ៊ីមែល</span>
+                    <span class="account-label"><i class="far fa-envelope" aria-hidden="true"></i> {{ __('អ៊ីមែល') }}</span>
                     <span class="account-value">{{ $user->email }}</span>
                 </div>
                 <div class="account-row">
-                    <span class="account-label"><i class="fas fa-shield-alt" aria-hidden="true"></i> ស្ថានភាព</span>
+                    <span class="account-label"><i class="fas fa-shield-alt" aria-hidden="true"></i> {{ __('ស្ថានភាព') }}</span>
                     <span class="account-value">
                         @if($isVerified)
-                            <span class="text-success"><i class="fas fa-check-circle mr-1" aria-hidden="true"></i>បានផ្ទៀងផ្ទាត់</span>
+                            <span class="text-success"><i class="fas fa-check-circle mr-1" aria-hidden="true"></i>{{ __('បានផ្ទៀងផ្ទាត់') }}</span>
                         @else
-                            <span class="text-warning"><i class="fas fa-exclamation-circle mr-1" aria-hidden="true"></i>មិនទាន់ផ្ទៀងផ្ទាត់</span>
+                            <span class="text-warning"><i class="fas fa-exclamation-circle mr-1" aria-hidden="true"></i>{{ __('មិនទាន់ផ្ទៀងផ្ទាត់') }}</span>
                         @endif
                     </span>
                 </div>
                 <div class="account-row">
-                    <span class="account-label"><i class="far fa-calendar-plus" aria-hidden="true"></i> ចូលរួមពី</span>
+                    <span class="account-label"><i class="far fa-calendar-plus" aria-hidden="true"></i> {{ __('ចូលរួមពី') }}</span>
                     <span class="account-value">{{ $user->created_at ? $user->created_at->format('d/m/Y') : '—' }}</span>
                 </div>
                 <div class="account-row">
-                    <span class="account-label"><i class="fas fa-history" aria-hidden="true"></i> កែប្រែចុងក្រោយ</span>
+                    <span class="account-label"><i class="fas fa-history" aria-hidden="true"></i> {{ __('កែប្រែចុងក្រោយ') }}</span>
                     <span class="account-value">{{ $user->updated_at ? $user->updated_at->diffForHumans() : '—' }}</span>
                 </div>
             </div>
@@ -189,17 +189,17 @@
                 <ul class="nav profile-tabs" role="tablist">
                     <li class="nav-item">
                         <a class="nav-link {{ $tab === 'profile' ? 'active' : '' }}" id="tab-profile-link" data-toggle="tab" href="#tab-profile" role="tab" aria-controls="tab-profile" aria-selected="{{ $tab === 'profile' ? 'true' : 'false' }}">
-                            <i class="fas fa-user-edit" aria-hidden="true"></i> ព័ត៌មានផ្ទាល់ខ្លួន
+                            <i class="fas fa-user-edit" aria-hidden="true"></i> {{ __('ព័ត៌មានផ្ទាល់ខ្លួន') }}
                         </a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link {{ $tab === 'security' ? 'active' : '' }}" id="tab-security-link" data-toggle="tab" href="#tab-security" role="tab" aria-controls="tab-security" aria-selected="{{ $tab === 'security' ? 'true' : 'false' }}">
-                            <i class="fas fa-lock" aria-hidden="true"></i> សុវត្ថិភាព
+                            <i class="fas fa-lock" aria-hidden="true"></i> {{ __('សុវត្ថិភាព') }}
                         </a>
                     </li>
                     <li class="nav-item">
                         <a class="nav-link {{ $tab === 'permissions' ? 'active' : '' }}" id="tab-permissions-link" data-toggle="tab" href="#tab-permissions" role="tab" aria-controls="tab-permissions" aria-selected="{{ $tab === 'permissions' ? 'true' : 'false' }}">
-                            <i class="fas fa-key" aria-hidden="true"></i> សិទ្ធិរបស់ខ្ញុំ <span class="tab-count">{{ count($granted) }}</span>
+                            <i class="fas fa-key" aria-hidden="true"></i> {{ __('សិទ្ធិរបស់ខ្ញុំ') }} <span class="tab-count">{{ count($granted) }}</span>
                         </a>
                     </li>
                 </ul>
@@ -212,13 +212,13 @@
                         @csrf
                         @method('PUT')
                         <div class="card-body">
-                            <h3 class="profile-section-title">ឈ្មោះ (Name)</h3>
+                            <h3 class="profile-section-title">{{ __('ឈ្មោះ (Name)') }}</h3>
                             <div class="row">
                                 @foreach([
-                                    ['first_name', 'នាមខ្លួនខ្មែរ', 'First name (Khmer)', 'ឧ. សុវណ្ណ', true],
-                                    ['last_name', 'នាមត្រកូលខ្មែរ', 'Last name (Khmer)', 'ឧ. សុខ', false],
-                                    ['first_name_latin', 'នាមខ្លួនឡាតាំង', 'First name (Latin)', 'e.g. Sovann', true],
-                                    ['last_name_latin', 'នាមត្រកូលឡាតាំង', 'Last name (Latin)', 'e.g. Sok', false],
+                                    ['first_name', __('នាមខ្លួនខ្មែរ'), 'First name (Khmer)', __('ឧ. សុវណ្ណ'), true],
+                                    ['last_name', __('នាមត្រកូលខ្មែរ'), 'Last name (Khmer)', __('ឧ. សុខ'), false],
+                                    ['first_name_latin', __('នាមខ្លួនឡាតាំង'), 'First name (Latin)', 'e.g. Sovann', true],
+                                    ['last_name_latin', __('នាមត្រកូលឡាតាំង'), 'Last name (Latin)', 'e.g. Sok', false],
                                 ] as [$field, $kh, $en, $placeholder, $required])
                                     <div class="col-md-6 form-group">
                                         <label for="{{ $field }}">{{ $kh }} <small class="text-muted">{{ $en }}</small> @if($required)<span class="text-danger">*</span>@endif</label>
@@ -231,9 +231,9 @@
                             </div>
 
                             <hr class="profile-divider">
-                            <h3 class="profile-section-title">ទំនាក់ទំនង (Contact)</h3>
+                            <h3 class="profile-section-title">{{ __('ទំនាក់ទំនង (Contact)') }}</h3>
                             <div class="form-group">
-                                <label for="email">អ៊ីមែល <small class="text-muted">Email · ប្រើសម្រាប់ចូលប្រព័ន្ធ</small> <span class="text-danger">*</span></label>
+                                <label for="email">{{ __('អ៊ីមែល') }} <small class="text-muted">{{ __('Email · ប្រើសម្រាប់ចូលប្រព័ន្ធ') }}</small> <span class="text-danger">*</span></label>
                                 <input type="email" id="email" name="email" maxlength="255" autocomplete="email" required
                                        class="form-control {{ $pe->has('email') ? 'is-invalid' : '' }}"
                                        value="{{ old('email', $user->email) }}" data-original="{{ $user->email }}">
@@ -245,8 +245,8 @@
                                 <div class="profile-callout">
                                     <i class="fas fa-shield-alt" aria-hidden="true"></i>
                                     <div class="flex-grow-1">
-                                        <label for="profile_current_password" class="mb-1">បញ្ជាក់ដោយលេខសម្ងាត់បច្ចុប្បន្ន <span class="text-danger">*</span></label>
-                                        <p class="profile-note mb-2">ការប្តូរអ៊ីមែលចូលប្រព័ន្ធ តម្រូវឲ្យបញ្ជាក់លេខសម្ងាត់ ហើយអ៊ីមែលថ្មីនឹងត្រូវផ្ទៀងផ្ទាត់ម្តងទៀត។</p>
+                                        <label for="profile_current_password" class="mb-1">{{ __('បញ្ជាក់ដោយលេខសម្ងាត់បច្ចុប្បន្ន') }} <span class="text-danger">*</span></label>
+                                        <p class="profile-note mb-2">{{ __('ការប្តូរអ៊ីមែលចូលប្រព័ន្ធ តម្រូវឲ្យបញ្ជាក់លេខសម្ងាត់ ហើយអ៊ីមែលថ្មីនឹងត្រូវផ្ទៀងផ្ទាត់ម្តងទៀត។') }}</p>
                                         <input type="password" id="profile_current_password" name="current_password" autocomplete="current-password"
                                                class="form-control {{ $pe->has('current_password') ? 'is-invalid' : '' }}">
                                         @if($pe->has('current_password'))<span class="invalid-feedback">{{ $pe->first('current_password') }}</span>@endif
@@ -255,9 +255,9 @@
                             </div>
                         </div>
                         <div class="profile-card-footer">
-                            <span class="dirty-hint d-none"><i class="fas fa-circle" aria-hidden="true"></i> មានការកែប្រែមិនទាន់រក្សាទុក</span>
-                            <button type="reset" class="btn btn-light border"><i class="fas fa-undo mr-1" aria-hidden="true"></i>បោះបង់</button>
-                            <button type="submit" class="btn btn-primary px-4"><i class="fas fa-save mr-1" aria-hidden="true"></i>រក្សាទុក</button>
+                            <span class="dirty-hint d-none"><i class="fas fa-circle" aria-hidden="true"></i> {{ __('មានការកែប្រែមិនទាន់រក្សាទុក') }}</span>
+                            <button type="reset" class="btn btn-light border"><i class="fas fa-undo mr-1" aria-hidden="true"></i>{{ __('បោះបង់') }}</button>
+                            <button type="submit" class="btn btn-primary px-4"><i class="fas fa-save mr-1" aria-hidden="true"></i>{{ __('រក្សាទុក') }}</button>
                         </div>
                     </form>
                 </div>
@@ -268,16 +268,16 @@
                         @csrf
                         @method('PUT')
                         <div class="card-body">
-                            <h3 class="profile-section-title">ផ្លាស់ប្តូរលេខសម្ងាត់ (Change Password)</h3>
+                            <h3 class="profile-section-title">{{ __('ផ្លាស់ប្តូរលេខសម្ងាត់ (Change Password)') }}</h3>
                             <p class="profile-note mb-4">
                                 <i class="fas fa-info-circle mr-1" aria-hidden="true"></i>
-                                យ៉ាងតិច ៨ តួ មានទាំងអក្សរ និងលេខ។ បន្ទាប់ពីប្តូរ ឧបករណ៍ផ្សេងទៀតនឹងត្រូវចាកចេញ។
+                                {{ __('យ៉ាងតិច ៨ តួ មានទាំងអក្សរ និងលេខ។ បន្ទាប់ពីប្តូរ ឧបករណ៍ផ្សេងទៀតនឹងត្រូវចាកចេញ។') }}
                             </p>
 
                             @foreach([
-                                ['current_password', 'លេខសម្ងាត់បច្ចុប្បន្ន', 'Current password', 'current-password'],
-                                ['password', 'លេខសម្ងាត់ថ្មី', 'New password', 'new-password'],
-                                ['password_confirmation', 'បញ្ជាក់លេខសម្ងាត់ថ្មី', 'Confirm new password', 'new-password'],
+                                ['current_password', __('លេខសម្ងាត់បច្ចុប្បន្ន'), 'Current password', 'current-password'],
+                                ['password', __('លេខសម្ងាត់ថ្មី'), 'New password', 'new-password'],
+                                ['password_confirmation', __('បញ្ជាក់លេខសម្ងាត់ថ្មី'), 'Confirm new password', 'new-password'],
                             ] as [$field, $kh, $en, $auto])
                                 <div class="form-group">
                                     <label for="pw_{{ $field }}">{{ $kh }} <small class="text-muted">{{ $en }}</small> <span class="text-danger">*</span></label>
@@ -285,8 +285,8 @@
                                         <input type="password" id="pw_{{ $field }}" name="{{ $field }}" autocomplete="{{ $auto }}" required
                                                class="form-control {{ $pw->has($field) ? 'is-invalid' : '' }}">
                                         <div class="input-group-append">
-                                            <button type="button" class="btn btn-light border js-toggle-password" data-target="#pw_{{ $field }}" aria-pressed="false" title="បង្ហាញ/លាក់">
-                                                <i class="fas fa-eye" aria-hidden="true"></i><span class="sr-only">បង្ហាញ/លាក់លេខសម្ងាត់</span>
+                                            <button type="button" class="btn btn-light border js-toggle-password" data-target="#pw_{{ $field }}" aria-pressed="false" title="{{ __('បង្ហាញ/លាក់') }}">
+                                                <i class="fas fa-eye" aria-hidden="true"></i><span class="sr-only">{{ __('បង្ហាញ/លាក់លេខសម្ងាត់') }}</span>
                                             </button>
                                         </div>
                                     </div>
@@ -295,10 +295,10 @@
                                     @if($field === 'password')
                                         <div class="pw-meter mt-2" aria-hidden="true"><span id="pw-meter-bar"></span></div>
                                         <ul class="pw-rules" id="pw-rules">
-                                            <li data-rule="length"><i class="fas fa-circle" aria-hidden="true"></i> យ៉ាងតិច ៨ តួ</li>
-                                            <li data-rule="letter"><i class="fas fa-circle" aria-hidden="true"></i> មានអក្សរ</li>
-                                            <li data-rule="number"><i class="fas fa-circle" aria-hidden="true"></i> មានលេខ</li>
-                                            <li data-rule="mixed"><i class="fas fa-circle" aria-hidden="true"></i> អក្សរធំ/តូច ឬនិមិត្តសញ្ញា (ល្អបំផុត)</li>
+                                            <li data-rule="length"><i class="fas fa-circle" aria-hidden="true"></i> {{ __('យ៉ាងតិច ៨ តួ') }}</li>
+                                            <li data-rule="letter"><i class="fas fa-circle" aria-hidden="true"></i> {{ __('មានអក្សរ') }}</li>
+                                            <li data-rule="number"><i class="fas fa-circle" aria-hidden="true"></i> {{ __('មានលេខ') }}</li>
+                                            <li data-rule="mixed"><i class="fas fa-circle" aria-hidden="true"></i> {{ __('អក្សរធំ/តូច ឬនិមិត្តសញ្ញា (ល្អបំផុត)') }}</li>
                                         </ul>
                                     @endif
                                     @if($field === 'password_confirmation')
@@ -308,17 +308,17 @@
                             @endforeach
                         </div>
                         <div class="profile-card-footer">
-                            <button type="submit" class="btn btn-primary px-4"><i class="fas fa-key mr-1" aria-hidden="true"></i>ប្តូរលេខសម្ងាត់</button>
+                            <button type="submit" class="btn btn-primary px-4"><i class="fas fa-key mr-1" aria-hidden="true"></i>{{ __('ប្តូរលេខសម្ងាត់') }}</button>
                         </div>
                     </form>
 
                     <div class="card-body border-top">
                         <div class="d-flex align-items-center justify-content-between flex-wrap mb-3" style="gap: 8px;">
                             <div>
-                                <h3 class="profile-section-title mb-1">ឧបករណ៍ដែលបានចូល (Signed-in devices)</h3>
+                                <h3 class="profile-section-title mb-1">{{ __('ឧបករណ៍ដែលបានចូល (Signed-in devices)') }}</h3>
                                 <p class="profile-note mb-0">
-                                    {{ $sessions->count() }} កម្មវិធីរុករក
-                                    @if($appTokens > 0) · {{ $appTokens }} កម្មវិធីទូរស័ព្ទ/Web portal @endif
+                                    {{ $sessions->count() }} {{ __('កម្មវិធីរុករក') }}
+                                    @if($appTokens > 0) · {{ $appTokens }} {{ __('កម្មវិធីទូរស័ព្ទ/Web portal') }} @endif
                                 </p>
                             </div>
                         </div>
@@ -331,17 +331,17 @@
                                         <div class="device-name">
                                             {{ $session->agent['browser'] }} · {{ $session->agent['platform'] }}
                                             @if($session->current)
-                                                <span class="badge badge-success-soft ml-1">ឧបករណ៍នេះ</span>
+                                                <span class="badge badge-success-soft ml-1">{{ __('ឧបករណ៍នេះ') }}</span>
                                             @endif
                                         </div>
                                         <div class="device-meta">
                                             {{ $session->ip ?: '—' }} ·
-                                            {{ $session->current ? 'សកម្មឥឡូវនេះ' : $session->last_active->diffForHumans() }}
+                                            {{ $session->current ? __('សកម្មឥឡូវនេះ') : $session->last_active->diffForHumans() }}
                                         </div>
                                     </div>
                                 </div>
                             @empty
-                                <p class="profile-note mb-0">មិនមានទិន្នន័យឧបករណ៍ទេ។</p>
+                                <p class="profile-note mb-0">{{ __('មិនមានទិន្នន័យឧបករណ៍ទេ។') }}</p>
                             @endforelse
                         </div>
 
@@ -349,13 +349,13 @@
                             <form action="{{ route('profile.sessions.destroy') }}" method="POST" class="logout-others mt-3">
                                 @csrf
                                 @method('DELETE')
-                                <label for="sessions_password" class="mb-1">ចាកចេញពីឧបករណ៍ផ្សេងទៀតទាំងអស់</label>
-                                <p class="profile-note mb-2">បញ្ចូលលេខសម្ងាត់ដើម្បីបញ្ជាក់។ ឧបករណ៍នេះនៅតែចូលដដែល។</p>
+                                <label for="sessions_password" class="mb-1">{{ __('ចាកចេញពីឧបករណ៍ផ្សេងទៀតទាំងអស់') }}</label>
+                                <p class="profile-note mb-2">{{ __('បញ្ចូលលេខសម្ងាត់ដើម្បីបញ្ជាក់។ ឧបករណ៍នេះនៅតែចូលដដែល។') }}</p>
                                 <div class="input-group">
                                     <input type="password" id="sessions_password" name="password" autocomplete="current-password" required
-                                           placeholder="លេខសម្ងាត់" class="form-control {{ $se->has('password') ? 'is-invalid' : '' }}">
+                                           placeholder="{{ __('លេខសម្ងាត់') }}" class="form-control {{ $se->has('password') ? 'is-invalid' : '' }}">
                                     <div class="input-group-append">
-                                        <button type="submit" class="btn btn-outline-danger"><i class="fas fa-sign-out-alt mr-1" aria-hidden="true"></i>ចាកចេញ</button>
+                                        <button type="submit" class="btn btn-outline-danger"><i class="fas fa-sign-out-alt mr-1" aria-hidden="true"></i>{{ __('ចាកចេញ') }}</button>
                                     </div>
                                 </div>
                                 @if($se->has('password'))<div class="invalid-feedback d-block">{{ $se->first('password') }}</div>@endif
@@ -369,7 +369,7 @@
                     <div class="card-body">
                         <p class="profile-note mb-3">
                             <i class="fas fa-info-circle mr-1" aria-hidden="true"></i>
-                            សិទ្ធិទាំងនេះមកពីតួនាទីរបស់អ្នក ({{ $userRoles->pluck('name')->implode(', ') ?: '—' }})។ មានតែ Super Admin ទេដែលអាចផ្លាស់ប្តូរបាន។
+                            {{ __('សិទ្ធិទាំងនេះមកពីតួនាទីរបស់អ្នក') }} ({{ $userRoles->pluck('name')->implode(', ') ?: '—' }}){{ __('។ មានតែ Super Admin ទេដែលអាចផ្លាស់ប្តូរបាន។') }}
                         </p>
                         @forelse($permissionGroups as $group => $slugs)
                             <div class="perm-group">
@@ -382,7 +382,7 @@
                                 </div>
                             </div>
                         @empty
-                            <div class="text-center text-muted py-4">គណនីនេះមិនទាន់មានសិទ្ធិណាមួយទេ។</div>
+                            <div class="text-center text-muted py-4">{{ __('គណនីនេះមិនទាន់មានសិទ្ធិណាមួយទេ។') }}</div>
                         @endforelse
                     </div>
                 </div>
@@ -735,7 +735,7 @@ document.addEventListener('DOMContentLoaded', function () {
         var file = avatarInput.files[0];
         if (!file) { return; }
         if (file.size > 5 * 1024 * 1024) {
-            alert('រូបភាពមិនអាចធំជាង 5MB ទេ។');
+            alert(@js(__('រូបភាពមិនអាចធំជាង 5MB ទេ។')));
             avatarInput.value = '';
             return;
         }
@@ -807,9 +807,9 @@ document.addEventListener('DOMContentLoaded', function () {
         if (!pw2.value) {
             match.textContent = '';
         } else if (pw2.value === v) {
-            match.innerHTML = '<span class="text-success"><i class="fas fa-check-circle mr-1"></i>ត្រូវគ្នា</span>';
+            match.innerHTML = @js(__('<span class="text-success"><i class="fas fa-check-circle mr-1"></i>ត្រូវគ្នា</span>'));
         } else {
-            match.innerHTML = '<span class="text-danger"><i class="fas fa-times-circle mr-1"></i>មិនត្រូវគ្នាទេ</span>';
+            match.innerHTML = @js(__('<span class="text-danger"><i class="fas fa-times-circle mr-1"></i>មិនត្រូវគ្នាទេ</span>'));
         }
     }
 

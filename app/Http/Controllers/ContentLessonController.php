@@ -8,7 +8,9 @@ use App\Models\ContentLesson;
 use App\Models\Course;
 use App\Models\CourseModule;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class ContentLessonController extends Controller
 {
@@ -39,9 +41,9 @@ class ContentLessonController extends Controller
         abort_unless($this->canOpenCourse($request->user(), $module->course_id), 403);
 
         $thumbnailPath = $request->file('thumbnail')?->store('content/thumbnails', 'public');
-        $videoUploadPath = $request->file('video_upload')?->store('content/videos', 'public');
+        $videoUploadPath = $request->file('video_upload')?->store('content/videos', 'local');
         $videoThumbnailPath = $request->file('video_thumbnail')?->store('content/video-thumbnails', 'public');
-        $documentPath = $request->file('document.document_file')?->store('content/documents', 'public');
+        $documentPath = $request->file('document.document_file')?->store('content/documents', 'local');
 
         $attachmentFiles = [];
         foreach ($request->file('attachments', []) as $file) {
@@ -53,7 +55,7 @@ class ContentLessonController extends Controller
                 'name' => $file->getClientOriginalName(),
                 'type' => $file->getClientMimeType(),
                 'size' => $file->getSize(),
-                'path' => $file->store('content/attachments', 'public'),
+                'path' => $file->store('content/attachments', 'local'),
                 'downloadable' => true,
             ];
         }
@@ -75,6 +77,7 @@ class ContentLessonController extends Controller
             'summary' => $validated['summary'] ?? null,
             'body' => $validated['body'],
             'video_url' => $validated['video_url'] ?? null,
+            'external_url' => $validated['content_type'] === 'url' ? $validated['external_url'] : null,
             'file_path' => $documentPath,
             'duration_minutes' => $validated['video_duration'] ?? null,
             'position' => $validated['position'],
@@ -87,7 +90,7 @@ class ContentLessonController extends Controller
             'is_published' => $status === 'published',
         ]);
 
-        $message = 'បានរក្សាទុក «' . $validated['title'] . '» ដោយជោគជ័យ។';
+        $message = __('បានរក្សាទុក «') . $validated['title'] . __('» ដោយជោគជ័យ។');
 
         // Moodle-style buttons: "Save and add another" stays in the same module,
         // "Save and return to course" goes back to the course page.
@@ -129,9 +132,53 @@ class ContentLessonController extends Controller
         return redirect()->back()->with('success', 'Content has been created successfully.');
     }
 
+    /** Add, change or reorder the videos of an existing lesson. */
+    public function videos(Request $request, ContentLesson $lesson)
+    {
+        $this->authorizeVideos($request, $lesson);
+
+        return view('content_lessons.videos', [
+            'lesson' => $lesson,
+            'rows' => $lesson->linkedVideos(),
+            'hasUpload' => $lesson->hasUploadedVideo(),
+        ]);
+    }
+
+    public function updateVideos(Request $request, ContentLesson $lesson)
+    {
+        $this->authorizeVideos($request, $lesson);
+        $request->merge(['videos' => ContentLesson::filledVideoRows($request->input('videos', []))]);
+        $rows = ContentLesson::cleanVideos($request->validate(ContentLesson::VIDEO_RULES)['videos'] ?? []);
+
+        $metadata = $lesson->metadata ?? [];
+        $changes = [];
+        if (! $lesson->hasUploadedVideo()) {
+            if (! $rows && $lesson->content_type === 'video') {
+                throw ValidationException::withMessages(['videos' => __('មេរៀនវីដេអូត្រូវមានវីដេអូយ៉ាងតិចមួយ។')]);
+            }
+            $main = array_shift($rows);
+            $changes = ['video_url' => $main['url'] ?? null, 'duration_minutes' => $main ? $main['minutes'] : $lesson->duration_minutes];
+            data_set($metadata, 'video.title', $main['title'] ?? null);
+            data_set($metadata, 'video.url', $main['url'] ?? null);
+        }
+        $metadata['videos'] = $rows;
+        $lesson->update($changes + ['metadata' => $metadata]);
+
+        return redirect()->route('courses.modules.index', $lesson->course_id)->with('success', __('បានរក្សាទុកវីដេអូដោយជោគជ័យ។'));
+    }
+
+    private function authorizeVideos(Request $request, ContentLesson $lesson): void
+    {
+        Gate::authorize('update', $lesson);
+        abort_unless($this->canOpenCourse($request->user(), (int) $lesson->course_id), 403);
+        // Link and file lessons use video_url for their resource, not for a video.
+        abort_if(in_array($lesson->content_type, ['file', 'url'], true), 404);
+    }
+
     private function metadata(Request $request, array $validated, ?string $thumbnailPath, ?string $videoUploadPath, ?string $videoThumbnailPath, ?string $documentPath, array $attachmentFiles): array
     {
         return [
+            'private_files' => true,
             'thumbnail' => $thumbnailPath,
             'learning' => [
                 'is_required' => $request->boolean('is_required'),
@@ -151,6 +198,7 @@ class ContentLessonController extends Controller
                 'thumbnail_path' => $videoThumbnailPath,
                 'transcript' => $request->input('video_transcript'),
             ],
+            'videos' => ContentLesson::cleanVideos($validated['videos'] ?? []),
             'quiz' => $request->input('quiz', []),
             'assignment' => $request->input('assignment', []),
             'document' => array_merge($request->input('document', []), ['path' => $documentPath]),

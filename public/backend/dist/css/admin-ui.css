@@ -1,12 +1,13 @@
 /* Shared visual layer for the Laravel staff portals (admin and teacher). */
 :root {
-    --ui-ink: #17243a;
-    --ui-muted: #64748b;
-    --ui-line: #e4eaf1;
-    --ui-canvas: #f5f7fa;
+    --ui-ink: #212529;
+    --ui-muted: #58636e;
+    --ui-line: #e3e8ef;
+    --ui-canvas: #f4f6f9;
     --ui-surface: #fff;
-    --ui-radius: 14px;
-    --ui-shadow: 0 1px 2px rgba(15, 23, 42, .035), 0 12px 28px -24px rgba(15, 23, 42, .28);
+    --ui-radius: .25rem;
+    --ui-shadow: 0 0 1px rgba(0, 0, 0, .125), 0 1px 3px rgba(0, 0, 0, .2);
+    --ui-primary: #0b63ce;
 }
 
 body {
@@ -93,7 +94,7 @@ body {
 .form-control,
 .custom-select,
 .select2-container--bootstrap4 .select2-selection {
-    border-radius: 10px;
+    border-radius: .25rem;
 }
 
 .btn {
@@ -109,8 +110,8 @@ body {
 .form-control,
 .custom-select,
 .select2-container--bootstrap4 .select2-selection {
-    min-height: 42px;
-    border-color: #d8e0e9;
+    min-height: 38px;
+    border-color: #ced4da;
     color: var(--ui-ink);
     background-color: #fff;
 }
@@ -118,8 +119,8 @@ body {
 .form-control:focus,
 .custom-select:focus,
 .select2-container--bootstrap4.select2-container--focus .select2-selection {
-    border-color: #79b5d6;
-    box-shadow: 0 0 0 3px rgba(5, 104, 160, .13);
+    border-color: #80bdff;
+    box-shadow: 0 0 0 3px rgba(0, 123, 255, .2);
 }
 
 .table thead th {
@@ -148,7 +149,7 @@ body {
 .dataTables_wrapper .dataTables_filter input,
 .dataTables_wrapper .dataTables_length select,
 .pagination .page-link {
-    border-radius: 9px;
+    border-radius: .25rem;
 }
 
 .pagination .page-link {
@@ -166,7 +167,7 @@ body {
 .modal-content {
     overflow: hidden;
     border: 1px solid var(--ui-line);
-    border-radius: 18px;
+    border-radius: .4rem;
     box-shadow: 0 24px 64px -28px rgba(15, 23, 42, .5);
 }
 
@@ -206,5 +207,352 @@ body {
         transition-duration: .01ms !important;
         animation-duration: .01ms !important;
         animation-iteration-count: 1 !important;
+    }
+}
+
+/* Shared AdminLTE surfaces for staff lists, records and editors. */
+@media screen {
+    .content-wrapper .lms-page {
+        --brand: var(--ui-primary);
+        --brand-soft: #edf5ff;
+        --line: var(--ui-line);
+        --mute: var(--ui-muted);
+    }
+
+    .content-wrapper :is(.lms-head, .content-header) h1 {
+        font-size: clamp(1.25rem, 1rem + .6vw, 1.6rem);
+        line-height: 1.65;
+        color: var(--ui-ink);
+    }
+
+    .content-wrapper :is(.page-icon, .lms-head .icon) {
+        border-radius: var(--ui-radius);
+        color: var(--ui-primary);
+        background: #e1edfc;
+    }
+
+    /* Keep status colors on controls and badges, with one neutral panel frame. */
+    .content-wrapper :is(
+        .card, .lms-card, .tf-card, .cat-side, .course-card, .course-side-card,
+        .studio-card, .section-panel, .profile-card, .quiz-question-card,
+        .course-outline-card, .lms-stat
+    ):not(.card-outline, [class*="bg-"], .builder-hero-card),
+    .modal .modal-content {
+        background: var(--ui-surface);
+        border: 1px solid var(--ui-line);
+        border-radius: var(--ui-radius);
+        box-shadow: var(--ui-shadow);
+    }
+
+    .content-wrapper :is(.card-premium, .form-card-premium, .users-card, .students-card, .teachers-card)::before {
+        content: none;
+    }
+
+    .content-wrapper :is(.lms-card-head, .tf-card-head, .studio-card-header, .dash-card-header,
+        .card:not([class*="bg-"]) > .card-header:not([class*="bg-"])),
+    .modal .modal-header:not([class*="bg-"]) {
+        border-bottom: 1px solid var(--ui-line);
+        border-radius: var(--ui-radius) var(--ui-radius) 0 0;
+        padding: .75rem 1.25rem;
+        background: var(--ui-surface);
+        color: var(--ui-ink);
+    }
+
+    .content-wrapper :is(.card-body, .lms-card-body, .tf-card-body, .studio-card-body, .cat-side),
+    .modal .modal-body {
+        padding: 1.25rem;
+    }
+
+    .content-wrapper :is(.card-title, .lms-card-head h3, .tf-card-head h3),
+    .modal .modal-title {
+        font-family: var(--app-font);
+        font-size: 1.1rem;
+        line-height: 1.4;
+        font-weight: 600;
+    }
+
+    .content-wrapper .tf-step {
+        background: var(--ui-primary);
+        color: white;
+        border-radius: .25rem;
+    }
+
+    .content-wrapper .card-footer, .modal .modal-footer {
+        background: #f7f7f7;
+        border-top: 0;
+        padding: .75rem 1.25rem;
+    }
+
+    .content-wrapper .lms-stat {
+        min-height: 96px;
+        padding: 1rem 4.5rem 1rem 1.25rem;
+        color: var(--ui-ink);
+    }
+    .content-wrapper .lms-stat .label,
+    .content-wrapper .lms-stat .value small { color: var(--ui-muted); }
+    .content-wrapper .lms-stat .value {
+        color: var(--ui-ink);
+        margin-top: .25rem;
+        line-height: 1.45;
+        overflow-wrap: anywhere;
+    }
+    .content-wrapper .lms-stat.hero .ico {
+        background: #e5f2f8;
+        color: #0568a0;
+    }
+
+    .back-save {
+        display: flex;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: .75rem;
+        margin-top: 1.25rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--ui-line);
+    }
+    .content-wrapper .back-save > .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: .55rem;
+        min-height: 44px;
+        min-width: 7.5rem;
+        padding: .45rem 1rem;
+        border-radius: .4rem;
+        font-size: .95rem;
+        line-height: 1.75;
+        font-weight: 500;
+    }
+    .back-save > .btn i { font-size: .9rem; }
+    .content-wrapper .back-save > .btn-outline-secondary {
+        background: #fff;
+        border-color: #c8d1dd;
+        color: #435368;
+    }
+    .content-wrapper .back-save > .btn-outline-secondary:hover {
+        background: #f1f5f9;
+        border-color: #93a5ba;
+        transform: none;
+    }
+    .content-wrapper .back-save > .btn:focus-visible {
+        outline: 2px solid var(--ui-primary);
+        outline-offset: 3px;
+    }
+    @media (max-width: 575.98px) {
+        .back-save > .btn { flex: 1 1 7.5rem; }
+    }
+
+    /* Inputs and actions, including create/edit dialogs. */
+    :is(.content-wrapper, .modal) :is(.form-control, .custom-select, .select2-container--bootstrap4 .select2-selection, .btn-lms, .btn-lms-soft, .btn) {
+        border-radius: .25rem;
+    }
+    :is(.content-wrapper, .modal) .form-group > label:not([class*="text-"]) {
+        color: var(--ui-ink);
+        font-weight: 700;
+        line-height: 1.5;
+        margin-bottom: .5rem;
+    }
+
+    /* Keep both Select2 themes aligned with standard Bootstrap fields. */
+    :is(.content-wrapper, .modal) :is(input, select).form-control:not(.form-control-sm, .form-control-lg, [multiple], [size], [type="file"]),
+    :is(.content-wrapper, .modal) .custom-select:not([multiple], [size], .custom-select-sm, .custom-select-lg) {
+        height: 38px;
+    }
+
+    :is(.select2-container--default, .select2-container--bootstrap4) .select2-selection {
+        min-height: 38px;
+        border: 1px solid #ced4da;
+        border-radius: .25rem;
+    }
+
+    .select2-container .select2-selection--single {
+        height: 38px;
+    }
+
+    .select2-container .select2-selection--single .select2-selection__rendered {
+        padding-left: .75rem;
+        line-height: 36px;
+        color: #495057;
+    }
+
+    .select2-container--default .select2-selection--single .select2-selection__arrow {
+        height: 36px;
+        right: .35rem;
+    }
+
+    .select2-container--default .select2-selection--multiple .select2-search__field {
+        margin-top: 6px;
+        line-height: 24px;
+    }
+
+    .select2-container--default:is(.select2-container--focus, .select2-container--open) .select2-selection {
+        border-color: #80bdff;
+        box-shadow: 0 0 0 .2rem rgba(0, 123, 255, .2);
+    }
+
+    :is(.content-wrapper, .modal) :is(.form-control:disabled, .custom-select:disabled, .select2-container--disabled .select2-selection) {
+        background-color: #e9ecef;
+        cursor: not-allowed;
+    }
+    :is(.content-wrapper, .modal) :is(.form-control, .custom-select):disabled,
+    :is(.content-wrapper, .modal) .form-control[readonly] { background-color: #e9ecef; }
+    :is(.content-wrapper, .modal) .form-control.is-invalid { border-color: #dc3545; }
+    :is(.content-wrapper, .modal) :is(.btn-primary, .btn-lms) {
+        background: var(--ui-primary);
+        border-color: var(--ui-primary);
+        color: #fff;
+        box-shadow: none;
+    }
+    :is(.content-wrapper, .modal) :is(.btn-primary, .btn-lms):hover:not(:disabled) {
+        background: #084fa6;
+        border-color: #084fa6;
+        transform: none;
+    }
+    :is(.content-wrapper, .modal) .btn-lms-soft { border-color: #ced4da; }
+    .content-wrapper .lms-filter { gap: .75rem; padding: 1rem; }
+
+    .content-wrapper :is(.lms-table, .table:not(.table-dark)) thead:not(.thead-dark) th:not([class*="bg-"]) {
+        color: #343a40;
+        background: #f1f3f5;
+        border-bottom: 2px solid #ced4da;
+        line-height: 1.75;
+    }
+    .content-wrapper :is(.lms-table, .table-hover) tbody tr:not([class]):hover { background: #edf5ff; }
+    /* AdminLTE dialogs share the large form layout, except compact confirmations. */
+    .modal-backdrop.show { opacity: .5; }
+    .modal:not(.logout-modal) .modal-dialog:not(.modal-sm, .modal-xl) {
+        max-width: 800px;
+        margin: 1.75rem auto;
+        width: calc(100% - 2rem);
+        min-height: 0;
+        align-items: flex-start;
+    }
+    .modal:not(.logout-modal) .modal-dialog-centered::before { display: none; }
+    .modal:not(.logout-modal) .modal-content {
+        border: 1px solid rgba(0,0,0,.2);
+        border-radius: .25rem;
+        box-shadow: 0 .5rem 1rem rgba(0,0,0,.35);
+    }
+    .modal:not(.logout-modal) .modal-content .modal-header:not([class*="bg-"]) {
+        padding: 1rem;
+        border-bottom: 1px solid #e9ecef;
+        background: #fff;
+    }
+    .modal:not(.logout-modal) .modal-header .modal-title {
+        font: 400 1.35rem/1.6 var(--app-font);
+    }
+    .modal:not(.logout-modal) .modal-content .modal-body { padding: 1rem; }
+    .modal:not(.logout-modal) .modal-content .modal-footer {
+        padding: 1rem;
+        gap: .75rem;
+        background: #fff;
+        border-top: 1px solid #e9ecef;
+    }
+    .modal:not(.logout-modal) .modal-footer > .btn { margin: 0; font-weight: 500; }
+    .modal:not(.logout-modal) .modal-footer > [data-dismiss="modal"]:first-child { margin: 0 auto 0 0; }
+    .content-wrapper .page-header-premium h1 > i {
+        width: 3.25rem;
+        height: 3.25rem;
+        border-radius: .25rem;
+        color: var(--ui-primary);
+        background: #e1edfc;
+    }
+    .content-wrapper .table-premium thead th {
+        font-size: .85rem;
+        text-transform: none;
+        letter-spacing: normal;
+    }
+    .content-wrapper table :is(.action-btn-premium, .btn-icon-action) {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 38px;
+        height: 38px;
+        border-radius: .25rem;
+        background: #fff;
+        border: 1px solid #ced4da;
+        color: #374151;
+    }
+    .content-wrapper table :is(.action-delete-premium, .btn-icon-delete) { color: #dc3545; }
+    .content-wrapper table :is(.action-btn-premium, .btn-icon-action):hover {
+        background: #edf5ff;
+        border-color: currentColor;
+        transform: none;
+    }
+
+    /* Use the semester toolbar's button sizes across staff forms and lists. */
+    :is(.content-wrapper, .modal:not(.logout-modal)) :is(
+        .btn-lms, .btn-premium-primary, .btn-add-user, .btn-add-student, .btn-add-teacher,
+        .btn.btn-primary[href], button.btn-primary[type="submit"], .btn-primary[data-toggle="modal"],
+        .modal-footer .btn-primary
+    ):not(.btn-icon-action, .btn-link) {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: .5rem;
+        min-height: 42px;
+        padding: .45rem 1.1rem;
+        border: 1px solid var(--ui-primary);
+        border-radius: .25rem;
+        background: var(--ui-primary);
+        color: #fff;
+        font-size: .95rem;
+        font-weight: 600;
+        line-height: 1.6;
+        box-shadow: none;
+        text-decoration: none;
+    }
+    :is(.content-wrapper, .modal:not(.logout-modal)) :is(
+        .btn-lms, .btn-premium-primary, .btn-add-user, .btn-add-student, .btn-add-teacher, .btn.btn-primary
+    ):hover:not(:disabled, .disabled) {
+        background: #084fa6;
+        border-color: #084fa6;
+        transform: none;
+    }
+    :is(.content-wrapper, .modal:not(.logout-modal)) :is(
+        .modal-footer [data-dismiss="modal"], .form-actions .btn-secondary, .form-actions .btn-light,
+        .tf-actions .btn-light, .btn.md-cancel, .btn[type="reset"], .btn.btn-outline-secondary,
+        .modal-footer .btn-lms-soft
+    ):not(.close, .btn-danger) {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: .5rem;
+        min-height: 42px;
+        padding: .45rem 1rem;
+        border: 1px solid #ced4da;
+        border-radius: .25rem;
+        background: #fff;
+        color: #374151;
+        font-size: .9rem;
+        font-weight: 600;
+        line-height: 1.6;
+        box-shadow: none;
+        text-decoration: none;
+    }
+    :is(.content-wrapper, .modal:not(.logout-modal)) :is(
+        .modal-footer [data-dismiss="modal"], .form-actions .btn-secondary, .form-actions .btn-light,
+        .tf-actions .btn-light, .btn.md-cancel, .btn[type="reset"], .btn.btn-outline-secondary
+    ):hover:not(.close, .btn-danger) {
+        background: #edf5ff;
+        color: #084fa6;
+        transform: none;
+    }
+    :is(.content-wrapper, .modal) :is(.btn-lms, .btn-lms-soft, .btn):focus-visible {
+        outline: 2px solid var(--ui-primary);
+        outline-offset: 2px;
+    }
+    .content-wrapper .sem-track { height: 6px; margin: .75rem 1rem; }
+    .content-wrapper .sem-track span.current { background: var(--ui-primary); }
+    .content-wrapper .sem-actions .btn-lms-soft { justify-content: center; min-width: 36px; padding: 0 .625rem; }
+
+    @media (max-width: 575.98px) {
+        .content-wrapper :is(.card-body, .lms-card-body, .tf-card-body, .studio-card-body, .cat-side,
+            .card .card-header, .lms-card-head, .tf-card-head, .studio-card-header, .dash-card-header),
+        .modal :is(.modal-body, .modal-header) { padding: .875rem; }
+        .content-wrapper .lms-stats { grid-template-columns: 1fr; gap: .625rem; }
+        .content-wrapper .lms-stat { min-height: 0; padding-block: .625rem; }
+        .content-wrapper .lms-filter > :is(.field, .btn-lms) { width: 100%; min-width: 0; justify-content: center; }
+        .content-wrapper .sem-actions { justify-content: flex-start; }
     }
 }

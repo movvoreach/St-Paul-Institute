@@ -16,7 +16,7 @@ class AcademicYearController extends Controller
 
     public function index(Request $request): View
     {
-        $academicYears = $this->academicYearService->getAll();
+        $academicYears = $this->academicYearService->getAll()->loadCount(AcademicYear::USED_BY);
         return view('academic_years.index', compact('academicYears'));
     }
 

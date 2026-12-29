@@ -44,13 +44,13 @@
         <div class="status">
             <div class="badge" aria-hidden="true">{{ $state === 'valid' ? '✓' : ($state === 'revoked' ? '✕' : '?') }}</div>
             @if ($state === 'valid')
-                <h1>វិញ្ញាបនបត្រត្រឹមត្រូវ · Valid certificate</h1>
+                <h1>{{ __('វិញ្ញាបនបត្រត្រឹមត្រូវ · Valid certificate') }}</h1>
                 <div class="sub">This certificate was issued by {{ $inst['name_en'] }}.</div>
             @elseif ($state === 'revoked')
-                <h1>វិញ្ញាបនបត្របានដកហូត · Revoked</h1>
+                <h1>{{ __('វិញ្ញាបនបត្របានដកហូត · Revoked') }}</h1>
                 <div class="sub">This certificate is no longer valid (revoked {{ $c->revoked_at?->format('d M Y') }}).</div>
             @else
-                <h1>រកមិនឃើញ · Not found</h1>
+                <h1>{{ __('រកមិនឃើញ · Not found') }}</h1>
                 <div class="sub">No certificate matches the code <span class="mono">{{ $code }}</span>. Check the code and try again.</div>
             @endif
         </div>

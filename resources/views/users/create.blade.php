@@ -1,6 +1,6 @@
 @extends('layouts.master')
 
-@section('title', 'បង្កើតអ្នកប្រើប្រាស់ | LMS')
+@section('title', __('បង្កើតអ្នកប្រើប្រាស់ | LMS'))
 
 @push('styles')
 <style>
@@ -103,13 +103,13 @@
     <div class="container-fluid px-0">
         <div class="row mb-2 align-items-center page-header-premium">
             <div class="col-sm-7">
-                <h1 class="mb-1"><i class="fas fa-user-plus"></i> បង្កើតអ្នកប្រើប្រាស់</h1>
+                <h1 class="mb-1"><i class="fas fa-user-plus"></i> {{ __('បង្កើតអ្នកប្រើប្រាស់') }}</h1>
             </div>
             <div class="col-sm-5">
                 <ol class="breadcrumb float-sm-right mb-0">
-                    <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">ផ្ទាំងគ្រប់គ្រង</a></li>
-                    <li class="breadcrumb-item"><a href="{{ route('users.index') }}">អ្នកប្រើប្រាស់</a></li>
-                    <li class="breadcrumb-item active">បង្កើតថ្មី</li>
+                    <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('ផ្ទាំងគ្រប់គ្រង') }}</a></li>
+                    <li class="breadcrumb-item"><a href="{{ route('users.index') }}">{{ __('អ្នកប្រើប្រាស់') }}</a></li>
+                    <li class="breadcrumb-item active">{{ __('បង្កើតថ្មី') }}</li>
                 </ol>
             </div>
         </div>
@@ -118,8 +118,8 @@
 
 <div class="card form-card-premium">
     <div class="card-header-premium">
-        <h2>ព័ត៌មានអ្នកប្រើប្រាស់</h2>
-        <p>បំពេញព័ត៌មានខាងក្រោមដើម្បីបង្កើតគណនីអ្នកប្រើប្រាស់ថ្មី</p>
+        <h2>{{ __('ព័ត៌មានអ្នកប្រើប្រាស់') }}</h2>
+        <p>{{ __('បំពេញព័ត៌មានខាងក្រោមដើម្បីបង្កើតគណនីអ្នកប្រើប្រាស់ថ្មី') }}</p>
     </div>
     <form action="{{ route('users.store') }}" method="POST">
         <div class="card-body">

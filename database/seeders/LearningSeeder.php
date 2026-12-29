@@ -26,12 +26,16 @@ class LearningSeeder extends Seeder
             return;
         }
 
+        // PostgreSQL sequences can advance across rolled-back test transactions.
+        $courseIds = \App\Models\Course::pluck('course_id', 'course_code');
+        $courseKey = static fn (int $number) => $courseIds['CRS-'.(100 + $number)];
+
         // Give the demo student a realistic timetable of 4 courses.
         $demoStudent = Student::where('email', $demo->email)->first();
         if ($demoStudent) {
             foreach ([2, 3, 6, 7] as $courseId) {
                 Enrollment::firstOrCreate(
-                    ['student_id' => $demoStudent->student_id, 'course_id' => $courseId],
+                    ['student_id' => $demoStudent->student_id, 'course_id' => $courseKey($courseId)],
                     ['enrollment_date' => now()->subMonths(2)->toDateString(), 'status' => 'studying', 'note' => 'Demo enrollment'],
                 );
             }
@@ -51,7 +55,7 @@ class LearningSeeder extends Seeder
         $hwModels = [];
         foreach ($homework as [$course, $title, $kh, $text, $dueDays, $points]) {
             $hwModels[] = Homework::updateOrCreate(['title' => $title], [
-                'course_id' => $course, 'created_by' => $teacher->id, 'title_kh' => $kh,
+                'course_id' => $courseKey($course), 'created_by' => $teacher->id, 'title_kh' => $kh,
                 'instructions' => $text, 'due_at' => now('Asia/Phnom_Penh')->addDays($dueDays)->setTime(23, 59)->utc(),
                 'max_points' => $points, 'is_published' => true,
             ]);
@@ -70,7 +74,7 @@ class LearningSeeder extends Seeder
             // Classmates must be enrolled in the course they hand work in for.
             $st = Student::where('email', $s->email)->first();
             foreach ($st ? ($i < 4 ? [2, 3] : [2]) : [] as $cid) {
-                Enrollment::firstOrCreate(['student_id' => $st->student_id, 'course_id' => $cid],
+                Enrollment::firstOrCreate(['student_id' => $st->student_id, 'course_id' => $courseKey($cid)],
                     ['enrollment_date' => now()->subMonths(2)->toDateString(), 'status' => 'studying', 'note' => 'Demo enrollment']);
             }
             $this->submit($hwModels[0], $s, "API done with Sanctum + Resources. Repo: github.com/{$s->id}/library-api", -1, $i % 2 ? 80 + $i * 2 : null, $i % 2 ? 'Nice structure.' : null);
@@ -110,7 +114,7 @@ class LearningSeeder extends Seeder
 
         foreach ($quizzes as [$course, $title, $kh, $minutes, $pass, $dueDays, $questions]) {
             $quiz = Quiz::updateOrCreate(['title' => $title], [
-                'course_id' => $course, 'created_by' => $teacher->id, 'title_kh' => $kh,
+                'course_id' => $courseKey($course), 'created_by' => $teacher->id, 'title_kh' => $kh,
                 'description' => 'Check your understanding. You can retake it to improve your best score.',
                 'time_limit_minutes' => $minutes, 'pass_percent' => $pass,
                 'due_at' => now('Asia/Phnom_Penh')->addDays($dueDays)->setTime(23, 59)->utc(), 'is_published' => true,
@@ -138,6 +142,7 @@ class LearningSeeder extends Seeder
         LessonProgress::where('user_id', $demo->id)->delete();
         $daysAgo = [0, 1, 1, 2, 3, 3, 5, 6, 8, 9];
         foreach ([2 => 7, 3 => 4, 6 => 2, 7 => 5] as $courseId => $count) {
+            $courseId = $courseKey($courseId);
             $lessons = ContentLesson::where('course_id', $courseId)->orderBy('position')->limit($count)->get();
             foreach ($lessons as $i => $lesson) {
                 LessonProgress::create([

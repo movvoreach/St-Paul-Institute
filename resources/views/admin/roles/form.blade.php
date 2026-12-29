@@ -1,24 +1,24 @@
 @extends('layouts.master')
 
-@section('title', ($role->exists ? 'កែប្រែតួនាទី' : 'បង្កើតតួនាទីថ្មី') . ' | LMS')
+@section('title', ($role->exists ? __('កែប្រែតួនាទី') : __('បង្កើតតួនាទីថ្មី')) . ' | LMS')
 
 @section('content')
 <section class="content-header px-0">
     <div class="container-fluid px-0">
         <div class="row mb-2 align-items-center">
             <div class="col-sm-7">
-                <h1 class="mb-1">{{ $role->exists ? 'កែប្រែតួនាទី' : 'បង្កើតតួនាទីថ្មី' }}</h1>
-                <p class="text-muted mb-0">កំណត់ព័ត៌មាន និងចាត់ចែងសិទ្ធិអនុញ្ញាតតាមក្រុមសម្រាប់តួនាទីនេះ។</p>
+                <h1 class="mb-1">{{ $role->exists ? __('កែប្រែតួនាទី') : __('បង្កើតតួនាទីថ្មី') }}</h1>
+                <p class="text-muted mb-0">{{ __('កំណត់ព័ត៌មាន និងចាត់ចែងសិទ្ធិអនុញ្ញាតតាមក្រុមសម្រាប់តួនាទីនេះ។') }}</p>
             </div>
             <div class="col-sm-5 text-sm-right mt-2 mt-sm-0">
                 <ol class="breadcrumb float-sm-right mb-2">
-                    <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">ផ្ទាំងគ្រប់គ្រង</a></li>
-                    <li class="breadcrumb-item"><a href="{{ route('admin.roles.index') }}">តួនាទី</a></li>
-                    <li class="breadcrumb-item active">{{ $role->exists ? 'កែប្រែ' : 'បង្កើតថ្មី' }}</li>
+                    <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('ផ្ទាំងគ្រប់គ្រង') }}</a></li>
+                    <li class="breadcrumb-item"><a href="{{ route('admin.roles.index') }}">{{ __('តួនាទី') }}</a></li>
+                    <li class="breadcrumb-item active">{{ $role->exists ? __('កែប្រែ') : __('បង្កើតថ្មី') }}</li>
                 </ol>
                 <div class="clearfix"></div>
                 <a href="{{ route('admin.roles.index') }}" class="btn btn-outline-secondary">
-                    <i class="fas fa-arrow-left mr-1"></i> ត្រឡប់ក្រោយ
+                    <i class="fas fa-arrow-left mr-1"></i> {{ __('ត្រឡប់ក្រោយ') }}
                 </a>
             </div>
         </div>
@@ -45,30 +45,30 @@
     <div class="card shadow-sm mb-4">
         <div class="card-header bg-white">
             <h3 class="card-title mb-0 font-weight-bold">
-                <i class="fas fa-info-circle mr-2 text-primary"></i>ព័ត៌មានលម្អិតអំពីតួនាទី
+                <i class="fas fa-info-circle mr-2 text-primary"></i>{{ __('ព័ត៌មានលម្អិតអំពីតួនាទី') }}
             </h3>
         </div>
         <div class="card-body">
             <div class="row">
                 <div class="col-md-4 form-group">
-                    <label class="font-weight-bold">ឈ្មោះតួនាទី <span class="text-danger">*</span></label>
-                    <input name="name" id="roleName" class="form-control" placeholder="ឧ. Content Editor" value="{{ old('name', $role->name) }}" required>
+                    <label class="font-weight-bold">{{ __('ឈ្មោះតួនាទី') }} <span class="text-danger">*</span></label>
+                    <input name="name" id="roleName" class="form-control" placeholder="{{ __('ឧ. Content Editor') }}" value="{{ old('name', $role->name) }}" required>
                 </div>
                 <div class="col-md-4 form-group">
-                    <label class="font-weight-bold">ស្លាកសម្គាល់ (Slug)</label>
-                    <input name="slug" id="roleSlug" class="form-control" placeholder="ឧ. content-editor" value="{{ old('slug', $role->slug) }}">
-                    <small class="text-muted">ទុកនៅទំនេរដើម្បីបង្កើតដោយស្វ័យប្រវត្តិតាមឈ្មោះតួនាទី</small>
+                    <label class="font-weight-bold">{{ __('ស្លាកសម្គាល់ (Slug)') }}</label>
+                    <input name="slug" id="roleSlug" class="form-control" placeholder="{{ __('ឧ. content-editor') }}" value="{{ old('slug', $role->slug) }}">
+                    <small class="text-muted">{{ __('ទុកនៅទំនេរដើម្បីបង្កើតដោយស្វ័យប្រវត្តិតាមឈ្មោះតួនាទី') }}</small>
                 </div>
                 <div class="col-md-4 form-group">
-                    <label class="font-weight-bold">ប្រភេទតួនាទី</label>
+                    <label class="font-weight-bold">{{ __('ប្រភេទតួនាទី') }}</label>
                     <select name="is_system" class="form-control">
-                        <option value="0" @selected(! old('is_system', $role->is_system))>ទូទៅ (Custom)</option>
-                        <option value="1" @selected(old('is_system', $role->is_system))>ប្រព័ន្ធ (System)</option>
+                        <option value="0" @selected(! old('is_system', $role->is_system))>{{ __('ទូទៅ (Custom)') }}</option>
+                        <option value="1" @selected(old('is_system', $role->is_system))>{{ __('ប្រព័ន្ធ (System)') }}</option>
                     </select>
                 </div>
                 <div class="col-12 form-group mb-0">
-                    <label class="font-weight-bold">ការពិពណ៌នា</label>
-                    <textarea name="description" class="form-control" rows="3" placeholder="ពិពណ៌នាអំពីមុខងារ ឬការទទួលខុសត្រូវរបស់តួនាទីនេះ...">{{ old('description', $role->description) }}</textarea>
+                    <label class="font-weight-bold">{{ __('ការពិពណ៌នា') }}</label>
+                    <textarea name="description" class="form-control" rows="3" placeholder="{{ __('ពិពណ៌នាអំពីមុខងារ ឬការទទួលខុសត្រូវរបស់តួនាទីនេះ...') }}">{{ old('description', $role->description) }}</textarea>
                 </div>
             </div>
         </div>
@@ -77,14 +77,14 @@
     <div class="card shadow-sm">
         <div class="card-header bg-white d-flex align-items-center">
             <h3 class="card-title mb-0 font-weight-bold">
-                <i class="fas fa-key mr-2 text-primary"></i>ក្រុមសិទ្ធិអនុញ្ញាត (Permissions)
+                <i class="fas fa-key mr-2 text-primary"></i>{{ __('ក្រុមសិទ្ធិអនុញ្ញាត (Permissions)') }}
             </h3>
             <div class="ml-auto">
                 <button type="button" class="btn btn-sm btn-outline-primary mr-1" id="selectAll">
-                    <i class="fas fa-check-square mr-1"></i>ជ្រើសរើសទាំងអស់
+                    <i class="fas fa-check-square mr-1"></i>{{ __('ជ្រើសរើសទាំងអស់') }}
                 </button>
                 <button type="button" class="btn btn-sm btn-outline-secondary" id="clearAll">
-                    <i class="fas fa-square mr-1"></i>ដកការជ្រើសរើសទាំងអស់
+                    <i class="fas fa-square mr-1"></i>{{ __('ដកការជ្រើសរើសទាំងអស់') }}
                 </button>
             </div>
         </div>
@@ -117,10 +117,10 @@
         </div>
         <div class="card-footer bg-white text-right">
             <a href="{{ route('admin.roles.index') }}" class="btn btn-outline-secondary mr-2">
-                <i class="fas fa-times mr-1"></i> បោះបង់
+                <i class="fas fa-times mr-1"></i> {{ __('បោះបង់') }}
             </a>
             <button type="submit" class="btn btn-primary">
-                <i class="fas fa-save mr-1"></i> រក្សាទុកតួនាទី
+                <i class="fas fa-save mr-1"></i> {{ __('រក្សាទុកតួនាទី') }}
             </button>
         </div>
     </div>

@@ -178,20 +178,6 @@ class MediaAssetApiController extends Controller
     }
 
     /**
-     * Like/heart a media asset.
-     */
-    public function like(int $id): JsonResponse
-    {
-        $asset = MediaAsset::findOrFail($id);
-        $asset->increment('likes_count');
-
-        return response()->json([
-            'status' => 'success',
-            'likes_count' => $asset->fresh()->likes_count,
-        ]);
-    }
-
-    /**
      * Remove a media asset. Admins can delete anything; teachers only their own uploads.
      */
     public function destroy(Request $request, int $id): JsonResponse

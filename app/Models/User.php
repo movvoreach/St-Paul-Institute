@@ -93,6 +93,7 @@ class User extends Authenticatable
      * @var list<string>
      */
     protected $hidden = [
+        'student_profile',
         'password',
         'remember_token',
     ];
@@ -107,6 +108,7 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'student_profile' => 'array',
             'must_change_password' => 'boolean',
             'archived_at' => 'datetime',
         ];
@@ -128,8 +130,8 @@ class User extends Authenticatable
     public function inactiveAccountMessage(): string
     {
         return $this->account_status === self::ACCOUNT_PENDING
-            ? 'គណនីរបស់អ្នកកំពុងរង់ចាំការអនុម័តពីអ្នកគ្រប់គ្រង។ (Your account is waiting for administrator approval.)'
-            : 'គណនីនេះត្រូវបានបិទ។ សូមទាក់ទងការិយាល័យសិក្សា។ (This account has been deactivated. Please contact the academic office.)';
+            ? __('គណនីរបស់អ្នកកំពុងរង់ចាំការអនុម័តពីអ្នកគ្រប់គ្រង។ (Your account is waiting for administrator approval.)')
+            : __('គណនីនេះត្រូវបានបិទ។ សូមទាក់ទងការិយាល័យសិក្សា។ (This account has been deactivated. Please contact the academic office.)');
     }
 
     /** Stops every way back in: API tokens and saved web sessions. */

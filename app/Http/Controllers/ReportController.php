@@ -57,12 +57,12 @@ class ReportController extends Controller
         [$f, $scope, $personal] = $this->context($request, $type);
         $report = $this->reports->build($type, $f, $scope, $personal);
         if (! empty($report['needs'])) {
-            return back()->withErrors(['course_id' => 'សូមជ្រើសរើសវគ្គសិក្សាមុននឹងទាញយក។ (Choose a course first.)']);
+            return back()->withErrors(['course_id' => __('សូមជ្រើសរើសវគ្គសិក្សាមុននឹងទាញយក។ (Choose a course first.)')]);
         }
 
         $total = $report['summary']['total'] ?? 0;
         if ($total > self::MAX_EXPORT_ROWS) {
-            return back()->withErrors(['format' => 'ទិន្នន័យច្រើនពេក ('.number_format($total).' ជួរ) — សូមបង្រួមតម្រង។ (Too many rows; narrow the filters.)']);
+            return back()->withErrors(['format' => __('ទិន្នន័យច្រើនពេក (').number_format($total).__(' ជួរ) — សូមបង្រួមតម្រង។ (Too many rows; narrow the filters.)')]);
         }
 
         $meta = ReportService::TYPES[$type];

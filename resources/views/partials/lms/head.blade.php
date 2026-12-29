@@ -9,7 +9,7 @@
         </div>
     </div>
     <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">ផ្ទាំងគ្រប់គ្រង</a></li>
+        <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('ផ្ទាំងគ្រប់គ្រង') }}</a></li>
         @foreach (($crumbs ?? [$title => null]) as $label => $url)
             @if ($url)
                 <li class="breadcrumb-item"><a href="{{ $url }}">{{ $label }}</a></li>

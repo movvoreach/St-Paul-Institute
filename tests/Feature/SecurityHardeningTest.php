@@ -121,6 +121,10 @@ class SecurityHardeningTest extends TestCase
     {
         $course = Course::where('visibility', 'public')->whereHas('lessons', fn ($q) => $q->where('visibility', 'visible'))->firstOrFail();
 
+        $this->getJson("/api/courses/{$course->course_id}/lessons")->assertUnauthorized();
+        $viewer = User::factory()->create();
+        $viewer->roles()->sync([Role::where('slug', 'student')->value('id')]);
+        Sanctum::actingAs($viewer);
         $response = $this->getJson("/api/courses/{$course->course_id}/lessons")->assertOk();
         $first = $response->json('data.0');
         $this->assertNotEmpty($first['title']);
@@ -128,7 +132,7 @@ class SecurityHardeningTest extends TestCase
         $this->assertNull($first['video_url']);
         $this->assertTrue($first['isLocked']);
 
-        // Private courses are not even listed for guests.
+        // A signed-in nonmember cannot see the private outline.
         $course->update(['visibility' => 'private']);
         $this->getJson("/api/courses/{$course->course_id}/lessons")->assertNotFound();
     }

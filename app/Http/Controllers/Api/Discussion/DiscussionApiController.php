@@ -51,6 +51,7 @@ class DiscussionApiController extends Controller
         Gate::authorize('viewAny', DiscussionPost::class);
         $filters = $request->validate([
             'course_id' => ['nullable', 'integer'],
+            'content_lesson_id' => ['nullable','integer','min:1'],
             'q' => ['nullable', 'string', 'max:100'],
             'type' => ['nullable', Rule::in(DiscussionPost::TYPES)],
             'state' => ['nullable', Rule::in(['all', 'unanswered', 'solved', 'open', 'mine'])],
@@ -65,6 +66,7 @@ class DiscussionApiController extends Controller
         $posts = DiscussionPost::query()
             ->with(['course:course_id,course_code,course_name', 'lesson:content_lesson_id,title', 'author.roles'])
             ->withCount(['comments as replies_count' => fn ($q) => $q->where('status', 'published')])
+            ->when($filters['content_lesson_id'] ?? null, fn ($q, $id) => $q->where('content_lesson_id', $id))
             ->when($courseId, fn ($q) => $q->where('course_id', $courseId))
             ->when(! $courseId && $ids !== null, fn ($q) => $q->whereIn('course_id', $ids))
             // Hidden threads: only their author and moderators.
@@ -92,6 +94,10 @@ class DiscussionApiController extends Controller
     {
         $course = Course::findOrFail($request->integer('course_id'));
         Gate::authorize('create', [DiscussionPost::class, $course]);
+        if ($request->filled('content_lesson_id')) {
+            $lesson = $course->lessons()->findOrFail($request->integer('content_lesson_id'));
+            abort_unless($request->user()->isStaff() || ($lesson->visibility === 'visible' && !$lesson->locked()), 403);
+        }
         $post = $this->forum->createPost($request->user(), $course, $request->validated());
 
         return response()->json(['message' => 'Posted.', 'data' => $this->detail($post, $request)], 201);
@@ -160,6 +166,24 @@ class DiscussionApiController extends Controller
         return response()->json(['message' => 'Saved.', 'data' => $this->detail($discussion, $request)]);
     }
 
+    public function like(Request $request, DiscussionPost $discussion, ?DiscussionComment $comment = null): JsonResponse
+    {
+        Gate::authorize('reply', $discussion);
+        abort_if($discussion->status !== 'published', 403);
+        if ($comment) {
+            abort_unless($comment->discussion_post_id === $discussion->getKey() && $comment->status === 'published', 404);
+        }
+        $key = ['user_id' => $request->user()->id,
+            ($comment ? 'discussion_comment_id' : 'discussion_post_id') => ($comment ?? $discussion)->getKey()];
+        $table = \Illuminate\Support\Facades\DB::table('discussion_reactions');
+        if ($request->isMethod('put')) {
+            $table->insertOrIgnore($key + ['type'=>'like', 'created_at'=>now(), 'updated_at'=>now()]);
+        } else {
+            $table->where($key)->where('type','like')->delete();
+        }
+        return response()->json(['data' => $this->detail($discussion, $request)]);
+    }
+
     public function moderate(Request $request, DiscussionPost $discussion): JsonResponse
     {
         Gate::authorize('moderate', $discussion);
@@ -186,8 +210,8 @@ class DiscussionApiController extends Controller
     private function reported($report): JsonResponse
     {
         return $report
-            ? response()->json(['message' => 'សូមអរគុណ។ គ្រូ ឬអ្នកគ្រប់គ្រងនឹងពិនិត្យមើល។ (Thank you — a teacher or administrator will review it.)'], 201)
-            : response()->json(['message' => 'អ្នកបានរាយការណ៍រួចហើយ។ (You already reported this.)'], 200);
+            ? response()->json(['message' => __('សូមអរគុណ។ គ្រូ ឬអ្នកគ្រប់គ្រងនឹងពិនិត្យមើល។ (Thank you — a teacher or administrator will review it.)')], 201)
+            : response()->json(['message' => __('អ្នកបានរាយការណ៍រួចហើយ។ (You already reported this.)')], 200);
     }
 
     private function detail(DiscussionPost $post, Request $request): array

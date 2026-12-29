@@ -90,7 +90,7 @@ class CourseController extends Controller
             $course->teachers()->attach($request->teacher_id);
         }
 
-        return back()->with('success', 'បានចាត់តាំងគ្រូដោយជោគជ័យ។');
+        return back()->with('success', __('បានចាត់តាំងគ្រូដោយជោគជ័យ។'));
     }
 
     public function create(): View
@@ -115,8 +115,8 @@ class CourseController extends Controller
         return redirect()
             ->route('courses.index')
             ->with('success', $course->visibility === 'private' && ! $request->user()->hasPermission('courses.publish')
-                ? 'បានបង្កើតវគ្គសិក្សា។ វគ្គសិក្សានេះកំពុងរង់ចាំការអនុម័ត (Waiting for admin approval).'
-                : 'បានបង្កើតវគ្គសិក្សាដោយជោគជ័យ។');
+                ? __('បានបង្កើតវគ្គសិក្សា។ វគ្គសិក្សានេះកំពុងរង់ចាំការអនុម័ត (Waiting for admin approval).')
+                : __('បានបង្កើតវគ្គសិក្សាដោយជោគជ័យ។'));
     }
 
     /** Teacher sends a draft / rejected course to the reviewers. */
@@ -124,11 +124,11 @@ class CourseController extends Controller
     {
         abort_unless($this->canOpenCourse($request->user(), $course->course_id), 403);
         if (! $course->canBeSubmitted()) {
-            return back()->withErrors(['course' => 'មានតែវគ្គព្រាង ឬវគ្គដែលត្រូវបានបដិសេធប៉ុណ្ណោះដែលអាចស្នើបាន។']);
+            return back()->withErrors(['course' => __('មានតែវគ្គព្រាង ឬវគ្គដែលត្រូវបានបដិសេធប៉ុណ្ណោះដែលអាចស្នើបាន។')]);
         }
         $this->courseService->submitForReview($course, $request->user());
 
-        return back()->with('success', 'បានផ្ញើ '.$course->course_code.' ទៅអ្នកគ្រប់គ្រងដើម្បីអនុម័ត (Submitted for review).');
+        return back()->with('success', __('បានផ្ញើ ').$course->course_code.__(' ទៅអ្នកគ្រប់គ្រងដើម្បីអនុម័ត (Submitted for review).'));
     }
 
     /** Reviewer approves: students can see it with the chosen visibility. */
@@ -140,12 +140,12 @@ class CourseController extends Controller
             'review_note' => ['nullable', 'string', 'max:1000'],
         ]);
         if ($course->isArchived()) {
-            return back()->withErrors(['course' => 'វគ្គសិក្សានេះនៅក្នុងបណ្ណសារ។ សូមស្ដារវិញជាមុនសិន។']);
+            return back()->withErrors(['course' => __('វគ្គសិក្សានេះនៅក្នុងបណ្ណសារ។ សូមស្ដារវិញជាមុនសិន។')]);
         }
         $visibility = $data['visibility'] ?? ($course->visibility === 'private' ? 'public' : $course->visibility);
         $this->courseService->approve($course, $request->user(), $visibility, $data['review_note'] ?? null);
 
-        return back()->with('success', 'បានអនុម័ត '.$course->course_code.' (Course approved).');
+        return back()->with('success', __('បានអនុម័ត ').$course->course_code.' (Course approved).');
     }
 
     /** Reviewer sends the course back to its teacher with a reason. */
@@ -153,14 +153,14 @@ class CourseController extends Controller
     {
         abort_unless($this->canOpenCourse($request->user(), $course->course_id), 403);
         $data = $request->validate(['review_note' => ['required', 'string', 'min:5', 'max:1000']], [
-            'review_note.required' => 'សូមសរសេរមូលហេតុ ដើម្បីឱ្យគ្រូដឹងថាត្រូវកែអ្វី។ (A reason is required.)',
+            'review_note.required' => __('សូមសរសេរមូលហេតុ ដើម្បីឱ្យគ្រូដឹងថាត្រូវកែអ្វី។ (A reason is required.)'),
         ]);
         if ($course->isApproved() && $this->courseService->historyCounts($course)) {
-            return back()->withErrors(['course' => 'វគ្គសិក្សានេះមាននិស្សិតកំពុងសិក្សា — មិនអាចបដិសេធបានទេ។ ប្រើ "បណ្ណសារ" ឬកែភាពមើលឃើញជំនួសវិញ។']);
+            return back()->withErrors(['course' => __('វគ្គសិក្សានេះមាននិស្សិតកំពុងសិក្សា — មិនអាចបដិសេធបានទេ។ ប្រើ "បណ្ណសារ" ឬកែភាពមើលឃើញជំនួសវិញ។')]);
         }
         $this->courseService->reject($course, $request->user(), $data['review_note']);
 
-        return back()->with('success', 'បានបដិសេធ '.$course->course_code.' ហើយបានជូនដំណឹងគ្រូ (Changes requested).');
+        return back()->with('success', __('បានបដិសេធ ').$course->course_code.__(' ហើយបានជូនដំណឹងគ្រូ (Changes requested).'));
     }
 
     public function edit(Request $request, Course $course): View
@@ -181,7 +181,7 @@ class CourseController extends Controller
 
         return redirect()
             ->route('courses.index')
-            ->with('success', 'បានកែប្រែវគ្គសិក្សាដោយជោគជ័យ។');
+            ->with('success', __('បានកែប្រែវគ្គសិក្សាដោយជោគជ័យ។'));
     }
 
     public function destroy(Request $request, Course $course): RedirectResponse
@@ -193,7 +193,7 @@ class CourseController extends Controller
             $list = collect($history)->map(fn ($n, $label) => "{$n} {$label}")->implode(', ');
 
             return back()->withErrors([
-                'course' => "មិនអាចលុបវគ្គសិក្សា {$course->course_code} បានទេ ព្រោះមានប្រវត្តិសិក្សា ({$list})។ សូមប្រើ \"រក្សាទុកក្នុងបណ្ណសារ\" ជំនួសវិញ។ (This course has academic history; archive it instead.)",
+                'course' => __('មិនអាចលុបវគ្គសិក្សា :course_code បានទេ ព្រោះមានប្រវត្តិសិក្សា (:list)។ សូមប្រើ "រក្សាទុកក្នុងបណ្ណសារ" ជំនួសវិញ។ (This course has academic history; archive it instead.)', ['course_code' => $course->course_code, 'list' => $list]),
             ]);
         }
 
@@ -202,7 +202,7 @@ class CourseController extends Controller
 
         return redirect()
             ->route('courses.index')
-            ->with('success', 'បានលុបវគ្គសិក្សាដោយជោគជ័យ។');
+            ->with('success', __('បានលុបវគ្គសិក្សាដោយជោគជ័យ។'));
     }
 
     /** Archive: hidden from the catalogue and closed for enrolment; all history kept. */
@@ -211,7 +211,7 @@ class CourseController extends Controller
         abort_unless($this->canOpenCourse($request->user(), $course->course_id), 403);
         $this->courseService->archive($course, $request->user());
 
-        return back()->with('success', "បានរក្សាទុកវគ្គសិក្សា {$course->course_code} ក្នុងបណ្ណសារ។ ប្រវត្តិសិក្សាទាំងអស់នៅដដែល។");
+        return back()->with('success', __('បានរក្សាទុកវគ្គសិក្សា :course_code ក្នុងបណ្ណសារ។ ប្រវត្តិសិក្សាទាំងអស់នៅដដែល។', ['course_code' => $course->course_code]));
     }
 
     public function restore(Request $request, Course $course): RedirectResponse
@@ -219,6 +219,6 @@ class CourseController extends Controller
         abort_unless($this->canOpenCourse($request->user(), $course->course_id), 403);
         $this->courseService->restore($course, $request->user());
 
-        return back()->with('success', "បានស្ដារវគ្គសិក្សា {$course->course_code} វិញ។");
+        return back()->with('success', __('បានស្ដារវគ្គសិក្សា :course_code វិញ។', ['course_code' => $course->course_code]));
     }
 }

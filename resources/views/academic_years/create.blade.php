@@ -1,6 +1,6 @@
 @extends('layouts.master')
 
-@section('title', 'បង្កើតឆ្នាំសិក្សា | LMS')
+@section('title', __('បង្កើតឆ្នាំសិក្សា | LMS'))
 
 @push('styles')
 <style>
@@ -100,13 +100,13 @@
     <div class="container-fluid px-0">
         <div class="row mb-2 align-items-center page-header-premium">
             <div class="col-sm-7">
-                <h1 class="mb-1"><i class="fas fa-calendar-plus"></i> បង្កើតឆ្នាំសិក្សា</h1>
+                <h1 class="mb-1"><i class="fas fa-calendar-plus"></i> {{ __('បង្កើតឆ្នាំសិក្សា') }}</h1>
             </div>
             <div class="col-sm-5">
                 <ol class="breadcrumb float-sm-right mb-0">
-                    <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">ផ្ទាំងគ្រប់គ្រង</a></li>
-                    <li class="breadcrumb-item"><a href="{{ route('academic-years.index') }}">ឆ្នាំសិក្សា</a></li>
-                    <li class="breadcrumb-item active">បង្កើតថ្មី</li>
+                    <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('ផ្ទាំងគ្រប់គ្រង') }}</a></li>
+                    <li class="breadcrumb-item"><a href="{{ route('academic-years.index') }}">{{ __('ឆ្នាំសិក្សា') }}</a></li>
+                    <li class="breadcrumb-item active">{{ __('បង្កើតថ្មី') }}</li>
                 </ol>
             </div>
         </div>
@@ -115,8 +115,8 @@
 
 <div class="card form-card-premium">
     <div class="card-header-premium">
-        <h2>ព័ត៌មានឆ្នាំសិក្សា</h2>
-        <p>បំពេញព័ត៌មានខាងក្រោមដើម្បីបង្កើតឆ្នាំសិក្សាថ្មី</p>
+        <h2>{{ __('ព័ត៌មានឆ្នាំសិក្សា') }}</h2>
+        <p>{{ __('បំពេញព័ត៌មានខាងក្រោមដើម្បីបង្កើតឆ្នាំសិក្សាថ្មី') }}</p>
     </div>
     <form action="{{ route('academic-years.store') }}" method="POST">
         <div class="card-body">

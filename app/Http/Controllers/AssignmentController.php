@@ -60,7 +60,7 @@ class AssignmentController extends Controller
             'instructions' => ['nullable', 'string', 'max:10000'],
             'due_at' => ['nullable', 'date', 'after:now'],
             'max_points' => ['required', 'integer', 'min:1', 'max:1000'],
-            'attachment' => ['nullable', 'file', 'max:51200'],
+            'attachment' => ['nullable', 'file', 'mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,txt,png,jpg,jpeg,zip', 'max:51200'],
         ]);
         abort_unless($this->canManageCourse($request->user(), (int) $data['course_id']), 403, 'This is not one of your classes.');
 
@@ -72,7 +72,7 @@ class AssignmentController extends Controller
         $homework = Homework::create($row);
 
         return redirect()->route('assignments.index', ['course_id' => $homework->course_id])
-            ->with('success', "បានបង្កើតកិច្ចការ «{$homework->title}» ✓");
+            ->with('success', __('បានបង្កើតកិច្ចការ «:title» ✓', ['title' => $homework->title]));
     }
 
     public function destroy(Request $request, Homework $homework)
@@ -80,10 +80,11 @@ class AssignmentController extends Controller
         $user = $request->user();
         abort_unless($this->isAdmin($user) || $homework->created_by === $user->id, 403, 'Only the author or an admin can delete this homework.');
 
+        abort_if($homework->submissions()->exists(), 409, 'Assignment has submissions.');
         Storage::delete($homework->submissions()->pluck('file_path')->push($homework->attachment_path)->filter()->all());
         $title = $homework->title;
         $homework->delete();
 
-        return back()->with('success', "បានលុបកិច្ចការ «{$title}»។");
+        return back()->with('success', __('បានលុបកិច្ចការ «:title»។', ['title' => $title]));
     }
 }

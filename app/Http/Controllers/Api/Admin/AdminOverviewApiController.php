@@ -67,7 +67,6 @@ class AdminOverviewApiController extends Controller
                     'teachers' => DB::table('teachers')->count(),
                     'courses' => DB::table('courses')->count(),
                     'enrollments' => DB::table('enrollments')->count(),
-                    'class_rooms' => DB::table('class_rooms')->count(),
                     'lessons' => DB::table('content_lessons')->whereNull('deleted_at')->count(),
                     'departments' => DB::table('departments')->count(),
                 ],

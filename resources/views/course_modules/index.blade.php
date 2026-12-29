@@ -1,194 +1,110 @@
 @extends('layouts.master')
 
-@section('title', 'ម៉ូឌុល និងមេរៀន | LMS')
+@section('title', __('ម៉ូឌុល និងមេរៀន | LMS'))
 
 @push('styles')
+<link rel="stylesheet" href="{{ asset('backend/dist/css/admin-pages.css') }}?v={{ filemtime(public_path('backend/dist/css/admin-pages.css')) }}">
 <style>
-    .course-outline-header {
-        padding-bottom: 1rem;
-    }
-
-    .course-outline-header h1 {
-        font-size: 1.55rem;
-        line-height: 1.6;
-    }
-
-    .course-outline-card {
-        overflow: hidden;
-        border: 1px solid #dee2e6;
-        border-radius: 8px;
-        box-shadow: 0 0.25rem 1rem rgba(0, 0, 0, 0.06) !important;
-    }
-
-    .course-outline-toolbar {
-        gap: 1rem;
-        padding: 1rem 1.25rem;
-        background: #fff;
-        border-bottom: 1px solid #dee2e6;
-    }
-
-    .course-outline-module {
-        overflow: hidden;
-        border: 1px solid #dee2e6;
-        border-radius: 6px;
-    }
-
-    .course-outline-module-header {
-        gap: 1rem;
-        padding: 0.75rem 1rem;
-    }
-
-    .course-outline-module-header h5 {
-        flex: 1;
-        min-width: 0;
-        margin: 0;
-    }
-
-    .course-outline-module-header .btn-link {
-        padding: 0.35rem 0;
-        line-height: 1.6;
-        text-align: left;
-        white-space: normal;
-    }
-
-    .course-outline-module-header > div {
-        flex-shrink: 0;
-    }
-
-    .course-outline-lesson {
-        gap: 0.75rem;
-        padding: 0.9rem 1.1rem;
-    }
-
-    .course-outline-lesson > div:first-child {
-        flex: 0 0 1.5rem;
-        text-align: center;
-    }
-
-    .course-outline-lesson strong {
-        line-height: 1.6;
-    }
-
-    @media (max-width: 575.98px) {
-        .course-outline-toolbar {
-            align-items: flex-start !important;
-        }
-
-        .course-outline-toolbar .btn {
-            width: 100%;
-            margin-left: 0 !important;
-        }
-
-        .course-outline-module-header {
-            align-items: flex-start !important;
-            flex-wrap: wrap;
-        }
-
-        .course-outline-module-header h5,
-        .course-outline-module-header > div,
-        .course-outline-module-header > div .btn {
-            width: 100%;
-        }
-
-        .course-outline-lesson {
-            align-items: flex-start !important;
-        }
-
-        .course-outline-lesson > div:last-child {
-            margin-left: auto;
-        }
-    }
+    .module-list .module + .module { border-top: 1px solid var(--line); }
+    .module-list .module-head { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; padding: .85rem 1.25rem; background: #f8fafc; }
+    .module-list .module-toggle { display: flex; flex: 1 1 16rem; align-items: center; gap: .75rem; min-width: 0; padding: .25rem 0; border: 0; background: none; color: #111827; font-weight: 600; line-height: 1.6; text-align: left; }
+    .module-list .module-toggle .fa-chevron-right { flex-shrink: 0; color: #64748b; font-size: .8rem; transition: transform .15s ease; }
+    .module-list .module-toggle[aria-expanded="true"] .fa-chevron-right { transform: rotate(90deg); }
+    .module-list .module-toggle .title { min-width: 0; overflow-wrap: anywhere; }
+    .module-list .lesson { display: flex; align-items: center; gap: .9rem; padding: .85rem 1.25rem; border-top: 1px solid #eef2f6; }
+    .module-list .lesson:hover { background: #f8fafc; }
+    .module-list .lesson-ico { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; width: 38px; height: 38px; border-radius: .5rem; background: #e8f0fe; color: #0b63ce; }
+    .module-list .lesson-text { flex: 1; min-width: 0; line-height: 1.6; overflow-wrap: anywhere; }
+    .module-list .lesson-text p { margin: 0; color: #64748b; font-size: .85rem; }
+    .module-list .lesson-type { flex-shrink: 0; padding: .2rem .65rem; border-radius: 1rem; background: #edf1f5; color: #526173; font-size: .85rem; font-weight: 600; }
+    .module-list .module-none { padding: 1rem 1.25rem; border-top: 1px solid #eef2f6; color: #64748b; }
 </style>
 @endpush
 
 @section('content')
-<section class="content-header px-0 course-outline-header">
-    <div class="container-fluid px-0">
-        <div class="row mb-2 align-items-center">
-            <div class="col-sm-7">
-                <h1 class="mb-1">ម៉ូឌុល និងមេរៀន</h1>
-                <p class="text-muted mb-0">វគ្គសិក្សា៖ <strong>{{ $course->course_name }}</strong></p>
-            </div>
-            <div class="col-sm-5">
-                <ol class="breadcrumb float-sm-right mb-0">
-                    <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">ផ្ទាំងគ្រប់គ្រង</a></li>
-                    <li class="breadcrumb-item"><a href="{{ route('courses.index') }}">វគ្គសិក្សា</a></li>
-                    <li class="breadcrumb-item active">ម៉ូឌុល</li>
-                </ol>
-            </div>
+@php
+    $types = [
+        'lesson' => [__('មេរៀន'), 'fa-book-open'],
+        'video' => [__('វីដេអូ'), 'fa-video'],
+        'file' => [__('ឯកសារ'), 'fa-file-pdf'],
+        'document' => [__('ឯកសារ'), 'fa-file-pdf'],
+        'assignment' => [__('កិច្ចការ'), 'fa-tasks'],
+        'quiz' => [__('កម្រងសំណួរ'), 'fa-question-circle'],
+    ];
+@endphp
+<div class="lms-page module-list">
+    @include('partials.lms.head', [
+        'icon' => 'fa-layer-group',
+        'title' => __('ម៉ូឌុល និងមេរៀន'),
+        'subtitle' => $course->course_code.' · '.$course->course_name,
+        'crumbs' => [__('វគ្គសិក្សា') => route('courses.index'), __('ម៉ូឌុល') => null],
+    ])
+    <div class="lms-stats">
+        <div class="lms-stat info">
+            <span class="ico"><i class="fas fa-layer-group" aria-hidden="true"></i></span>
+            <div class="label">{{ __('ម៉ូឌុលទាំងអស់') }}</div><div class="value">{{ $modules->count() }}</div>
+        </div>
+        <div class="lms-stat ok">
+            <span class="ico"><i class="fas fa-play-circle" aria-hidden="true"></i></span>
+            <div class="label">{{ __('មេរៀនទាំងអស់') }}</div><div class="value">{{ $modules->sum(fn ($m) => $m->lessons->count()) }}</div>
+        </div>
+        <div class="lms-stat warn">
+            <span class="ico"><i class="fas fa-exclamation-circle" aria-hidden="true"></i></span>
+            <div class="label">{{ __('ម៉ូឌុលគ្មានមេរៀន') }}</div><div class="value">{{ $modules->filter(fn ($m) => $m->lessons->isEmpty())->count() }}</div>
         </div>
     </div>
-</section>
-
-@if (session('success'))
-    <div class="alert alert-success alert-dismissible fade show" role="alert">
-        {{ session('success') }}
-        <button type="button" class="close" data-dismiss="alert" aria-label="Close"><span aria-hidden="true">&times;</span></button>
-    </div>
-@endif
-
-<div class="card shadow-sm mb-4 course-outline-card">
-    <div class="card-header d-flex align-items-center course-outline-toolbar">
-        <h3 class="card-title mb-0">បញ្ជីម៉ូឌុល</h3>
-        <button class="btn btn-primary btn-sm ml-auto" data-toggle="modal" data-target="#createModuleModal">
-            <i class="fas fa-plus mr-1"></i> បង្កើតម៉ូឌុលថ្មី
-        </button>
-    </div>
-    <div class="card-body">
-        @if($modules->isEmpty())
-            <div class="alert alert-info mb-0">មិនទាន់មានម៉ូឌុលនៅឡើយទេ។ សូមបង្កើតម៉ូឌុលថ្មីដើម្បីបន្ថែមមេរៀន។</div>
+    <div class="lms-card">
+        <div class="lms-card-head">
+            <h3><i class="fas fa-layer-group text-primary" aria-hidden="true"></i> {{ __('បញ្ជីម៉ូឌុល') }}</h3>
+            @perm('chapters.create')
+                <button type="button" class="btn-lms" data-toggle="modal" data-target="#createModuleModal">
+                    <i class="fas fa-plus" aria-hidden="true"></i> {{ __('បង្កើតម៉ូឌុល') }}
+                </button>
+            @endperm
+        </div>
+        @if ($modules->isEmpty())
+            <div class="lms-empty"><i class="fas fa-layer-group" aria-hidden="true"></i> {{ __('មិនទាន់មានម៉ូឌុលនៅឡើយទេ។') }}</div>
         @else
-            <div class="accordion" id="modulesAccordion">
-                @foreach($modules as $module)
-                    <div class="card mb-2 course-outline-module">
-                        <div class="card-header d-flex align-items-center justify-content-between course-outline-module-header" id="heading{{ $module->course_module_id }}" style="background-color: #f8f9fa;">
-                            <h5 class="mb-0">
-                                <button class="btn btn-link text-dark font-weight-bold" type="button" data-toggle="collapse" data-target="#collapse{{ $module->course_module_id }}" aria-expanded="true" aria-controls="collapse{{ $module->course_module_id }}">
-                                    ម៉ូឌុលទី {{ $module->module_number }}: {{ $module->title }}
-                                </button>
-                            </h5>
-                            <div>
-                                @perm('contents.create')
-                                <a href="{{ route('lessons.create', ['course_id' => $course->course_id, 'course_module_id' => $module->course_module_id]) }}" class="btn btn-sm btn-success">
-                                    <i class="fas fa-plus mr-1"></i> បន្ថែមមេរៀន
+            <div id="modulesAccordion">
+                @foreach ($modules as $module)
+                    @php $mid = $module->course_module_id; @endphp
+                    <div class="module">
+                        <div class="module-head">
+                            <button type="button" class="module-toggle" id="heading{{ $mid }}" data-toggle="collapse" data-target="#collapse{{ $mid }}" aria-expanded="{{ $loop->first ? 'true' : 'false' }}" aria-controls="collapse{{ $mid }}">
+                                <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                                <span class="lms-code">{{ $module->module_number }}</span>
+                                <span class="title">{{ $module->title }}</span>
+                            </button>
+                            <span class="lms-muted">{{ $module->lessons->count() }} {{ __('មេរៀន') }}</span>
+                            @perm('contents.create')
+                                <a href="{{ route('lessons.create', ['course_id' => $course->course_id, 'course_module_id' => $mid]) }}" class="btn-lms-soft" aria-label="{{ __('បន្ថែមមេរៀនក្នុង') }} {{ $module->title }}">
+                                    <i class="fas fa-plus" aria-hidden="true"></i> {{ __('បន្ថែមមេរៀន') }}
                                 </a>
-                                @endperm
-                            </div>
+                            @endperm
                         </div>
-
-                        <div id="collapse{{ $module->course_module_id }}" class="collapse {{ $loop->first ? 'show' : '' }}" aria-labelledby="heading{{ $module->course_module_id }}" data-parent="#modulesAccordion">
-                            <div class="card-body p-0">
-                                @if($module->lessons->isEmpty())
-                                    <div class="p-3 text-muted text-center border-top">មិនទាន់មានមាតិកានៅក្នុងម៉ូឌុលនេះទេ។</div>
-                                @else
-                                    <ul class="list-group list-group-flush">
-                                        @foreach($module->lessons as $lesson)
-                                            <li class="list-group-item d-flex align-items-center course-outline-lesson">
-                                                <div class="mr-3 text-secondary">
-                                                    @if($lesson->content_type == 'video')
-                                                        <i class="fas fa-video"></i>
-                                                    @elseif($lesson->content_type == 'document' || $lesson->content_type == 'file')
-                                                        <i class="fas fa-file-pdf"></i>
-                                                    @elseif($lesson->content_type == 'assignment')
-                                                        <i class="fas fa-tasks"></i>
-                                                    @else
-                                                        <i class="fas fa-book-open"></i>
-                                                    @endif
-                                                </div>
-                                                <div class="flex-grow-1">
-                                                    <strong>{{ $lesson->title }}</strong>
-                                                    @if($lesson->summary)
-                                                        <p class="mb-0 text-muted small">{{ Str::limit($lesson->summary, 100) }}</p>
-                                                    @endif
-                                                </div>
-                                                <div>
-                                                    <span class="badge badge-secondary">{{ ucfirst($lesson->content_type) }}</span>
-                                                </div>
-                                            </li>
-                                        @endforeach
-                                    </ul>
-                                @endif
-                            </div>
+                        <div id="collapse{{ $mid }}" class="collapse {{ $loop->first ? 'show' : '' }}" aria-labelledby="heading{{ $mid }}" data-parent="#modulesAccordion">
+                            @forelse ($module->lessons as $lesson)
+                                @php [$typeLabel, $typeIcon] = $types[$lesson->content_type] ?? [ucfirst((string) $lesson->content_type), 'fa-book-open']; @endphp
+                                <div class="lesson">
+                                    <span class="lesson-ico"><i class="fas {{ $typeIcon }}" aria-hidden="true"></i></span>
+                                    <div class="lesson-text">
+                                        <b>{{ $lesson->title }}</b>
+                                        @if ($lesson->summary)
+                                            <p>{{ Str::limit($lesson->summary, 100) }}</p>
+                                        @endif
+                                    </div>
+                                    <span class="lesson-type">{{ $typeLabel }}</span>
+                                    @unless (in_array($lesson->content_type, ['file', 'url'], true))
+                                        @perm('contents.update')
+                                            <a href="{{ route('lessons.videos.edit', $lesson) }}" class="btn-lms-soft" aria-label="{{ __('កែវីដេអូរបស់') }} {{ $lesson->title }}">
+                                                <i class="fas fa-video" aria-hidden="true"></i> {{ __('វីដេអូ') }} ({{ count($lesson->linkedVideos()) + (int) $lesson->hasUploadedVideo() }})
+                                            </a>
+                                        @endperm
+                                    @endunless
+                                </div>
+                            @empty
+                                <div class="module-none">{{ __('មិនទាន់មានមេរៀននៅក្នុងម៉ូឌុលនេះទេ។') }}</div>
+                            @endforelse
                         </div>
                     </div>
                 @endforeach
@@ -197,113 +113,41 @@
     </div>
 </div>
 
-<!-- Create Module Modal -->
-<div class="modal fade" id="createModuleModal" tabindex="-1" role="dialog" aria-hidden="true">
-    <div class="modal-dialog" role="document">
-        @perm('chapters.create')
-        <form action="{{ route('courses.modules.store', $course) }}" method="POST">
+@perm('chapters.create')
+<div class="modal fade" id="createModuleModal" tabindex="-1" role="dialog" aria-labelledby="createModuleTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <form action="{{ route('courses.modules.store', $course) }}" method="POST" class="modal-content">
             @csrf
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">បង្កើតម៉ូឌុលថ្មី</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
+            <div class="modal-header">
+                <h5 class="modal-title" id="createModuleTitle">{{ __('បង្កើតម៉ូឌុល') }}</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="{{ __('បិទ') }}"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body">
+                @if ($errors->any())<div class="alert alert-danger py-2">{{ $errors->first() }}</div>@endif
+                <div class="form-group">
+                    <label for="module_number">{{ __('លេខរៀងម៉ូឌុល') }} <span class="text-danger">*</span></label>
+                    <input type="number" name="module_number" id="module_number" class="form-control" value="{{ old('module_number', $modules->max('module_number') + 1) }}" required min="1">
                 </div>
-                <div class="modal-body">
-                    <div class="form-group">
-                        <label>លេខរៀងម៉ូឌុល <span class="text-danger">*</span></label>
-                        <input type="number" name="module_number" class="form-control" value="{{ $modules->max('module_number') + 1 }}" required min="1">
-                    </div>
-                    <div class="form-group">
-                        <label>ចំណងជើង <span class="text-danger">*</span></label>
-                        <input type="text" name="title" class="form-control" required>
-                    </div>
-                    <div class="form-group">
-                        <label>ការពិពណ៌នា</label>
-                        <textarea name="description" class="form-control" rows="3"></textarea>
-                    </div>
+                <div class="form-group">
+                    <label for="module_title">{{ __('ចំណងជើង') }} <span class="text-danger">*</span></label>
+                    <input type="text" name="title" id="module_title" class="form-control" value="{{ old('title') }}" required maxlength="255">
                 </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal">បិទ</button>
-                    <button type="submit" class="btn btn-primary">រក្សាទុក</button>
+                <div class="form-group mb-0">
+                    <label for="module_description">{{ __('ការពិពណ៌នា') }}</label>
+                    <textarea name="description" id="module_description" class="form-control" rows="3">{{ old('description') }}</textarea>
                 </div>
             </div>
-        </form>
-        @endperm
-    </div>
-</div>
-
-<!-- Create Lesson Modal -->
-<div class="modal fade" id="createLessonModal" tabindex="-1" role="dialog" aria-hidden="true">
-    <div class="modal-dialog modal-lg" role="document">
-        <form id="createLessonForm" method="POST">
-            @csrf
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">បង្កើតមាតិកាថ្មី</h5>
-                    <button type="button" class="close" data-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
-                </div>
-                <div class="modal-body">
-                    <div class="row">
-                        <div class="col-md-8">
-                            <div class="form-group">
-                                <label>ចំណងជើងមាតិកា <span class="text-danger">*</span></label>
-                                <input type="text" name="title" class="form-control" required>
-                            </div>
-                        </div>
-                        <div class="col-md-4">
-                            <div class="form-group">
-                                <label>ប្រភេទ <span class="text-danger">*</span></label>
-                                <select name="content_type" class="form-control" required>
-                                    <option value="lesson">មេរៀន (Lesson)</option>
-                                    <option value="video">វីដេអូ (Video)</option>
-                                    <option value="file">ឯកសារ (File)</option>
-                                    <option value="assignment">កិច្ចការ (Assignment)</option>
-                                    <option value="quiz">កម្រងសំណួរ (Quiz)</option>
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <div class="form-group">
-                        <label>សេចក្តីសង្ខេប</label>
-                        <textarea name="summary" class="form-control" rows="2"></textarea>
-                    </div>
-
-                    <div class="form-group">
-                        <label>ខ្លឹមសារលម្អិត</label>
-                        <textarea name="body" class="form-control" rows="5" placeholder="អាចដាក់ជាអត្ថបទ ឬតំណភ្ជាប់..."></textarea>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-dismiss="modal">បិទ</button>
-                    <button type="submit" class="btn btn-primary">រក្សាទុក</button>
-                </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-lms-soft" data-dismiss="modal">{{ __('បោះបង់') }}</button>
+                <button type="submit" class="btn-lms"><i class="fas fa-save" aria-hidden="true"></i> {{ __('រក្សាទុក') }}</button>
             </div>
         </form>
     </div>
 </div>
-
-@push('scripts')
-<script>
-    $(document).ready(function() {
-        $('.btn-add-lesson').click(function() {
-            const moduleId = $(this).data('module-id');
-            // The route expects module ID
-            const formAction = "{{ url('modules') }}/" + moduleId + "/lessons";
-            $('#createLessonForm').attr('action', formAction);
-            
-            $('#createLessonModal').modal('show');
-        });
-
-        @if ($errors->any())
-            alert('មានបញ្ហាក្នុងការរក្សាទុក។ សូមពិនិត្យមើលទិន្នន័យរបស់អ្នក។\n\n{{ implode('\n', $errors->all()) }}');
-        @endif
-    });
-</script>
-@endpush
-
+@if ($errors->any())
+    @push('scripts')
+        <script>$(function () { $('#createModuleModal').modal('show'); });</script>
+    @endpush
+@endif
+@endperm
 @endsection

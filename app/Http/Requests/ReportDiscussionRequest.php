@@ -24,8 +24,8 @@ class ReportDiscussionRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'reason.required' => 'សូមជ្រើសរើសមូលហេតុ។ (Choose a reason.)',
-            'details.required_if' => 'សូមពន្យល់បន្តិច។ (Please explain briefly.)',
+            'reason.required' => __('សូមជ្រើសរើសមូលហេតុ។ (Choose a reason.)'),
+            'details.required_if' => __('សូមពន្យល់បន្តិច។ (Please explain briefly.)'),
         ];
     }
 }

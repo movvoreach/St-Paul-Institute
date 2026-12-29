@@ -32,9 +32,9 @@ class StoreDiscussionCommentRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'body.required' => 'សូមសរសេរចម្លើយ។ (Write a reply.)',
-            'body.min' => 'ចម្លើយខ្លីពេក។ (The reply is too short.)',
-            'parent_comment_id.exists' => 'មតិដែលអ្នកចង់ឆ្លើយមិនមានទៀតទេ។ (That reply no longer exists.)',
+            'body.required' => __('សូមសរសេរចម្លើយ។ (Write a reply.)'),
+            'body.min' => __('ចម្លើយខ្លីពេក។ (The reply is too short.)'),
+            'parent_comment_id.exists' => __('មតិដែលអ្នកចង់ឆ្លើយមិនមានទៀតទេ។ (That reply no longer exists.)'),
         ];
     }
 }

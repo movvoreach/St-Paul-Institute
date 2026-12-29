@@ -27,11 +27,16 @@ class ContentLessonResource extends JsonResource
     private function fullArray(): array
     {
         $metadata = $this->metadata ?? [];
+        unset($metadata['quiz']);
+        $signed = fn ($slot) => URL::temporarySignedRoute('api.lessons.download', now()->addMinutes(15), [
+            'lesson' => $this->content_lesson_id, 'slot' => $slot,
+        ]);
         foreach ($metadata['attachments'] ?? [] as $index => $attachment) {
             if (!empty($attachment['path']) && ($attachment['downloadable'] ?? true)) {
-                $metadata['attachments'][$index]['url'] = URL::to(Storage::disk('public')->url($attachment['path']));
+                $metadata['attachments'][$index]['url'] = $signed($index);
             }
         }
+        foreach (array_keys($metadata['attachments'] ?? []) as $index) unset($metadata['attachments'][$index]['path']);
         $uploadPath = data_get($metadata, 'video.upload_path');
         if ($uploadPath) {
             data_forget($metadata, 'video.upload_path');
@@ -44,9 +49,10 @@ class ContentLessonResource extends JsonResource
             : $this->absoluteUrl($this->video_url);
         $documentPath = data_get($metadata, 'document.path') ?: $this->file_path;
         $documentUrl = $documentPath
-            ? URL::to(Storage::disk('public')->url($documentPath))
+            ? $signed('document')
             : null;
 
+        data_forget($metadata, 'document.path');
         return [
             'id' => $this->content_lesson_id,
             'content_lesson_id' => $this->content_lesson_id,
@@ -66,7 +72,7 @@ class ContentLessonResource extends JsonResource
             'video_url' => $videoUrl,
             'file_url' => $documentUrl,
             'external_url' => $this->absoluteUrl($this->external_url),
-            'duration' => $this->duration_minutes ? ($this->duration_minutes . 'm') : '30m',
+            'duration' => $this->duration_minutes ? ($this->duration_minutes . 'm') : null,
             'duration_minutes' => $this->duration_minutes,
             'position' => $this->position,
             'isCompleted' => false,

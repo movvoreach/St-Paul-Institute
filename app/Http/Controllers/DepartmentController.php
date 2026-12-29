@@ -38,7 +38,7 @@ class DepartmentController extends Controller
 
         return redirect()
             ->route('departments.index')
-            ->with('success', 'បានបង្កើតដេប៉ាតឺម៉ង់ដោយជោគជ័យ។');
+            ->with('success', __('បានបង្កើតដេប៉ាតឺម៉ង់ដោយជោគជ័យ។'));
     }
 
     public function edit(Department $department): View
@@ -54,7 +54,7 @@ class DepartmentController extends Controller
 
         return redirect()
             ->route('departments.index')
-            ->with('success', 'បានកែប្រែដេប៉ាតឺម៉ង់ដោយជោគជ័យ។');
+            ->with('success', __('បានកែប្រែដេប៉ាតឺម៉ង់ដោយជោគជ័យ។'));
     }
 
     public function destroy(Department $department): RedirectResponse
@@ -63,6 +63,6 @@ class DepartmentController extends Controller
 
         return redirect()
             ->route('departments.index')
-            ->with('success', 'បានលុបដេប៉ាតឺម៉ង់ដោយជោគជ័យ។');
+            ->with('success', __('បានលុបដេប៉ាតឺម៉ង់ដោយជោគជ័យ។'));
     }
 }

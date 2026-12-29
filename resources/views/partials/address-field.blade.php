@@ -15,13 +15,13 @@
 
 <div class="addr-field" data-address-field data-source="{{ asset('data/cambodia') }}">
     <div class="addr-head">
-        <label for="{{ $fieldId }}" class="addr-label mb-0">អាសយដ្ឋាន <small>Address</small></label>
-        <div class="addr-modes" role="tablist" aria-label="របៀបបញ្ចូលអាសយដ្ឋាន">
+        <label for="{{ $fieldId }}" class="addr-label mb-0">{{ __('អាសយដ្ឋាន') }} <small class="sub-en">Address</small></label>
+        <div class="addr-modes" role="tablist" aria-label="{{ __('របៀបបញ្ចូលអាសយដ្ឋាន') }}">
             <button type="button" class="addr-mode is-active" data-mode="pick" role="tab" aria-selected="true">
-                <i class="fas fa-list-ul" aria-hidden="true"></i> ជ្រើសរើស
+                <i class="fas fa-list-ul" aria-hidden="true"></i> {{ __('ជ្រើសរើស') }}
             </button>
             <button type="button" class="addr-mode" data-mode="type" role="tab" aria-selected="false">
-                <i class="fas fa-keyboard" aria-hidden="true"></i> វាយបញ្ចូល
+                <i class="fas fa-keyboard" aria-hidden="true"></i> {{ __('វាយបញ្ចូល') }}
             </button>
         </div>
     </div>
@@ -29,64 +29,64 @@
     {{-- Pick mode --}}
     <div class="addr-pick" data-panel="pick">
         <div class="addr-loading" data-loading>
-            <i class="fas fa-spinner fa-spin" aria-hidden="true"></i> កំពុងផ្ទុកបញ្ជីខេត្ត ស្រុក ឃុំ ភូមិ...
+            <i class="fas fa-spinner fa-spin" aria-hidden="true"></i> {{ __('កំពុងផ្ទុកបញ្ជីខេត្ត ស្រុក ឃុំ ភូមិ...') }}
         </div>
         <div class="addr-error d-none" data-load-error role="alert">
             <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
-            មិនអាចផ្ទុកបញ្ជីអាសយដ្ឋានបានទេ។ សូមប្រើ «វាយបញ្ចូល» ជំនួស។
+            {{ __('មិនអាចផ្ទុកបញ្ជីអាសយដ្ឋានបានទេ។ សូមប្រើ «វាយបញ្ចូល» ជំនួស។') }}
         </div>
 
         <div class="row d-none" data-grid>
             <div class="col-md-6 form-group">
                 <label for="{{ $fieldId }}_province" class="addr-sub">
-                    <span data-word="province">ខេត្ត / រាជធានី</span> <small>Province</small>
+                    <span data-word="province">{{ __('ខេត្ត / រាជធានី') }}</span> <small class="sub-en">Province</small>
                 </label>
                 <select id="{{ $fieldId }}_province" class="form-control" data-level="province">
-                    <option value="">-- ជ្រើសរើសខេត្ត --</option>
+                    <option value="">-- {{ __('ជ្រើសរើសខេត្ត') }} --</option>
                 </select>
             </div>
 
             <div class="col-md-6 form-group">
                 <div class="addr-sub-row">
                     <label for="{{ $fieldId }}_district" class="addr-sub mb-0">
-                        <span data-word="district">ស្រុក / ក្រុង</span> <small>District</small>
+                        <span data-word="district">{{ __('ស្រុក / ក្រុង') }}</span> <small class="sub-en">District</small>
                     </label>
                     {{-- The gazetteer has no ស្រុក / ក្រុង flag, so the user picks it (Phnom Penh is always ខណ្ឌ). --}}
-                    <div class="addr-kind" data-kind role="radiogroup" aria-label="ប្រភេទ">
-                        <button type="button" class="is-active" data-kind-value="ស្រុក" role="radio" aria-checked="true">ស្រុក</button>
-                        <button type="button" data-kind-value="ក្រុង" role="radio" aria-checked="false">ក្រុង</button>
+                    <div class="addr-kind" data-kind role="radiogroup" aria-label="{{ __('ប្រភេទ') }}">
+                        <button type="button" class="is-active" data-kind-value="ស្រុក" role="radio" aria-checked="true">{{ __('ស្រុក') }}</button>
+                        <button type="button" data-kind-value="ក្រុង" role="radio" aria-checked="false">{{ __('ក្រុង') }}</button>
                     </div>
                 </div>
                 <select id="{{ $fieldId }}_district" class="form-control" data-level="district" disabled>
-                    <option value="">-- ជ្រើសរើសខេត្តជាមុនសិន --</option>
+                    <option value="">-- {{ __('ជ្រើសរើសខេត្តជាមុនសិន') }} --</option>
                 </select>
             </div>
 
             <div class="col-md-6 form-group">
                 <label for="{{ $fieldId }}_commune" class="addr-sub">
-                    <span data-word="commune">ឃុំ / សង្កាត់</span> <small>Commune</small>
+                    <span data-word="commune">{{ __('ឃុំ / សង្កាត់') }}</span> <small class="sub-en">Commune</small>
                 </label>
                 <select id="{{ $fieldId }}_commune" class="form-control" data-level="commune" disabled>
-                    <option value="">-- ជ្រើសរើសស្រុកជាមុនសិន --</option>
+                    <option value="">-- {{ __('ជ្រើសរើសស្រុកជាមុនសិន') }} --</option>
                 </select>
             </div>
 
             <div class="col-md-6 form-group">
-                <label for="{{ $fieldId }}_village" class="addr-sub">ភូមិ <small>Village</small></label>
+                <label for="{{ $fieldId }}_village" class="addr-sub">{{ __('ភូមិ') }} <small class="sub-en">Village</small></label>
                 <select id="{{ $fieldId }}_village" class="form-control" data-level="village" disabled>
-                    <option value="">-- ជ្រើសរើសឃុំជាមុនសិន --</option>
+                    <option value="">-- {{ __('ជ្រើសរើសឃុំជាមុនសិន') }} --</option>
                 </select>
             </div>
 
             <div class="col-12 form-group mb-2">
-                <label for="{{ $fieldId }}_house" class="addr-sub">ផ្ទះលេខ / ផ្លូវ <small>House / Street · optional</small></label>
-                <input type="text" id="{{ $fieldId }}_house" class="form-control" data-level="house" maxlength="120" placeholder="ឧ. ផ្ទះលេខ 12 ផ្លូវ 205">
+                <label for="{{ $fieldId }}_house" class="addr-sub">{{ __('ផ្ទះលេខ / ផ្លូវ') }} <small class="sub-en">House / Street · optional</small></label>
+                <input type="text" id="{{ $fieldId }}_house" class="form-control" data-level="house" maxlength="120" placeholder="{{ __('ឧ. ផ្ទះលេខ 12 ផ្លូវ 205') }}">
             </div>
         </div>
 
         <div class="addr-result d-none" data-result-box>
             <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
-            <span data-result>ជ្រើសរើសខេត្ត ស្រុក ឃុំ ភូមិ — អាសយដ្ឋានពេញនឹងបង្ហាញនៅទីនេះ។</span>
+            <span data-result>{{ __('ជ្រើសរើសខេត្ត ស្រុក ឃុំ ភូមិ — អាសយដ្ឋានពេញនឹងបង្ហាញនៅទីនេះ។') }}</span>
         </div>
     </div>
 
@@ -94,7 +94,7 @@
     <div class="addr-type d-none" data-panel="type">
         <textarea id="{{ $fieldId }}" name="{{ $name }}" rows="2" maxlength="500" data-address-value
                   class="form-control @error($name) is-invalid @enderror"
-                  placeholder="ឧ. ភូមិត្រពាំងរំចេក ឃុំអង្គតាសោម ស្រុកត្រាំកក់ ខេត្តតាកែវ">{{ $value }}</textarea>
+                  placeholder="{{ __('ឧ. ភូមិត្រពាំងរំចេក ឃុំអង្គតាសោម ស្រុកត្រាំកក់ ខេត្តតាកែវ') }}">{{ $value }}</textarea>
     </div>
 
     @error($name)<span class="invalid-feedback d-block">{{ $message }}</span>@enderror
@@ -205,6 +205,9 @@
             var kindBox = root.querySelector('[data-kind]');
             var admin = null;
             var districtKind = 'ស្រុក';
+            // The saved address always stays in Khmer; only the labels on screen follow the language.
+            var labels = @js(collect(['រាជធានី', 'ខេត្ត', 'ខណ្ឌ', 'ស្រុក', 'ក្រុង', 'សង្កាត់', 'ឃុំ'])->mapWithKeys(fn ($word) => [$word => __($word)]));
+            var label = function (word) { return labels[word] || word; };
 
             var isCapital = function () { return el.province.value === '12'; }; // Phnom Penh
 
@@ -236,8 +239,8 @@
             function refresh() {
                 var w = words();
                 kindBox.classList.toggle('d-none', isCapital());
-                root.querySelector('[data-word="district"]').textContent = isCapital() ? 'ខណ្ឌ' : w.district;
-                root.querySelector('[data-word="commune"]').textContent = w.commune;
+                root.querySelector('[data-word="district"]').textContent = label(w.district);
+                root.querySelector('[data-word="commune"]').textContent = label(w.commune);
                 var line = compose();
                 if (root.dataset.mode === 'pick') { value.value = line; }
                 result.textContent = line || emptyText;
@@ -246,31 +249,31 @@
 
             /* ---- cascade ---- */
             function onProvince() {
-                fill(el.district, admin.d[el.province.value], el.province.value ? '-- ជ្រើសរើស' + (isCapital() ? 'ខណ្ឌ' : 'ស្រុក') + ' --' : '-- ជ្រើសរើសខេត្តជាមុនសិន --');
+                fill(el.district, admin.d[el.province.value], el.province.value ? '-- ' + @js(__('ជ្រើសរើស')) + ' ' + label(isCapital() ? 'ខណ្ឌ' : 'ស្រុក') + ' --' : @js(__('-- ជ្រើសរើសខេត្តជាមុនសិន --')));
                 if (!el.province.value) { el.district.disabled = true; }
-                fill(el.commune, null, '-- ជ្រើសរើសស្រុកជាមុនសិន --');
-                fill(el.village, null, '-- ជ្រើសរើសឃុំជាមុនសិន --');
+                fill(el.commune, null, @js(__('-- ជ្រើសរើសស្រុកជាមុនសិន --')));
+                fill(el.village, null, @js(__('-- ជ្រើសរើសឃុំជាមុនសិន --')));
                 if (el.province.value) { loadVillages(base, el.province.value).catch(function () {}); } // warm up
                 refresh();
             }
 
             function onDistrict() {
-                fill(el.commune, admin.c[el.district.value], '-- ជ្រើសរើស' + words().commune + ' --');
-                if (!el.district.value) { fill(el.commune, null, '-- ជ្រើសរើសស្រុកជាមុនសិន --'); }
-                fill(el.village, null, '-- ជ្រើសរើសឃុំជាមុនសិន --');
+                fill(el.commune, admin.c[el.district.value], '-- ' + @js(__('ជ្រើសរើស')) + ' ' + label(words().commune) + ' --');
+                if (!el.district.value) { fill(el.commune, null, @js(__('-- ជ្រើសរើសស្រុកជាមុនសិន --'))); }
+                fill(el.village, null, @js(__('-- ជ្រើសរើសឃុំជាមុនសិន --')));
                 refresh();
             }
 
             function onCommune() {
                 var code = el.commune.value;
-                if (!code) { fill(el.village, null, '-- ជ្រើសរើសឃុំជាមុនសិន --'); refresh(); return Promise.resolve(); }
-                fill(el.village, null, 'កំពុងផ្ទុក...');
+                if (!code) { fill(el.village, null, @js(__('-- ជ្រើសរើសឃុំជាមុនសិន --'))); refresh(); return Promise.resolve(); }
+                fill(el.village, null, @js(__('កំពុងផ្ទុក...')));
                 return loadVillages(base, el.province.value).then(function (byCommune) {
                     if (el.commune.value !== code) { return; } // user moved on
-                    fill(el.village, byCommune[code], '-- ជ្រើសរើសភូមិ --');
+                    fill(el.village, byCommune[code], @js(__('-- ជ្រើសរើសភូមិ --')));
                     refresh();
                 }).catch(function () {
-                    fill(el.village, null, 'មិនអាចផ្ទុកភូមិបានទេ');
+                    fill(el.village, null, @js(__('មិនអាចផ្ទុកភូមិបានទេ')));
                 });
             }
 
@@ -355,7 +358,7 @@
                     if (!admin) { return; }
                     var typed = value.value;
                     parse(typed).then(function (fits) {
-                        if (!fits && typed.trim() && !confirm('អាសយដ្ឋានដែលបានវាយ មិនត្រូវនឹងបញ្ជីទេ ហើយនឹងត្រូវជំនួស។ បន្តទេ?')) { return; }
+                        if (!fits && typed.trim() && !confirm(@js(__('អាសយដ្ឋានដែលបានវាយ មិនត្រូវនឹងបញ្ជីទេ ហើយនឹងត្រូវជំនួស។ បន្តទេ?')))) { return; }
                         if (!fits) { reset(); }
                         setMode('pick');
                         refresh();
@@ -367,7 +370,7 @@
             setMode('pick');
             loadAdmin(base).then(function (data) {
                 admin = data;
-                fill(el.province, admin.p, '-- ជ្រើសរើសខេត្ត / រាជធានី --');
+                fill(el.province, admin.p, @js(__('-- ជ្រើសរើសខេត្ត / រាជធានី --')));
                 root.querySelector('[data-loading]').classList.add('d-none');
                 root.querySelector('[data-grid]').classList.remove('d-none');
                 resultBox.classList.remove('d-none');

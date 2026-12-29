@@ -100,8 +100,9 @@ class ExamController extends Controller
         $user = $request->user();
         abort_unless($this->isAdmin($user) || $quiz->created_by === $user->id, 403, 'Only the author or an admin can delete this quiz.');
         $title = $quiz->title;
+        abort_if($quiz->attempts()->exists(), 409, 'Quiz has attempts.');
         $quiz->delete();
 
-        return redirect()->route('exams.index')->with('success', "បានលុបតេស្ត «{$title}»។");
+        return redirect()->route('exams.index')->with('success', __('បានលុបតេស្ត «:title»។', ['title' => $title]));
     }
 }

@@ -125,7 +125,7 @@ class EventSeeder extends Seeder
                     'type' => 'photo', 'event_id' => $event->id, 'category' => $code === 'EVT-091' ? 'workshop' : ($code === 'EVT-092' ? 'graduation' : 'campus_life'),
                     'file_url' => $this->img($img, 1600), 'thumbnail_url' => $this->img($img, 600),
                     'description' => $event->title.' — '.$event->starts_at->format('j M Y'),
-                    'author_name' => 'Media & PR Department', 'views_count' => rand(200, 1500), 'likes_count' => rand(40, 400),
+                    'author_name' => 'Media & PR Department', 'views_count' => rand(200, 1500),
                 ]);
             }
         }

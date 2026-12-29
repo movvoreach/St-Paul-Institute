@@ -27,6 +27,7 @@ class Course extends Model
         'description',
         'visibility',
         'thumbnail_url',
+        'level',
         'course_type',
         'requirements',
         'outcomes',
@@ -130,6 +131,20 @@ class Course extends Model
         }
 
         return url(ltrim($value, '/'));
+    }
+
+    public function prerequisites(): BelongsToMany
+    {
+        return $this->belongsToMany(self::class, 'course_prerequisites', 'course_id', 'required_id');
+    }
+
+    public function eligible(int $studentId): bool
+    {
+        $required = $this->prerequisites()->pluck('courses.course_id');
+        if ($required->isEmpty()) return true;
+        $taken = Enrollment::where('student_id', $studentId)->whereIn('course_id', $required)->get();
+        $certificates = app(\App\Services\CertificateService::class);
+        return $required->diff($taken->filter(fn ($e) => $certificates->eligibility($e)['eligible'])->pluck('course_id'))->isEmpty();
     }
 
     public function category(): BelongsTo

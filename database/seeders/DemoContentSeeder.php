@@ -56,7 +56,6 @@ class DemoContentSeeder extends Seeder
         $teacherRole = Role::where('slug', 'instructor')->firstOrFail();
         $admin = User::where('email', 'admin@example.com')->first();
         $categories = DB::table('course_categories')->pluck('course_category_id')->all();
-        $rooms = DB::table('class_rooms')->pluck('class_room_id')->all();
         $year = DB::table('academic_years')->where('is_active', 1)->value('academic_year_id') ?? DB::table('academic_years')->value('academic_year_id');
         $semester = DB::table('semesters')->where('is_active', 1)->value('semester_id') ?? DB::table('semesters')->value('semester_id');
 
@@ -193,14 +192,14 @@ class DemoContentSeeder extends Seeder
         foreach ($students as $si => $s) {
             $picks = array_unique([$si % 8, ($si * 3 + 1) % 8, ($si * 5 + 2) % 8]);
             foreach (array_slice($picks, 0, 2 + $si % 2) as $ci) {
-                $this->enrol($s['id'], $courses[$ci]['id'], $rooms, $year, $semester, $si % 9 === 0 ? 'completed' : 'studying', $now);
+                $this->enrol($s['id'], $courses[$ci]['id'], $year, $semester, $si % 9 === 0 ? 'completed' : 'studying', $now);
                 $enrolled[$courses[$ci]['id']][] = $s;
             }
         }
         if ($demoStudentId) { // the demo student account gets two of the new courses
             $demoUser = User::where('email', 'student@example.com')->value('id');
             foreach ([0, 4] as $ci) {
-                $this->enrol($demoStudentId, $courses[$ci]['id'], $rooms, $year, $semester, 'studying', $now);
+                $this->enrol($demoStudentId, $courses[$ci]['id'], $year, $semester, 'studying', $now);
                 $enrolled[$courses[$ci]['id']][] = ['id' => $demoStudentId, 'user_id' => $demoUser];
             }
         }
@@ -366,7 +365,7 @@ class DemoContentSeeder extends Seeder
                     'thumbnail_path' => $thumb, 'file_size_bytes' => Storage::disk('public')->size($file), 'mime_type' => 'image/png',
                     'category' => $cat, 'event_id' => $cat === 'graduation' ? ($eventIds['Graduation Ceremony 2026'] ?? null) : ($cat === 'workshop' ? ($eventIds['UI/UX Design Workshop'] ?? null) : null),
                     'description' => "{$title} at Saint Paul Institute.", 'author_name' => 'Media Team', 'uploaded_by' => $admin?->id,
-                    'views_count' => 20 + $n * 17, 'likes_count' => 3 + $n * 4, 'is_featured' => $n % 5 === 0,
+                    'views_count' => 20 + $n * 17, 'is_featured' => $n % 5 === 0,
                     'created_at' => $now->subDays($n), 'updated_at' => $now,
                 ]);
                 $n++;
@@ -402,10 +401,10 @@ class DemoContentSeeder extends Seeder
         return $user;
     }
 
-    private function enrol(int $studentId, int $courseId, array $rooms, $year, $semester, string $status, CarbonImmutable $now): void
+    private function enrol(int $studentId, int $courseId, $year, $semester, string $status, CarbonImmutable $now): void
     {
         DB::table('enrollments')->insertOrIgnore([
-            'student_id' => $studentId, 'course_id' => $courseId, 'class_room_id' => $rooms ? $rooms[$courseId % count($rooms)] : null,
+            'student_id' => $studentId, 'course_id' => $courseId,
             'academic_year_id' => $year, 'semester_id' => $semester, 'enrollment_date' => $now->subDays(45)->toDateString(),
             'status' => $status, 'note' => 'Demo enrolment', 'created_at' => $now, 'updated_at' => $now,
         ]);
@@ -439,7 +438,7 @@ class DemoContentSeeder extends Seeder
                 'title' => $title, 'type' => 'video', 'file_url' => '', 'file_path' => "media/videos/demo-{$key}.mp4",
                 'thumbnail_path' => $thumb, 'duration_seconds' => 6, 'file_size_bytes' => filesize($src), 'mime_type' => 'video/mp4',
                 'category' => $category, 'description' => "{$title}. A short demo video stored on the school server.",
-                'author_name' => 'Media Team', 'views_count' => mt_rand(40, 400), 'likes_count' => mt_rand(5, 80),
+                'author_name' => 'Media Team', 'views_count' => mt_rand(40, 400),
                 'is_featured' => in_array($key, ['lecture-web-dev', 'graduation-2026'], true),
                 'created_at' => now(), 'updated_at' => now(),
             ]);

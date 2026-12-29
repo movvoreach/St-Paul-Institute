@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
 
 /**
  * The signed-in student's own academic record for the web portal: program, year level,
- * results per year / semester, GPA, CGPA and credits — the same rules as the official transcript.
+ * course results and credits by semester.
  * Scores of courses not yet finalized are marked provisional.
  */
 class MyResultsApiController extends Controller
@@ -27,8 +27,6 @@ class MyResultsApiController extends Controller
         $terms = collect($t['years'])->flatMap(fn ($year) => collect($year['semesters'])->map(fn ($sem) => [
             'year' => $year['name'],
             'semester' => $sem['name'],
-            'gpa' => $sem['gpa'] ?? null,
-            'cgpa' => $sem['cgpa'] ?? null,
             'credits_earned' => $sem['credits_earned'] ?? null,
             'courses' => collect($sem['rows'])->map(fn ($r) => [
                 'course_id' => $r['course_id'],
@@ -37,7 +35,6 @@ class MyResultsApiController extends Controller
                 'credits' => $r['credits'],
                 'score' => $r['score'],
                 'letter' => $r['letter'],
-                'points' => $r['points'],
                 'passed' => $r['passed'],
                 'finalized' => $r['finalized'],
                 'state' => $r['state'],
@@ -51,12 +48,10 @@ class MyResultsApiController extends Controller
                 'program' => $t['program']?->department_name ?? $t['department']?->department_name,
                 'faculty' => $t['faculty']?->faculty_name,
                 'year_level' => $t['year_level'],
-                'admission_year' => $t['admission_year'],
             ],
-            'summary' => $t['summary'],
+            'summary' => \Illuminate\Support\Arr::except($t['summary'], ['cgpa','gpa','gpa_configured']),
             'terms' => $terms,
             'pass_mark' => \App\Support\GradingPolicy::PASS_MARK,
-            'grade_points' => config('academic.grade_points'),
         ]]);
     }
 }

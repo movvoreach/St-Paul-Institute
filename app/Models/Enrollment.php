@@ -12,7 +12,6 @@ class Enrollment extends Model
     protected $fillable = [
         'student_id',
         'course_id',
-        'class_room_id',
         'academic_year_id',
         'semester_id',
         'enrollment_date',

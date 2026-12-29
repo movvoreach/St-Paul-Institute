@@ -1,6 +1,6 @@
 @extends('layouts.master')
 
-@section('title', 'កែប្រែមហាវិទ្យាល័យ | LMS')
+@section('title', __('កែប្រែមហាវិទ្យាល័យ | LMS'))
 
 @push('styles')
 <style>
@@ -99,14 +99,14 @@
     <div class="container-fluid px-0">
         <div class="row mb-2 align-items-center page-header-premium">
             <div class="col-sm-7">
-                <h1 class="mb-1"><i class="fas fa-university"></i> កែប្រែមហាវិទ្យាល័យ</h1>
-                <p class="text-muted mb-0">កែប្រែព័ត៌មានមហាវិទ្យាល័យដែលបានជ្រើសរើស។</p>
+                <h1 class="mb-1"><i class="fas fa-university"></i> {{ __('កែប្រែមហាវិទ្យាល័យ') }}</h1>
+                <p class="text-muted mb-0">{{ __('កែប្រែព័ត៌មានមហាវិទ្យាល័យដែលបានជ្រើសរើស។') }}</p>
             </div>
             <div class="col-sm-5">
                 <ol class="breadcrumb float-sm-right mb-0">
-                    <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">ផ្ទាំងគ្រប់គ្រង</a></li>
-                    <li class="breadcrumb-item"><a href="{{ route('faculties.index') }}">មហាវិទ្យាល័យ</a></li>
-                    <li class="breadcrumb-item active">កែប្រែ</li>
+                    <li class="breadcrumb-item"><a href="{{ route('dashboard') }}">{{ __('ផ្ទាំងគ្រប់គ្រង') }}</a></li>
+                    <li class="breadcrumb-item"><a href="{{ route('faculties.index') }}">{{ __('មហាវិទ្យាល័យ') }}</a></li>
+                    <li class="breadcrumb-item active">{{ __('កែប្រែ') }}</li>
                 </ol>
             </div>
         </div>
@@ -115,7 +115,7 @@
 
 <div class="card form-card-premium">
     <div class="card-header">
-        <h3 class="card-title mb-0">ព័ត៌មានមហាវិទ្យាល័យ</h3>
+        <h3 class="card-title mb-0">{{ __('ព័ត៌មានមហាវិទ្យាល័យ') }}</h3>
     </div>
     <form action="{{ route('faculties.update', $faculty) }}" method="POST">
         @method('PUT')

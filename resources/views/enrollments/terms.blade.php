@@ -1,6 +1,6 @@
 @extends('layouts.master')
 
-@section('title', 'ពិនិត្យឆមាសនៃការចុះឈ្មោះ | LMS')
+@section('title', __('ពិនិត្យឆមាសនៃការចុះឈ្មោះ | LMS'))
 
 @push('styles')
     <link rel="stylesheet" href="{{ asset('backend/dist/css/admin-pages.css') }}?v={{ filemtime(public_path('backend/dist/css/admin-pages.css')) }}">
@@ -13,32 +13,31 @@
 
 @section('content')
 <div class="lms-page">
-    @include('partials.lms.head', ['icon' => 'fa-calendar-check', 'title' => 'ពិនិត្យឆ្នាំ/ឆមាសនៃការចុះឈ្មោះ', 'subtitle' => 'ការចុះឈ្មោះដែលមិនទាន់ភ្ជាប់នឹងឆ្នាំសិក្សា ឬឆមាស — ត្រូវការការពិនិត្យពីអ្នកគ្រប់គ្រង (Needs review)',
-        'crumbs' => ['ការចុះឈ្មោះ' => route('enrollments.index'), 'ពិនិត្យឆមាស' => null]])
+    @include('partials.lms.head', ['icon' => 'fa-calendar-check', 'title' => __('ពិនិត្យឆ្នាំ/ឆមាសនៃការចុះឈ្មោះ'), 'subtitle' => __('ការចុះឈ្មោះដែលមិនទាន់ភ្ជាប់នឹងឆ្នាំសិក្សា ឬឆមាស — ត្រូវការការពិនិត្យពីអ្នកគ្រប់គ្រង (Needs review)'),
+        'crumbs' => [__('ការចុះឈ្មោះ') => route('enrollments.index'), __('ពិនិត្យឆមាស') => null]])
 
     <div class="lms-stats">
-        <div class="lms-stat {{ $rows->isEmpty() ? 'ok' : 'warn' }}"><span class="ico"><i class="fas fa-search"></i></span><div class="label">ត្រូវពិនិត្យ</div><div class="value">{{ $rows->count() }}</div></div>
-        <div class="lms-stat ok"><span class="ico"><i class="fas fa-link"></i></span><div class="label">បានភ្ជាប់រួច</div><div class="value">{{ $linked }}</div></div>
+        <div class="lms-stat {{ $rows->isEmpty() ? 'ok' : 'warn' }}"><span class="ico"><i class="fas fa-search"></i></span><div class="label">{{ __('ត្រូវពិនិត្យ') }}</div><div class="value">{{ $rows->count() }}</div></div>
+        <div class="lms-stat ok"><span class="ico"><i class="fas fa-link"></i></span><div class="label">{{ __('បានភ្ជាប់រួច') }}</div><div class="value">{{ $linked }}</div></div>
     </div>
 
     <div class="alert alert-warning">
         <i class="fas fa-exclamation-triangle mr-1"></i>
-        ប្រព័ន្ធ <b>មិន</b>បំពេញឆមាសឲ្យដោយស្វ័យប្រវត្តិទេ។ «ការណែនាំ» គឺផ្អែកលើកាលបរិច្ឆេទចុះឈ្មោះប៉ុណ្ណោះ — សូមផ្ទៀងផ្ទាត់ជាមួយឯកសារដើម មុនពេលភ្ជាប់។
-        រាល់ការភ្ជាប់ត្រូវបានកត់ក្នុងកំណត់ហេតុសវនកម្ម។
+        {{ __('ប្រព័ន្ធ') }} <b>{{ __('មិន') }}</b>{{ __('បំពេញឆមាសឲ្យដោយស្វ័យប្រវត្តិទេ។ «ការណែនាំ» គឺផ្អែកលើកាលបរិច្ឆេទចុះឈ្មោះប៉ុណ្ណោះ — សូមផ្ទៀងផ្ទាត់ជាមួយឯកសារដើម មុនពេលភ្ជាប់។ រាល់ការភ្ជាប់ត្រូវបានកត់ក្នុងកំណត់ហេតុសវនកម្ម។') }}
         <div class="small mt-1">The suggestion is only the term that contains the enrollment date. Confirm against the original records before assigning; every change is audited.</div>
     </div>
 
     @if ($rows->isEmpty())
-        <div class="lms-card"><div class="lms-empty"><i class="fas fa-check-circle text-success"></i> ការចុះឈ្មោះទាំងអស់បានភ្ជាប់នឹងឆ្នាំ និងឆមាសរួចហើយ។</div></div>
+        <div class="lms-card"><div class="lms-empty"><i class="fas fa-check-circle text-success"></i> {{ __('ការចុះឈ្មោះទាំងអស់បានភ្ជាប់នឹងឆ្នាំ និងឆមាសរួចហើយ។') }}</div></div>
     @else
         <form method="POST" action="{{ route('enrollments.terms.assign') }}" class="lms-card"
-              onsubmit="return confirm('ភ្ជាប់ការចុះឈ្មោះដែលបានជ្រើសទៅឆមាសនេះ? (Assign the selected enrollments to this term?)');">
+              onsubmit="return confirm(@js(__('ភ្ជាប់ការចុះឈ្មោះដែលបានជ្រើសទៅឆមាសនេះ? (Assign the selected enrollments to this term?)')));">
             @csrf
             <div class="table-responsive">
                 <table class="lms-table">
                     <thead><tr>
                         <th style="width:40px"><input type="checkbox" id="checkAll" aria-label="Select all"></th>
-                        <th>និស្សិត</th><th>វគ្គសិក្សា</th><th>ថ្ងៃចុះឈ្មោះ</th><th>ស្ថានភាព</th><th>ឆ្នាំ / ឆមាសបច្ចុប្បន្ន</th><th>ការណែនាំ (ពីកាលបរិច្ឆេទ)</th>
+                        <th>{{ __('និស្សិត') }}</th><th>{{ __('វគ្គសិក្សា') }}</th><th>{{ __('ថ្ងៃចុះឈ្មោះ') }}</th><th>{{ __('ស្ថានភាព') }}</th><th>{{ __('ឆ្នាំ / ឆមាសបច្ចុប្បន្ន') }}</th><th>{{ __('ការណែនាំ (ពីកាលបរិច្ឆេទ)') }}</th>
                     </tr></thead>
                     <tbody>
                     @foreach ($rows as $row)
@@ -50,22 +49,22 @@
                             <td>{{ $e->enrollment_date ? \Illuminate\Support\Carbon::parse($e->enrollment_date)->format('d/m/Y') : '—' }}</td>
                             <td>{{ $e->status }}</td>
                             <td class="lms-muted">{{ $e->academicYear?->year_name ?? '—' }} / {{ $e->semester?->semester_name ?? '—' }}</td>
-                            <td>@if ($row['hint'])<span class="hint"><i class="fas fa-lightbulb"></i> {{ $row['hint']->label }}</span>@else<span class="lms-muted">គ្មានឆមាសត្រូវនឹងកាលបរិច្ឆេទ</span>@endif</td>
+                            <td>@if ($row['hint'])<span class="hint"><i class="fas fa-lightbulb"></i> {{ $row['hint']->label }}</span>@else<span class="lms-muted">{{ __('គ្មានឆមាសត្រូវនឹងកាលបរិច្ឆេទ') }}</span>@endif</td>
                         </tr>
                     @endforeach
                     </tbody>
                 </table>
             </div>
             <div class="assign-bar">
-                <div class="field"><span>បានជ្រើស</span><b id="pickCount" style="font-size:20px;color:#0568a0">0</b></div>
-                <div class="field"><label for="semester_id">ភ្ជាប់ទៅឆមាស</label>
+                <div class="field"><span>{{ __('បានជ្រើស') }}</span><b id="pickCount" style="font-size:20px;color:#0568a0">0</b></div>
+                <div class="field"><label for="semester_id">{{ __('ភ្ជាប់ទៅឆមាស') }}</label>
                     <select name="semester_id" id="semester_id" class="form-control" required>
-                        <option value="">— ជ្រើសរើស —</option>
+                        <option value="">— {{ __('ជ្រើសរើស') }} —</option>
                         @foreach ($semesters as $s)<option value="{{ $s->semester_id }}">{{ $s->label }}</option>@endforeach
                     </select></div>
-                <div class="field" style="flex:1;min-width:220px"><label for="note">ប្រភពផ្ទៀងផ្ទាត់ / កំណត់សម្គាល់</label>
-                    <input type="text" name="note" id="note" class="form-control" maxlength="300" placeholder="ឧ. ផ្ទៀងផ្ទាត់ជាមួយបញ្ជីឈ្មោះក្រដាស"></div>
-                <button class="btn-lms" id="assignBtn" style="height:40px" disabled><i class="fas fa-link"></i> ភ្ជាប់</button>
+                <div class="field" style="flex:1;min-width:220px"><label for="note">{{ __('ប្រភពផ្ទៀងផ្ទាត់ / កំណត់សម្គាល់') }}</label>
+                    <input type="text" name="note" id="note" class="form-control" maxlength="300" placeholder="{{ __('ឧ. ផ្ទៀងផ្ទាត់ជាមួយបញ្ជីឈ្មោះក្រដាស') }}"></div>
+                <button class="btn-lms" id="assignBtn" style="height:40px" disabled><i class="fas fa-link"></i> {{ __('ភ្ជាប់') }}</button>
             </div>
         </form>
     @endif

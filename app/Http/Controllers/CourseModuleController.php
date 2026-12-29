@@ -32,6 +32,6 @@ class CourseModuleController extends Controller
 
         $course->courseModules()->create($validated);
 
-        return redirect()->back()->with('success', 'បានបង្កើតម៉ូឌុលថ្មីដោយជោគជ័យ។');
+        return redirect()->back()->with('success', __('បានបង្កើតម៉ូឌុលថ្មីដោយជោគជ័យ។'));
     }
 }

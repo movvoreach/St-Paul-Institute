@@ -35,6 +35,6 @@ class NotificationController extends Controller
     {
         $request->user()->unreadNotifications()->update(['read_at' => now()]);
 
-        return back()->with('success', 'បានសម្គាល់ការជូនដំណឹងទាំងអស់ថាបានអាន។');
+        return back()->with('success', __('បានសម្គាល់ការជូនដំណឹងទាំងអស់ថាបានអាន។'));
     }
 }

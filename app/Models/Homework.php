@@ -12,10 +12,10 @@ class Homework extends Model
 
     protected $fillable = [
         'course_id', 'created_by', 'title', 'title_kh', 'instructions', 'due_at',
-        'max_points', 'attachment_path', 'attachment_name', 'is_published',
+        'allow_late', 'max_points', 'attachment_path', 'attachment_name', 'is_published',
     ];
 
-    protected $casts = ['due_at' => 'datetime', 'is_published' => 'boolean', 'max_points' => 'integer'];
+    protected $casts = ['allow_late' => 'boolean', 'due_at' => 'datetime', 'is_published' => 'boolean', 'max_points' => 'integer'];
 
     public function course(): BelongsTo
     {

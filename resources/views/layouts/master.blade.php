@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="km">
+<html lang="{{ app()->getLocale() }}">
 
 <head>
     <meta charset="utf-8">
@@ -7,9 +7,6 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
     <title>@yield('title', 'Dashboard | LMS')</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Kantumruy+Pro:wght@400;500;600;700&family=Moul&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('backend/dist/css/khmer-font.css') }}?v={{ filemtime(public_path('backend/dist/css/khmer-font.css')) }}">
     <link rel="icon" type="image/png" href="{{ asset('backend/dist/img/spilogo.png') }}">
     <link rel="stylesheet" href="{{ asset('backend/plugins/fontawesome-free/css/all.min.css') }}">
@@ -88,25 +85,6 @@
             width: 100%;
         }
 
-        .modal-content {
-            border: 0;
-            border-radius: 14px;
-            box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.28);
-        }
-
-        .modal-header,
-        .modal-footer {
-            padding: 16px 22px;
-        }
-
-        .modal-body {
-            padding: 20px 22px;
-        }
-
-        .modal-backdrop.show {
-            opacity: 0.45;
-        }
-
         .dataTables_processing,
         .dataTables_wrapper.is-searching::after {
             position: absolute;
@@ -124,7 +102,7 @@
         }
 
         .dataTables_wrapper.is-searching::after {
-            content: "កំពុងស្វែងរក...";
+            content: @js(__('កំពុងស្វែងរក...'));
         }
 
     </style>
@@ -147,6 +125,7 @@
     </div>
 
     @include('partials.logout-modal')
+    @stack('modals')
 
     <script src="{{ asset('backend/plugins/jquery/jquery.min.js') }}"></script>
     <script src="{{ asset('backend/plugins/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
@@ -169,7 +148,7 @@
             $('.datatable').each(function() {
                 $(this).find('thead th').each(function() {
                     const label = $(this).text().trim();
-                    if (label === '#' || label === 'ល.រ' || label === 'សកម្មភាព' || $(this).hasClass('no-sort')) {
+                    if (label === '#' || label === @js(__('ល.រ')) || label === @js(__('សកម្មភាព')) || $(this).hasClass('no-sort')) {
                         $(this).attr('data-orderable', 'false');
                     }
                 });
@@ -183,20 +162,20 @@
                 order: [],
                 processing: true,
                 language: {
-                    processing: 'កំពុងដំណើរការ...',
+                    processing: @js(__('កំពុងដំណើរការ...')),
                     search: '',
-                    searchPlaceholder: 'ស្វែងរក...',
-                    lengthMenu: 'បង្ហាញ _MENU_ ជួរ',
-                    info: 'បង្ហាញ _START_ ដល់ _END_ នៃ _TOTAL_ ជួរ',
-                    infoEmpty: 'មិនមានទិន្នន័យ',
-                    infoFiltered: '(ចម្រាញ់ពី _MAX_ ជួរ)',
-                    zeroRecords: 'រកមិនឃើញទិន្នន័យ',
-                    emptyTable: 'មិនមានទិន្នន័យក្នុងតារាង',
+                    searchPlaceholder: @js(__('ស្វែងរក...')),
+                    lengthMenu: @js(__('បង្ហាញ _MENU_ ជួរ')),
+                    info: @js(__('បង្ហាញ _START_ ដល់ _END_ នៃ _TOTAL_ ជួរ')),
+                    infoEmpty: @js(__('មិនមានទិន្នន័យ')),
+                    infoFiltered: @js(__('(ចម្រាញ់ពី _MAX_ ជួរ)')),
+                    zeroRecords: @js(__('រកមិនឃើញទិន្នន័យ')),
+                    emptyTable: @js(__('មិនមានទិន្នន័យក្នុងតារាង')),
                     paginate: {
-                        first: 'ដំបូង',
-                        previous: '‹ ថយក្រោយ',
-                        next: 'បន្ទាប់ ›',
-                        last: 'ចុងក្រោយ'
+                        first: @js(__('ដំបូង')),
+                        previous: @js(__('‹ ថយក្រោយ')),
+                        next: @js(__('បន្ទាប់ ›')),
+                        last: @js(__('ចុងក្រោយ'))
                     }
                 },
                 initComplete: function() {
@@ -204,7 +183,7 @@
                     const api = this.api();
                     api.columns().every(function() {
                         const header = $(this.header()).text().trim();
-                        if (header !== 'សកម្មភាព') return;
+                        if (header !== @js(__('សកម្មភាព'))) return;
                         const empty = this.nodes().toArray().every(td => !td.querySelector('a, button, form, input, select'));
                         if (empty) this.visible(false);
                     });

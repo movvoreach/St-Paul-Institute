@@ -70,27 +70,27 @@ class CertificateController extends Controller
             ? null : $this->certificates->issue($e, $request->user()))->filter();
 
         if (($data['enrollment_id'] ?? null) && $issued->isEmpty()) {
-            return back()->withErrors(['certificate' => 'និស្សិតនេះមិនទាន់បំពេញលក្ខខណ្ឌទទួលវិញ្ញាបនបត្រទេ (មេរៀនមិនទាន់ចប់ ឬវគ្គមិនទាន់អនុម័ត)។']);
+            return back()->withErrors(['certificate' => __('និស្សិតនេះមិនទាន់បំពេញលក្ខខណ្ឌទទួលវិញ្ញាបនបត្រទេ (មេរៀនមិនទាន់ចប់ ឬវគ្គមិនទាន់អនុម័ត)។')]);
         }
 
-        return back()->with('success', 'បានចេញវិញ្ញាបនបត្រ '.$issued->count().' ច្បាប់។');
+        return back()->with('success', __('បានចេញវិញ្ញាបនបត្រ ').$issued->count().__(' ច្បាប់។'));
     }
 
     public function revoke(Request $request, Certificate $certificate): RedirectResponse
     {
         $data = $request->validate(['reason' => ['required', 'string', 'min:5', 'max:500']], [
-            'reason.required' => 'សូមបញ្ចូលមូលហេតុនៃការដកហូត។',
+            'reason.required' => __('សូមបញ្ចូលមូលហេតុនៃការដកហូត។'),
         ]);
         $this->certificates->revoke($certificate, $request->user(), $data['reason']);
 
-        return back()->with('success', 'បានដកហូតវិញ្ញាបនបត្រ '.$certificate->certificate_no.'។');
+        return back()->with('success', __('បានដកហូតវិញ្ញាបនបត្រ ').$certificate->certificate_no.__('។'));
     }
 
     public function reinstate(Request $request, Certificate $certificate): RedirectResponse
     {
         $this->certificates->reinstate($certificate, $request->user());
 
-        return back()->with('success', 'បានស្ដារវិញ្ញាបនបត្រ '.$certificate->certificate_no.' វិញ។');
+        return back()->with('success', __('បានស្ដារវិញ្ញាបនបត្រ ').$certificate->certificate_no.__(' វិញ។'));
     }
 
     /** Public page opened from the QR code — no sign-in needed. */

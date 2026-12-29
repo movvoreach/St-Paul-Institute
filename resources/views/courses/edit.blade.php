@@ -1,6 +1,6 @@
 @extends('layouts.master')
 
-@section('title', 'កែប្រែវគ្គសិក្សា | LMS')
+@section('title', __('កែប្រែវគ្គសិក្សា | LMS'))
 
 @section('content')
 
@@ -158,11 +158,11 @@
                 <div class="col-sm-7">
 
                     <h1>
-                        កែប្រែវគ្គសិក្សា
+                        {{ __('កែប្រែវគ្គសិក្សា') }}
                     </h1>
 
                     <p class="mb-0">
-                        កែប្រែព័ត៌មានវគ្គសិក្សាដែលបានជ្រើសរើស។
+                        {{ __('កែប្រែព័ត៌មានវគ្គសិក្សាដែលបានជ្រើសរើស។') }}
                     </p>
 
                 </div>
@@ -173,18 +173,18 @@
 
                         <li class="breadcrumb-item">
                             <a href="{{ route('dashboard') }}">
-                                ផ្ទាំងគ្រប់គ្រង
+                                {{ __('ផ្ទាំងគ្រប់គ្រង') }}
                             </a>
                         </li>
 
                         <li class="breadcrumb-item">
                             <a href="{{ route('courses.index') }}">
-                                វគ្គសិក្សា
+                                {{ __('វគ្គសិក្សា') }}
                             </a>
                         </li>
 
                         <li class="breadcrumb-item active">
-                            កែប្រែ
+                            {{ __('កែប្រែ') }}
                         </li>
 
                     </ol>
@@ -201,7 +201,7 @@
         <div class="card-header">
 
             <h3 class="card-title mb-0">
-                ព័ត៌មានវគ្គសិក្សា
+                {{ __('ព័ត៌មានវគ្គសិក្សា') }}
             </h3>
 
         </div>

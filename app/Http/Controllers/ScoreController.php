@@ -72,9 +72,9 @@ class ScoreController extends Controller
         $r = app(\App\Services\ResultService::class)->finalizeCourse($course, $request->user());
 
         return redirect()->route('scores.index', ['course_id' => $course->course_id])->with('success',
-            "បានរក្សាទុកលទ្ធផល {$r['finalized']} នាក់"
-            .($r['already'] ? " · រក្សាទុករួចហើយ {$r['already']}" : '')
-            .($r['skipped'] ? " · គ្មានពិន្ទុ (រំលង) {$r['skipped']}" : '').'។');
+            __('បានរក្សាទុកលទ្ធផល :finalized នាក់', ['finalized' => $r['finalized']])
+            .($r['already'] ? __(' · រក្សាទុករួចហើយ :already', ['already' => $r['already']]) : '')
+            .($r['skipped'] ? __(' · គ្មានពិន្ទុ (រំលង) :skipped', ['skipped' => $r['skipped']]) : '').__('។'));
     }
 
     /** Remove one saved result so it can be corrected and finalized again. */
@@ -84,7 +84,7 @@ class ScoreController extends Controller
         $data = $request->validate(['reason' => ['required', 'string', 'min:5', 'max:500']]);
         app(\App\Services\ResultService::class)->reopen($enrollment, $request->user(), $data['reason']);
 
-        return redirect()->route('scores.index', ['course_id' => $enrollment->course_id])->with('success', 'បានបើកលទ្ធផលវិញ។');
+        return redirect()->route('scores.index', ['course_id' => $enrollment->course_id])->with('success', __('បានបើកលទ្ធផលវិញ។'));
     }
 
     public function grade(Request $request, HomeworkSubmission $submission)
@@ -99,7 +99,7 @@ class ScoreController extends Controller
         $submission->update($data + ['status' => 'graded', 'graded_at' => now()]);
 
         return redirect()->route('scores.index', ['course_id' => $submission->homework->course_id, 'tab' => 'grading'])
-            ->with('success', "បានដាក់ពិន្ទុ {$data['grade']}/{$submission->homework->max_points} ✓");
+            ->with('success', __('បានដាក់ពិន្ទុ :grade/:max_points ✓', ['grade' => $data['grade'], 'max_points' => $submission->homework->max_points]));
     }
 
     // ---------------------------------------------------------------------

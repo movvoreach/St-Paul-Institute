@@ -34,13 +34,13 @@
     </style>
 </head>
 <body>
-    <div class="bar"><b>{{ $meta['kh'] }} · {{ number_format($rows->count()) }} rows</b>
-        <span style="color:#6b7280;font-size:13px">ជ្រើស «Save as PDF» នៅក្នុងប្រអប់បោះពុម្ព</span>
-        <button type="button" onclick="window.print()">បោះពុម្ព / PDF</button></div>
+    <div class="bar"><b>{{ __($meta['kh']) }} · {{ number_format($rows->count()) }} rows</b>
+        <span style="color:#6b7280;font-size:13px">{{ __('ជ្រើស «Save as PDF» នៅក្នុងប្រអប់បោះពុម្ព') }}</span>
+        <button type="button" onclick="window.print()">{{ __('បោះពុម្ព / PDF') }}</button></div>
     <div class="sheet">
         <header>
             <img src="{{ asset('backend/dist/img/spilogo.png') }}" alt="">
-            <div><h1>{{ $meta['kh'] }} — {{ $meta['en'] }} report</h1><div>{{ $institution['name_en'] ?? '' }}{{ ! empty($institution['name_kh']) ? ' · '.$institution['name_kh'] : '' }}</div></div>
+            <div><h1>{{ __($meta['kh']) }} — {{ $meta['en'] }} report</h1><div>{{ $institution['name_en'] ?? '' }}{{ ! empty($institution['name_kh']) ? ' · '.$institution['name_kh'] : '' }}</div></div>
             <div class="meta">Generated {{ now()->format('d/m/Y H:i') }}<br>by {{ auth()->user()->name }}</div>
         </header>
         <p class="filters"><b>Filters:</b> {{ $filterText }}</p>

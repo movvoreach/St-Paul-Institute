@@ -49,6 +49,7 @@ class CurriculumApiController extends Controller
                     'content_type' => $l->content_type,
                     'duration_minutes' => $l->duration_minutes,
                     'visibility' => $l->visibility,
+                    'locked' => $l->locked(),
                     'video_url' => $l->video_url,
                     'summary' => $l->summary,
                 ])->values(),
@@ -56,6 +57,60 @@ class CurriculumApiController extends Controller
         });
 
         return response()->json(['data' => $data]);
+    }
+
+    public function prerequisites(Request $request, Course $course): JsonResponse
+    {
+        $this->authorizeCourse($request, $course);
+        $ids = $request->validate([
+            'ids' => 'present|array|max:30',
+            'ids.*' => 'integer|distinct|exists:courses,course_id',
+        ])['ids'];
+        DB::transaction(function () use ($course, $ids) {
+            Course::orderBy('course_id')->lockForUpdate()->pluck('course_id');
+            $queue = collect($ids);
+            $seen = collect();
+            while ($queue->isNotEmpty()) {
+                abort_if($queue->contains($course->course_id), 422, 'Circular prerequisite.');
+                $seen = $seen->merge($queue);
+                $queue = DB::table('course_prerequisites')->whereIn('course_id', $queue)
+                    ->pluck('required_id')->diff($seen)->unique();
+            }
+            $course->prerequisites()->sync($ids);
+        });
+        return response()->json(['data' => $ids]);
+    }
+
+    public function reorder(Request $request, Course $course): JsonResponse
+    {
+        $this->authorizeCourse($request, $course);
+        $groups = $request->validate([
+            'groups' => 'required|array|max:500',
+            'groups.*.number' => 'required|integer|distinct|min:1',
+            'groups.*.ids' => 'present|array',
+            'groups.*.ids.*' => 'required|integer|distinct',
+        ])['groups'];
+        DB::transaction(function () use ($course, $groups) {
+            Course::lockForUpdate()->findOrFail($course->course_id);
+            $modules = CourseModule::where('course_id', $course->course_id)->lockForUpdate()->get()->keyBy('module_number');
+            $lessons = $course->lessons()->lockForUpdate()->get()->groupBy('module_number');
+            $keys = $modules->keys()->merge($lessons->keys())->unique();
+            abort_if($keys->count() !== count($groups) || $keys->diff(array_column($groups, 'number'))->isNotEmpty(), 409, 'Reload the curriculum.');
+            // Reserve temporary numbers before swapping chapters under the unique index.
+            foreach ($modules as $number => $module) {
+                $module->update(['module_number' => $keys->max() + $number + count($groups)]);
+            }
+            foreach (array_values($groups) as $index => $group) {
+                $number = $group['number'];
+                $rows = $lessons->get($number, collect())->keyBy('content_lesson_id');
+                abort_if($rows->count() !== count($group['ids']) || $rows->keys()->diff($group['ids'])->isNotEmpty(), 422, 'Invalid chapter lessons.');
+                $modules->get($number)?->update(['module_number' => $index + 1]);
+                foreach (array_values($group['ids']) as $pos => $id) {
+                    $rows[$id]->update(['module_number' => $index + 1, 'position' => $pos + 1]);
+                }
+            }
+        });
+        return $this->index($request, $course);
     }
 
     public function storeModule(Request $request, Course $course): JsonResponse
@@ -92,7 +147,11 @@ class CurriculumApiController extends Controller
             'content_type' => ['nullable', Rule::in(['lesson', 'video', 'assignment', 'quiz'])],
             'summary' => ['nullable', 'string', 'max:1000'],
             'body' => ['nullable', 'string', 'max:50000'],
-            'video_url' => ['nullable', 'url', 'max:500', Rule::requiredIf(fn () => $request->input('content_type') === 'video')],
+            'video_url' => ['nullable', 'url:http,https', 'max:500', Rule::requiredIf(fn () => $request->input('content_type') === 'video' && !$request->hasFile('video'))],
+            'video' => 'nullable|file|mimes:mp4,webm|max:204800',
+            'external_url' => 'nullable|url:http,https|max:1000',
+            'attachments' => 'nullable|array|max:8',
+            'attachments.*' => 'file|mimes:pdf,jpg,jpeg,png,doc,docx,ppt,pptx,xlsx,txt,zip|max:51200',
             'duration_minutes' => ['nullable', 'integer', 'min:1', 'max:600'],
             'publish' => ['nullable', 'boolean'],
         ]);
@@ -107,7 +166,17 @@ class CurriculumApiController extends Controller
         }
 
         $publish = $v['publish'] ?? true;
+        $files = [];
+        foreach ($request->file('attachments', []) as $file) {
+            $files[] = ['name' => $file->getClientOriginalName(), 'path' => $file->store('content/attachments', 'local')];
+        }
         $lesson = ContentLesson::create([
+            'external_url' => $v['external_url'] ?? null,
+            'metadata' => [
+                'private_files' => true,
+                'attachments' => $files,
+                'video' => ['upload_path' => $request->file('video')?->store('content/videos', 'local')],
+            ],
             'course_id' => $course->course_id,
             'course_module_id' => $module?->course_module_id,
             'module_number' => $v['module_number'],
@@ -125,6 +194,15 @@ class CurriculumApiController extends Controller
         ]);
 
         return response()->json(['message' => 'Lesson added.', 'data' => ['id' => $lesson->content_lesson_id]], 201);
+    }
+
+    public function access(Request $request, ContentLesson $lesson): JsonResponse
+    {
+        $this->authorizeCourse($request, $lesson->course);
+        \Illuminate\Support\Facades\Gate::authorize('update', $lesson);
+        $request->validate(['locked' => 'required|boolean']);
+        $lesson->update(['metadata' => array_merge($lesson->metadata ?? [], ['locked' => $request->boolean('locked')])]);
+        return response()->json(['data' => ['locked' => $lesson->locked()]]);
     }
 
     public function destroyLesson(Request $request, ContentLesson $lesson): JsonResponse

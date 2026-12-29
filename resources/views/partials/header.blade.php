@@ -1,7 +1,3 @@
-@php
-    $khmerDate = \App\Helpers\KhmerDateHelper::format();
-@endphp
-
 <style>
     :root {
         --school-green: #1584c4;
@@ -45,32 +41,6 @@
 
     .school-header .header-icon-link i {
         font-size: 15px;
-    }
-
-    .school-header-date {
-        background: #f8fafc;
-        border: 1px solid var(--school-border);
-        border-radius: 8px;
-        padding: 7px 14px;
-        font-size: 13px;
-        line-height: 1.4;
-        color: var(--school-text);
-        white-space: nowrap;
-    }
-
-    .school-header-date .khmer-lunar {
-        color: var(--school-green-dark);
-        font-weight: 600;
-    }
-
-    .school-header-date .date-separator {
-        color: #9ca3af;
-        margin: 0 6px;
-    }
-
-    .school-header-date .khmer-solar {
-        color: var(--school-text);
-        font-weight: 500;
     }
 
     .school-user-link {
@@ -249,27 +219,11 @@
         </li>
     </ul>
 
-    {{-- Center: Khmer Date --}}
-    <div class="d-none d-md-flex align-items-center mx-auto px-2">
-        <div class="school-header-date">
-            <span id="khmer-header-date">
-                <span class="khmer-lunar">
-                    {{ $khmerDate['lunar'] }}
-                </span>
-
-                <span class="date-separator">
-                    ត្រូវនឹង
-                </span>
-
-                <span class="khmer-solar">
-                    {{ $khmerDate['solar'] }}
-                </span>
-            </span>
-        </div>
-    </div>
-
     {{-- Right: User Controls --}}
     <ul class="navbar-nav ml-auto">
+
+        {{-- Language --}}
+        <li class="nav-item d-flex align-items-center px-2">@include('partials.language-switch')</li>
 
         {{-- Notifications bell --}}
         @php
@@ -279,16 +233,16 @@
         @endphp
         <li class="nav-item dropdown">
             <a class="nav-link header-icon-link school-bell" href="#" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false"
-               aria-label="ការជូនដំណឹង{{ $bellUnread ? ' ('.$bellUnread.' មិនទាន់អាន)' : '' }}">
+               aria-label="{{ __('ការជូនដំណឹង') }}{{ $bellUnread ? ' ('.$bellUnread.__(' មិនទាន់អាន)') : '' }}">
                 <i class="far fa-bell"></i>
                 @if ($bellUnread)<span class="school-bell-count">{{ $bellUnread > 9 ? '9+' : $bellUnread }}</span>@endif
             </a>
             <div class="dropdown-menu dropdown-menu-right school-bell-menu">
                 <div class="school-bell-head">
-                    <strong>ការជូនដំណឹង</strong>
+                    <strong>{{ __('ការជូនដំណឹង') }}</strong>
                     @if ($bellUnread)
                         <form method="POST" action="{{ route('notifications.read_all') }}" class="m-0">@csrf
-                            <button type="submit" class="btn btn-link btn-sm p-0">អានទាំងអស់</button>
+                            <button type="submit" class="btn btn-link btn-sm p-0">{{ __('អានទាំងអស់') }}</button>
                         </form>
                     @endif
                 </div>
@@ -296,15 +250,15 @@
                     <a href="{{ route('notifications.open', $n->id) }}" class="school-bell-item {{ $n->read_at ? '' : 'unread' }}">
                         <i class="fas {{ $n->data['icon'] ?? 'fa-bell' }}"></i>
                         <span>
-                            <b>{{ $n->data['title'] ?? 'ការជូនដំណឹង' }}</b>
+                            <b>{{ $n->data['title'] ?? __('ការជូនដំណឹង') }}</b>
                             <small>{{ \Illuminate\Support\Str::limit($n->data['body'] ?? '', 80) }}</small>
                             <em>{{ $n->created_at->diffForHumans() }}</em>
                         </span>
                     </a>
                 @empty
-                    <div class="school-bell-empty"><i class="far fa-bell-slash"></i> មិនទាន់មានការជូនដំណឹងទេ</div>
+                    <div class="school-bell-empty"><i class="far fa-bell-slash"></i> {{ __('មិនទាន់មានការជូនដំណឹងទេ') }}</div>
                 @endforelse
-                <a href="{{ route('notifications.index') }}" class="school-bell-all">មើលទាំងអស់ →</a>
+                <a href="{{ route('notifications.index') }}" class="school-bell-all">{{ __('មើលទាំងអស់') }} →</a>
             </div>
         </li>
 
@@ -368,7 +322,7 @@
                     class="dropdown-item profile-link"
                 >
                     <i class="fas fa-user-circle mr-2"></i>
-                    ប្រវត្តិរូប
+                    {{ __('ប្រវត្តិរូប') }}
                 </a>
 
                 {{-- Website --}}
@@ -378,7 +332,7 @@
                     class="dropdown-item website-link"
                 >
                     <i class="fas fa-globe mr-2"></i>
-                    ទស្សនាគេហទំព័រ
+                    {{ __('ទស្សនាគេហទំព័រ') }}
                 </a>
 
                 <div class="dropdown-divider"></div>
@@ -397,7 +351,7 @@
                         class="dropdown-item logout-button border-0 bg-transparent w-100 text-left"
                     >
                         <i class="fas fa-power-off mr-2"></i>
-                        ចាកចេញ
+                        {{ __('ចាកចេញ') }}
                     </button>
                 </form>
 

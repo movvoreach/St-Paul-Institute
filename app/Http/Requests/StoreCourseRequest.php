@@ -26,6 +26,7 @@ class StoreCourseRequest extends FormRequest
         return [
             'course_category_id' => ['required', 'integer', 'exists:course_categories,course_category_id'],
             'department_id' => ['nullable', 'integer', 'exists:departments,department_id'],
+            'level' => ['nullable', 'in:beginner,intermediate,advanced'],
             'course_name' => ['required', 'string', 'max:150'],
             'description' => ['nullable', 'string'],
             // Optional settings from the mobile "Add Course" form.

@@ -1,6 +1,6 @@
 @extends('layouts.master')
 
-@section('title', 'វគ្គសិក្សា | Courses | LMS')
+@section('title', __('វគ្គសិក្សា | LMS'))
 
 @php
     /*
@@ -25,10 +25,10 @@
         (int) collect($enrolledStudentsMap[$course->course_id] ?? [])->count();
 
     $statusStyles = [
-        'public'    => ['badge' => 'badge-success', 'icon' => 'fa-globe', 'label' => 'សាធារណៈ (Public)'],
-        'published' => ['badge' => 'badge-success', 'icon' => 'fa-check-circle', 'label' => 'បានផ្សព្វផ្សាយ (Published)'],
-        'private'   => ['badge' => 'badge-warning', 'icon' => 'fa-lock', 'label' => 'ឯកជន (Private)'],
-        'draft'     => ['badge' => 'badge-secondary', 'icon' => 'fa-pencil-alt', 'label' => 'ព្រាង (Draft)'],
+        'public'    => ['badge' => 'badge-success', 'icon' => 'fa-globe', 'label' => __('សាធារណៈ (Public)')],
+        'published' => ['badge' => 'badge-success', 'icon' => 'fa-check-circle', 'label' => __('បានផ្សព្វផ្សាយ (Published)')],
+        'private'   => ['badge' => 'badge-warning', 'icon' => 'fa-lock', 'label' => __('ឯកជន (Private)')],
+        'draft'     => ['badge' => 'badge-secondary', 'icon' => 'fa-pencil-alt', 'label' => __('ព្រាង (Draft)')],
     ];
 
     $courseStatus = function ($visibility) use ($statusStyles) {
@@ -38,7 +38,7 @@
             return [
                 'badge' => 'badge-light border text-muted',
                 'icon' => 'fa-circle',
-                'label' => 'មិនបានកំណត់ (Not set)'
+                'label' => __('មិនបានកំណត់ (Not set)')
             ];
         }
 
@@ -85,10 +85,10 @@
         ->values();
 
     $courseSummary = [
-        ['icon' => 'fa-book', 'tint' => 'is-blue', 'value' => $courses->count(), 'label' => 'វគ្គសិក្សាសរុប'],
-        ['icon' => 'fa-user-graduate', 'tint' => 'is-sky', 'value' => $courses->sum(fn ($c) => $courseEnrollmentCount($c)), 'label' => 'ការចុះឈ្មោះសិស្ស'],
-        ['icon' => 'fa-play-circle', 'tint' => 'is-indigo', 'value' => $courses->sum(fn ($c) => $c->lessons_count ?? $c->lessons->count()), 'label' => 'មេរៀនសរុប'],
-        ['icon' => 'fa-user-slash', 'tint' => 'is-amber', 'value' => $courses->filter(fn ($c) => $courseTeacherNames($c)->isEmpty())->count(), 'label' => 'មិនទាន់មានគ្រូ'],
+        ['icon' => 'fa-book', 'tint' => 'info', 'value' => $courses->count(), 'label' => __('វគ្គសិក្សាសរុប')],
+        ['icon' => 'fa-user-graduate', 'tint' => 'hero', 'value' => $courses->sum(fn ($c) => $courseEnrollmentCount($c)), 'label' => __('ការចុះឈ្មោះសិស្ស')],
+        ['icon' => 'fa-play-circle', 'tint' => 'ok', 'value' => $courses->sum(fn ($c) => $c->lessons_count ?? $c->lessons->count()), 'label' => __('មេរៀនសរុប')],
+        ['icon' => 'fa-user-slash', 'tint' => 'warn', 'value' => $courses->filter(fn ($c) => $courseTeacherNames($c)->isEmpty())->count(), 'label' => __('មិនទាន់មានគ្រូ')],
     ];
 
     $statusOptions = $courses->pluck('visibility')
@@ -98,6 +98,10 @@
         ->sort()
         ->values();
 @endphp
+
+@push('styles')
+<link rel="stylesheet" href="{{ asset('backend/dist/css/admin-pages.css') }}?v={{ filemtime(public_path('backend/dist/css/admin-pages.css')) }}">
+@endpush
 
 @section('content')
 
@@ -129,139 +133,57 @@
 
         color: var(--text);
     }
-
-    /* =========================================================
-       PAGE HEADER
-       ========================================================= */
-
-    .course-page .content-header {
-        padding: 0 0 20px;
-    }
-
-    .course-page-header {
+    .course-page .course-toolbar.course-controls { border-radius: var(--ui-radius); box-shadow: var(--ui-shadow); margin-bottom: 1rem; }
+    .course-page .course-catalogue-head {
         display: flex;
-        align-items: flex-end;
+        align-items: center;
         justify-content: space-between;
-        gap: 20px;
+        flex-wrap: wrap;
+        gap: .75rem;
+        margin-bottom: 1rem;
     }
-
-    .course-page-heading {
-        min-width: 0;
-        flex: 1;
-    }
-
-    .course-breadcrumb {
-        padding: 0;
-        margin: 0 0 7px;
-        background: transparent;
-        font-size: 12.5px;
-    }
-
-    .course-breadcrumb a {
-        color: var(--green-dark);
-        text-decoration: none;
-    }
-
-    .course-breadcrumb a:hover {
-        color: var(--green);
-    }
-
-    .course-breadcrumb .active {
-        color: var(--muted);
-    }
-
-    .course-page-title {
-        margin: 0 0 4px;
-        color: var(--text);
-        font-family: var(--app-font);
-        font-size: 1.55rem;
-        font-weight: 600;
-        line-height: 1.45;
-    }
-
-    .course-page-subtitle {
+    .course-page .course-catalogue-head h2 {
         margin: 0;
-        color: var(--muted);
-        font-size: 13.5px;
-        line-height: 1.6;
+        font: 600 1.05rem/1.7 var(--app-font);
     }
+    .course-page .course-catalogue-head h2 i { margin-right: .35rem; }
+    .course-page .course-controls-row #courseSearchInput,
+    .course-page #courseFiltersButton { border-radius: .25rem; height: 42px; }
+    .course-page .course-view-switch { border-radius: .3rem; }
+    .course-page .course-controls #courseFilterOptions select { border-radius: .25rem; }
+    .course-page .course-view-switch button { border-radius: .25rem; }
+    .course-page #courseCardGrid.is-list { border-radius: .3rem; box-shadow: var(--ui-shadow); }
+    .course-page .is-list .course-list-head { background: #f8fafc; color: #354358; }
+    .course-page .is-list .course-card { background: #fff; }
+    .course-page .is-list .course-card:hover { background: #f8fafc; }
+    .course-page .course-card-actions .course-action-primary { background: var(--ui-primary) !important; border-color: var(--ui-primary) !important; box-shadow: none !important; border-radius: .25rem; }
+    .course-page .course-card-actions .course-more { border-radius: .25rem; }
+    .course-page .is-list .course-card-title { font: 600 1rem/1.65 var(--app-font); }
+    .course-page .is-list .course-list-code { font-size: .83rem; color: #52637a; }
+    .course-page .is-list .course-card-stats { flex-direction: column; align-items: flex-start; }
+    .course-page .is-list .course-card-actions { justify-content: center; align-items: center; }
+    .course-page .is-list .course-action-primary { flex: 0 0 auto; }
+    .course-page .lms-stat.hero .label { color: var(--ui-muted); }
+    .course-page .lms-stat.hero .value { color: var(--ui-ink); }
+    .course-page .is-list .course-list-head span:last-child { text-align: center; }
+    .course-page .course-card-actions .course-menu .btn.course-action-icon { line-height: 1.65; }
+    .course-page .course-card-actions .course-more { min-height: 42px; }
+    .course-page .course-card-actions .btn.course-action-primary { padding: .4rem .9rem; gap: .2rem; }
 
-    .course-page-header-actions .btn {
-        height: 40px;
-        padding: 0 17px;
-        border: 0;
-        border-radius: 8px;
-        background: var(--green);
-        font-size: 13.5px;
-        font-weight: 600;
-        box-shadow: 0 2px 5px rgba(5, 104, 160, .18);
-    }
-
-    .course-page-header-actions .btn:hover {
-        background: var(--green-dark);
-        box-shadow: 0 4px 10px rgba(5, 104, 160, .20);
-    }
-
-    /* =========================================================
-       SUMMARY
-       ========================================================= */
-
-    .course-summary {
-        display: grid;
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-        margin-bottom: 12px;
-        padding: 10px 0;
-        background: var(--surface);
-        border: 1px solid var(--border);
-        border-radius: var(--radius);
-    }
-    .course-summary-item {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        padding: 2px 16px;
-        border-left: 1px solid var(--border);
-    }
-    .course-summary-item:first-child { border-left: 0; }
-    .course-summary-item > span:last-child { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 9px; }
-    @media (max-width: 992px) {
-        .course-summary { row-gap: 10px; }
-        .course-summary-item:nth-child(odd) { border-left: 0; }
-        .course-summary-item { padding: 2px 9px; gap: 6px; }
-    }
-
-    .course-summary-item strong {
-        display: block;
-        font-size: 1.35rem;
-        font-weight: 700;
-        line-height: 1.2;
-        color: var(--text);
-    }
-
-    .course-summary-item small {
-        display: block;
-        font-size: 12.5px;
-        color: var(--muted);
-    }
-
-    .course-summary-icon {
-        display: inline-flex;
-        flex: 0 0 42px;
-        align-items: center;
-        justify-content: center;
-        width: 42px;
-        height: 42px;
-        border-radius: 10px;
-        font-size: 16px;
-    }
-
-    .course-summary-icon.is-blue { background: #eef7fc; color: #0568a0; }
-    .course-summary-icon.is-sky { background: #f0f9ff; color: #0284c7; }
-    .course-summary-icon.is-indigo { background: #eef2ff; color: #4f46e5; }
-    .course-summary-icon.is-amber { background: #fffbeb; color: #d97706; }
-
-    @media (max-width: 991.98px) {
-        .course-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .course-page .course-approval-tabs { padding: 0 .25rem; margin-bottom: 1rem; }
+    .course-page .course-approval-tabs a { font-size: .9rem; line-height: 1.8; }
+    .course-page .course-approval-tabs a.active { color: var(--ui-primary); }
+    .course-page .course-approval-tabs a.attention:not(.active) .count { background: #fff0c2; color: #874e00; }
+    .course-page .course-approval-tabs a:focus-visible { outline-offset: -2px; }
+    #enrollStudentModal .modal-body { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1rem; }
+    #enrollStudentModal .form-group { margin: 0; min-width: 0; }
+    #enrollStudentModal .form-group:first-child, #enrollStudentModal .form-group:last-child { grid-column: 1 / -1; }
+    @media (max-width: 767.98px) {
+        .course-page .lms-stats { grid-template-columns: repeat(2,minmax(0,1fr)); }
+        .course-page .lms-stats .lms-stat { min-height: 0; padding: .8rem; }
+        .course-page .lms-stat .ico { display: none; }
+        .course-page .course-catalogue-head .btn-lms { width: 100%; }
+        #enrollStudentModal .modal-body { grid-template-columns: minmax(0,1fr); }
     }
 
     /* =========================================================
@@ -941,103 +863,10 @@
     }
 
     /* =========================================================
-       MODALS
-       ========================================================= */
-
-    #assignTeacherModal .modal-content,
-    #enrollStudentModal .modal-content {
-        overflow: hidden;
-        border: 1px solid var(--border);
-        border-radius: 10px;
-        box-shadow: 0 15px 35px rgba(15, 23, 42, .15);
-    }
-
-    #assignTeacherModal .modal-header,
-    #enrollStudentModal .modal-header {
-        padding: 15px 18px;
-        background: #fff;
-        border-bottom: 1px solid var(--border);
-    }
-
-    #assignTeacherModal .modal-title,
-    #enrollStudentModal .modal-title {
-        color: var(--text);
-        font-size: 15px;
-        font-weight: 600;
-    }
-
-    #assignTeacherModal .modal-body,
-    #enrollStudentModal .modal-body {
-        padding: 20px 18px;
-    }
-
-    #assignTeacherModal label,
-    #enrollStudentModal label {
-        color: var(--text-secondary);
-        font-size: 13px;
-        font-weight: 600;
-    }
-
-    #assignTeacherModal .form-control,
-    #enrollStudentModal .form-control {
-        min-height: 40px;
-        border-color: #d1d5db;
-        border-radius: 7px;
-        font-size: 13px;
-        box-shadow: none;
-    }
-
-    #assignTeacherModal .form-control:focus,
-    #enrollStudentModal .form-control:focus {
-        border-color: var(--green);
-        box-shadow: 0 0 0 3px rgba(5, 104, 160, .15);
-    }
-
-    #assignTeacherModal .modal-footer,
-    #enrollStudentModal .modal-footer {
-        padding: 12px 18px;
-        border-top: 1px solid var(--border);
-    }
-
-    #assignTeacherModal .modal-footer .btn,
-    #enrollStudentModal .modal-footer .btn {
-        border-radius: 7px;
-        font-size: 13px;
-        font-weight: 500;
-    }
-
-    /* =========================================================
        RESPONSIVE
        ========================================================= */
 
-    @media (max-width: 991.98px) {
-        .course-page-header {
-            align-items: flex-start;
-        }
-
-        .course-page-title {
-            font-size: 1.4rem;
-        }
-    }
-
     @media (max-width: 767.98px) {
-        .course-page .content-header {
-            padding-bottom: 16px;
-        }
-
-        .course-page-header {
-            flex-direction: column;
-            align-items: stretch;
-        }
-
-        .course-page-header-actions {
-            width: 100%;
-        }
-
-        .course-page-header-actions .btn {
-            width: 100%;
-        }
-
         .course-toolbar {
             padding: 15px;
         }
@@ -1057,14 +886,6 @@
     }
 
     @media (max-width: 575.98px) {
-        .course-page-title {
-            font-size: 1.3rem;
-        }
-
-        .course-page-subtitle {
-            font-size: 12.5px;
-        }
-
         .course-toolbar {
             border-radius: 8px;
         }
@@ -1175,7 +996,7 @@
     .course-list-head, .course-list-code { display: none; }
     .course-heading { display: contents; }
     #courseCardGrid.is-list {
-        --columns: 54px minmax(180px, 1.5fr) minmax(135px, 1fr) minmax(130px, 1fr) 122px minmax(210px, 1.25fr);
+        --columns: 54px minmax(180px, 1.5fr) minmax(135px, 1fr) minmax(130px, 1fr) 135px 164px;
         display: block;
         margin: 0;
         container-type: inline-size;
@@ -1213,113 +1034,17 @@
     }
 </style>
 
-<div class="course-page">
-
-    {{-- =========================================================
-         PAGE HEADER
-         ========================================================= --}}
-    <section class="content-header px-0">
-
-        <div class="container-fluid px-0">
-
-            <div class="course-page-header">
-
-                <div class="course-page-heading">
-
-                    <ol class="breadcrumb course-breadcrumb">
-
-                        <li class="breadcrumb-item">
-                            <a href="{{ auth()->check() ? route('dashboard') : route('login') }}">
-                                Dashboard
-                            </a>
-                        </li>
-
-                        <li class="breadcrumb-item active">
-                            Courses
-                        </li>
-
-                    </ol>
-
-                    <h1 class="course-page-title">
-                        វគ្គសិក្សា (Courses)
-                    </h1>
-
-                    <p class="course-page-subtitle">
-                        @auth
-                        គ្រប់គ្រងព័ត៌មានវគ្គសិក្សា គ្រូបង្រៀន និងសិស្សដែលបានចុះឈ្មោះ។
-                        @else
-                        ស្វែងរកវគ្គសិក្សា និងមើលព័ត៌មានសង្ខេបនៃមេរៀននីមួយៗ។
-                        @endauth
-                    </p>
-
-                </div>
-
-                @auth
-                    <div class="course-page-header-actions">
-
-                        @perm('courses.create')
-                        <a
-                            href="{{ route('courses.create') }}"
-                            class="btn btn-primary"
-                        >
-                            <i class="fas fa-plus mr-1" aria-hidden="true"></i>
-                            បង្កើតវគ្គសិក្សា
-                        </a>
-                        @endperm
-
-                    </div>
-                @endauth
-
-            </div>
-
-        </div>
-
-    </section>
-
-
-    @if ($courses->isNotEmpty())
-        <div class="course-summary">
-            @foreach ($courseSummary as $item)
-                <div class="course-summary-item">
-                    <span class="course-summary-icon {{ $item['tint'] }}"><i class="fas {{ $item['icon'] }}" aria-hidden="true"></i></span>
-                    <span>
-                        <strong>{{ number_format($item['value']) }}</strong>
-                        <small>{{ $item['label'] }}</small>
-                    </span>
-                </div>
-            @endforeach
-        </div>
-    @endif
-
-    {{-- =========================================================
-         SUCCESS MESSAGE
-         ========================================================= --}}
-    @if (session('success'))
-
-        <div
-            class="alert alert-success alert-dismissible fade show"
-            role="alert"
-        >
-            <i class="fas fa-check-circle mr-2" aria-hidden="true"></i>
-            {{ session('success') }}
-
-            <button
-                type="button"
-                class="close"
-                data-dismiss="alert"
-                aria-label="Close"
-            >
-                <span aria-hidden="true">&times;</span>
-            </button>
-        </div>
-
-    @endif
-
+<div class="lms-page course-page">
+    @include('partials.lms.head', [
+        'icon' => 'fa-book-open',
+        'title' => __('វគ្គសិក្សា'),
+        'subtitle' => __('គ្រប់គ្រងវគ្គសិក្សា គ្រូបង្រៀន និងមេរៀន (Courses)'),
+    ])
 
     {{-- =========================================================
          VALIDATION ERROR
          ========================================================= --}}
-    @if ($errors->any())
+    @if ($errors->count() > 1)
 
         <div
             class="alert alert-danger alert-dismissible fade show"
@@ -1331,7 +1056,7 @@
                 aria-hidden="true"
             ></i>
 
-            សូមពិនិត្យព័ត៌មានខាងក្រោមម្តងទៀត។
+            {{ __('សូមពិនិត្យព័ត៌មានខាងក្រោមម្តងទៀត។') }}
 
             <ul class="mb-0 pl-4 mt-2">
 
@@ -1356,85 +1081,77 @@
 
     @endif
 
+    @auth
+        @php
+            $approvalTabs = ['' => ['label' => __('ទាំងអស់'), 'icon' => 'fa-th-large']]
+                + \App\Models\Course::APPROVAL_STATUSES
+                + ['archived' => ['label' => __('បណ្ណសារ'), 'icon' => 'fa-archive']];
+            $currentApproval = isset($approvalTabs[$approval ?? '']) ? ($approval ?? '') : '';
+        @endphp
+        <nav class="course-approval-tabs" aria-label="{{ __('ស្ថានភាពអនុម័ត') }}">
+            @foreach($approvalTabs as $key => $tab)
+                <a href="{{ route('courses.index', $key ? ['approval' => $key] : []) }}"
+                   @if($currentApproval === $key) aria-current="page" @endif
+                   class="{{ $currentApproval === $key ? 'active' : '' }} {{ $key === 'pending' ? 'attention' : '' }}">
+                    <i class="fas {{ $tab['icon'] }}" aria-hidden="true"></i> {{ __($tab['label']) }}
+                    @if(isset($approvalCounts[$key]))<span class="count">{{ $approvalCounts[$key] }}</span>@endif
+                </a>
+            @endforeach
+        </nav>
+    @endauth
 
-    {{-- =========================================================
-         EMPTY STATE
-         ========================================================= --}}
-    @if ($courses->isEmpty())
-
-        <div class="card course-toolbar">
-
-            <div class="card-body p-0">
-
-                <div class="course-empty-state">
-
-                    <span class="course-empty-icon">
-                        <i class="fas fa-book-open" aria-hidden="true"></i>
-                    </span>
-
-                    <h2 class="h5 font-weight-bold mb-2">
-                        មិនទាន់មានវគ្គសិក្សានៅឡើយទេ
-                    </h2>
-
-                    <p class="mb-4">
-                        @auth
-                        ចាប់ផ្តើមដោយបង្កើតវគ្គសិក្សាដំបូងរបស់អ្នក។
-                        @else
-                        វគ្គសិក្សានឹងបង្ហាញនៅទីនេះ នៅពេលមានទិន្នន័យ។
-                        @endauth
-                    </p>
-
-                    @auth
-
-                        @perm('courses.create')
-                        <a
-                            href="{{ route('courses.create') }}"
-                            class="btn btn-primary"
-                        >
-                            <i class="fas fa-plus mr-1" aria-hidden="true"></i>
-                            បង្កើតវគ្គសិក្សា
-                        </a>
-                        @endperm
-
-                    @else
-
-                        <a
-                            href="{{ route('login') }}"
-                            class="btn btn-primary"
-                        >
-                            <i class="fas fa-sign-in-alt mr-1" aria-hidden="true"></i>
-                            ចូលប្រើប្រាស់
-                        </a>
-
-                    @endauth
-
-                </div>
-
+    <div class="lms-stats">
+        @foreach($courseSummary as $item)
+            <div class="lms-stat {{ $item['tint'] }}">
+                <span class="ico"><i class="fas {{ $item['icon'] }}" aria-hidden="true"></i></span>
+                <div class="label">{{ $item['label'] }}</div>
+                <div class="value">{{ number_format($item['value']) }}</div>
             </div>
+        @endforeach
+    </div>
 
+    @if($courses->isEmpty())
+        <div class="lms-card lms-empty">
+            <i class="fas fa-book-open" aria-hidden="true"></i>
+            @if(!empty($currentApproval))
+                <p>{{ __('គ្មានវគ្គសិក្សាក្នុងស្ថានភាពនេះ។') }}</p>
+                <a class="btn-lms-soft" href="{{ route('courses.index') }}">{{ __('មើលទាំងអស់') }}</a>
+            @else
+                <p>{{ __('មិនទាន់មានវគ្គសិក្សា។') }}</p>
+                @auth
+                    @perm('courses.create')
+                        <a class="btn-lms" href="{{ route('courses.create') }}">{{ __('បង្កើតវគ្គសិក្សា') }}</a>
+                    @endperm
+                @else
+                    <a class="btn-lms" href="{{ route('login') }}">{{ __('ចូលប្រើប្រាស់') }}</a>
+                @endauth
+            @endif
         </div>
-
     @else
-
-
-        {{-- =====================================================
-             SEARCH / FILTER
-             ===================================================== --}}
         <div class="course-toolbar course-controls">
+            <div class="course-catalogue-head">
+                <h2><i class="fas fa-list text-primary" aria-hidden="true"></i> {{ __('បញ្ជីវគ្គសិក្សា') }}</h2>
+                @auth
+                    @perm('courses.create')
+                        <a class="btn-lms" href="{{ route('courses.create') }}"><i class="fas fa-plus" aria-hidden="true"></i> {{ __('បង្កើតវគ្គសិក្សា') }}</a>
+                    @endperm
+                @endauth
+            </div>
             <div class="course-controls-row">
                 <div class="course-query">
                     <i class="fas fa-search" aria-hidden="true"></i>
                     <input type="search" id="courseSearchInput" class="form-control" autocomplete="off"
-                           aria-label="ស្វែងរកវគ្គសិក្សា" placeholder="ស្វែងរកតាមឈ្មោះវគ្គ កូដ គ្រូ ឬប្រភេទ…">
+                           aria-label="{{ __('ស្វែងរកវគ្គសិក្សា') }}" placeholder="{{ __('ស្វែងរកតាមឈ្មោះវគ្គ កូដ គ្រូ ឬប្រភេទ…') }}">
                 </div>
+                <button type="button" id="clearCourseFilters" class="btn-lms-soft" hidden>{{ __('សម្អាត') }}</button>
                 <span id="courseResultCount" aria-live="polite"></span>
                 <button type="button" id="courseFiltersButton" class="btn" aria-expanded="false" aria-controls="courseFilterOptions">
-                    <i class="fas fa-sliders-h" aria-hidden="true"></i> តម្រង
+                    <i class="fas fa-sliders-h" aria-hidden="true"></i> {{ __('តម្រង') }}
                     <span id="courseFilterCount" class="badge badge-primary"></span>
                 </button>
-                <div class="course-view-switch" role="group" aria-label="ទម្រង់បង្ហាញវគ្គសិក្សា">
-                    <button type="button" data-course-view="grid" aria-pressed="true" aria-label="ទម្រង់កាត" title="ទម្រង់កាត (Grid)"><i class="fas fa-th-large" aria-hidden="true"></i></button>
-                    <button type="button" data-course-view="list" aria-pressed="false" aria-label="ទម្រង់បញ្ជី" title="ទម្រង់បញ្ជី (List)"><i class="fas fa-list-ul" aria-hidden="true"></i></button>
+                <div class="course-view-switch" role="group" aria-label="{{ __('ទម្រង់បង្ហាញវគ្គសិក្សា') }}">
+                    <button type="button" data-course-view="grid" aria-pressed="true" aria-label="{{ __('ទម្រង់កាត') }}" title="{{ __('ទម្រង់កាត (Grid)') }}"><i class="fas fa-th-large" aria-hidden="true"></i></button>
+                    <button type="button" data-course-view="list" aria-pressed="false" aria-label="{{ __('ទម្រង់បញ្ជី') }}" title="{{ __('ទម្រង់បញ្ជី (List)') }}"><i class="fas fa-list-ul" aria-hidden="true"></i></button>
                 </div>
             </div>
             <div id="courseFilterOptions" hidden>
@@ -1447,7 +1164,7 @@
                         for="courseCategoryFilter"
                     >
                         <i class="fas fa-tags mr-1" aria-hidden="true"></i>
-                        ប្រភេទ
+                        {{ __('ប្រភេទ') }}
                     </label>
 
                     <select
@@ -1456,7 +1173,7 @@
                     >
 
                         <option value="">
-                            ទាំងអស់ (All)
+                            {{ __('ទាំងអស់') }}
                         </option>
 
                         @foreach ($categoryOptions as $category)
@@ -1480,7 +1197,7 @@
                         for="courseStatusFilter"
                     >
                         <i class="fas fa-toggle-on mr-1" aria-hidden="true"></i>
-                        ស្ថានភាព
+                        {{ __('ស្ថានភាព') }}
                     </label>
 
                     <select
@@ -1489,7 +1206,7 @@
                     >
 
                         <option value="">
-                            ទាំងអស់ (All)
+                            {{ __('ទាំងអស់') }}
                         </option>
 
                         @foreach ($statusOptions as $statusOption)
@@ -1513,7 +1230,7 @@
                         for="courseSort"
                     >
                         <i class="fas fa-sort mr-1" aria-hidden="true"></i>
-                        តម្រៀប
+                        {{ __('តម្រៀប') }}
                     </label>
 
                     <select
@@ -1522,23 +1239,23 @@
                     >
 
                         <option value="newest">
-                            ថ្មីបំផុត (Newest)
+                            {{ __('ថ្មីបំផុត') }}
                         </option>
 
                         <option value="name">
-                            ឈ្មោះ A → Z (Name)
+                            {{ __('ឈ្មោះ A → Z') }}
                         </option>
 
                         <option value="code">
-                            កូដ (Code)
+                            {{ __('កូដ') }}
                         </option>
 
                         <option value="enrollments">
-                            ចុះឈ្មោះច្រើន
+                            {{ __('ចុះឈ្មោះច្រើន') }}
                         </option>
 
                         <option value="lessons">
-                            មេរៀនច្រើន
+                            {{ __('មេរៀនច្រើន') }}
                         </option>
 
                     </select>
@@ -1554,7 +1271,7 @@
                         for="coursePageSize"
                     >
                         <i class="fas fa-th-large mr-1" aria-hidden="true"></i>
-                        បង្ហាញ
+                        {{ __('បង្ហាញ') }}
                     </label>
 
                     <select
@@ -1566,7 +1283,7 @@
                         <option value="9" selected>9</option>
                         <option value="12">12</option>
                         <option value="24">24</option>
-                        <option value="all">ទាំងអស់ (All)</option>
+                        <option value="all">{{ __('ទាំងអស់') }}</option>
 
                     </select>
 
@@ -1577,28 +1294,12 @@
         </div>
 
 
-        @auth
-        @php
-            $approvalTabs = ['' => ['ទាំងអស់', 'All', 'fa-th-large']] + collect(\App\Models\Course::APPROVAL_STATUSES)->map(fn ($s) => [$s['label'], $s['en'], $s['icon']])->all() + ['archived' => ['បណ្ណសារ', 'Archived', 'fa-archive']];
-        @endphp
-        <div class="course-approval-tabs" role="tablist" aria-label="Approval status">
-            @foreach ($approvalTabs as $key => [$kh, $en, $icon])
-                @php $count = $key === '' ? null : ($key === 'archived' ? null : ($approvalCounts[$key] ?? 0)); @endphp
-                <a href="{{ route('courses.index', $key ? ['approval' => $key] : []) }}" role="tab" aria-selected="{{ ($approval ?? '') === $key ? 'true' : 'false' }}"
-                   class="{{ ($approval ?? '') === $key ? 'active' : '' }} {{ $key === 'pending' && $count ? 'attention' : '' }}">
-                    <i class="fas {{ $icon }}" aria-hidden="true"></i> {{ $kh }}
-                    @if ($count)<span class="count">{{ $count }}</span>@endif
-                </a>
-            @endforeach
-        </div>
-        @endauth
-
         {{-- =====================================================
              COURSE CARDS
              ===================================================== --}}
         <div class="row" id="courseCardGrid">
             <div class="course-list-head" aria-hidden="true">
-                <span>វគ្គសិក្សា</span><span>ប្រភេទ</span><span>គ្រូបង្រៀន</span><span>និស្សិត / មេរៀន</span><span>សកម្មភាព</span>
+                <span>{{ __('វគ្គសិក្សា') }}</span><span>{{ __('ប្រភេទ') }}</span><span>{{ __('គ្រូបង្រៀន') }}</span><span>{{ __('និស្សិត / មេរៀន') }}</span><span>{{ __('សកម្មភាព') }}</span>
             </div>
 
             @foreach ($courses as $course)
@@ -1703,12 +1404,12 @@
                                 {{ $course->course_name }}
                             </h3>
                             @if ($course->archived_at)
-                                <span class="badge badge-secondary" title="Archived {{ $course->archived_at->format('d/m/Y') }}"><i class="fas fa-archive mr-1" aria-hidden="true"></i>បណ្ណសារ (Archived)</span>
+                                <span class="badge badge-secondary" title="Archived {{ $course->archived_at->format('d/m/Y') }}"><i class="fas fa-archive mr-1" aria-hidden="true"></i>{{ __('បណ្ណសារ (Archived)') }}</span>
                             @endif
                             @auth
                             @unless ($course->isApproved())
                                 @php $ai = $course->approvalInfo(); @endphp
-                                <span class="badge badge-{{ $ai['class'] }}" title="{{ $ai['en'] }}"><i class="fas {{ $ai['icon'] }} mr-1" aria-hidden="true"></i>{{ $ai['label'] }}</span>
+                                <span class="badge badge-{{ $ai['class'] }}" title="{{ $ai['en'] }}"><i class="fas {{ $ai['icon'] }} mr-1" aria-hidden="true"></i>{{ __($ai['label']) }}</span>
                                 @if ($course->approval_status === 'rejected' && $course->review_note)
                                     <div class="course-review-note"><i class="fas fa-comment-dots mr-1" aria-hidden="true"></i>{{ \Illuminate\Support\Str::limit($course->review_note, 140) }}</div>
                                 @endif
@@ -1774,7 +1475,7 @@
 
                                         <span
                                             class="course-teacher-avatar course-teacher-avatar-empty"
-                                            title="មិនទាន់ចាត់តាំងគ្រូ"
+                                            title="{{ __('មិនទាន់ចាត់តាំងគ្រូ') }}"
                                         >
                                             <i
                                                 class="fas fa-user-slash"
@@ -1793,7 +1494,7 @@
 
                                     {{ $courseTeachers->isNotEmpty()
                                         ? $courseTeachers->implode(', ')
-                                        : 'មិនទាន់ចាត់តាំងគ្រូ'
+                                        : __('មិនទាន់ចាត់តាំងគ្រូ')
                                     }}
 
                                 </span>
@@ -1802,15 +1503,9 @@
 
 
                             {{-- Description --}}
-                            <p class="course-card-description">
-
-                                {{ \Illuminate\Support\Str::limit(
-                                    (string) $course->description,
-                                    110
-                                ) ?: 'មិនមានការពិពណ៌នា'
-                                }}
-
-                            </p>
+                            @if(filled($course->description))
+                                <p class="course-card-description">{{ \Illuminate\Support\Str::limit($course->description, 110) }}</p>
+                            @endif
 
 
                             {{-- Statistics --}}
@@ -1818,24 +1513,24 @@
 
                                 @perm('students.view')
                                     <a class="course-stat" href="{{ route('students.index', ['course_id' => $course->course_id]) }}"
-                                       aria-label="មើលនិស្សិត {{ number_format($enrollments) }} នាក់ ក្នុងវគ្គ {{ $course->course_name }}">
+                                       aria-label="{{ __('មើលនិស្សិត') }} {{ number_format($enrollments) }} {{ __('នាក់ ក្នុងវគ្គ') }} {{ $course->course_name }}">
                                         <i class="fas fa-users" aria-hidden="true"></i>
-                                        <strong>{{ number_format($enrollments) }}</strong> និស្សិត
+                                        <strong>{{ number_format($enrollments) }}</strong> {{ __('និស្សិត') }}
                                         <i class="fas fa-chevron-right" aria-hidden="true"></i>
                                     </a>
                                 @else
-                                    <span class="course-stat"><i class="fas fa-users" aria-hidden="true"></i> {{ number_format($enrollments) }} និស្សិត</span>
+                                    <span class="course-stat"><i class="fas fa-users" aria-hidden="true"></i> {{ number_format($enrollments) }} {{ __('និស្សិត') }}</span>
                                 @endperm
 
                                 @perm('chapters.view')
                                     <a class="course-stat" href="{{ route('courses.modules.index', $course) }}"
-                                       aria-label="មើលមេរៀនក្នុងវគ្គ {{ $course->course_name }}">
+                                       aria-label="{{ __('មើលមេរៀនក្នុងវគ្គ') }} {{ $course->course_name }}">
                                         <i class="fas fa-play-circle" aria-hidden="true"></i>
-                                        <strong>{{ number_format($lessonTotal) }}</strong> មេរៀន
+                                        <strong>{{ number_format($lessonTotal) }}</strong> {{ __('មេរៀន') }}
                                         <i class="fas fa-chevron-right" aria-hidden="true"></i>
                                     </a>
                                 @else
-                                    <span class="course-stat"><i class="fas fa-play-circle" aria-hidden="true"></i> {{ number_format($lessonTotal) }} មេរៀន</span>
+                                    <span class="course-stat"><i class="fas fa-play-circle" aria-hidden="true"></i> {{ number_format($lessonTotal) }} {{ __('មេរៀន') }}</span>
                                 @endperm
                             </div>
 
@@ -1854,21 +1549,21 @@
                                 <a
                                     href="{{ route('courses.modules.index', $course) }}"
                                     class="btn btn-sm btn-primary course-action-primary"
-                                    title="មើលមាតិកាវគ្គសិក្សា"
+                                    title="{{ __('មើលមាតិកាវគ្គសិក្សា') }}"
                                 >
                                     <i
-                                        class="fas fa-eye mr-1"
+                                        class="fas fa-eye"
                                         aria-hidden="true"
                                     ></i>
 
-                                    មើល
+                                    {{ __('មើល') }}
 
                                 </a>
                                 @endperm
 
 
                                 <button type="button" class="btn course-more" popovertarget="course-menu-{{ $course->course_id }}"
-                                        title="សកម្មភាពផ្សេងទៀត" aria-label="សកម្មភាពផ្សេងទៀត · {{ $course->course_name }}">
+                                        title="{{ __('សកម្មភាពផ្សេងទៀត') }}" aria-label="{{ __('សកម្មភាពផ្សេងទៀត') }} · {{ $course->course_name }}">
                                     <i class="fas fa-ellipsis-v" aria-hidden="true"></i>
                                 </button>
                                 <div class="course-menu" id="course-menu-{{ $course->course_id }}" popover="auto">
@@ -1877,7 +1572,7 @@
                                 <a
                                     href="{{ route('courses.edit', $course) }}"
                                     class="btn btn-sm btn-outline-primary course-action-icon"
-                                    title="កែប្រែវគ្គសិក្សា"
+                                    title="{{ __('កែប្រែវគ្គសិក្សា') }}"
                                     aria-label="Edit course"
                                 >
                                     <i
@@ -1894,7 +1589,7 @@
                                     type="button"
                                     class="btn btn-sm btn-outline-info course-action-icon btn-assign-teacher"
                                     data-course-id="{{ $course->course_id }}"
-                                    title="ចាត់តាំងគ្រូ"
+                                    title="{{ __('ចាត់តាំងគ្រូ') }}"
                                     aria-label="Assign teacher"
                                 >
                                     <i
@@ -1911,7 +1606,7 @@
                                     type="button"
                                     class="btn btn-sm btn-outline-success course-action-icon btn-enroll-student"
                                     data-course-id="{{ $course->course_id }}"
-                                    title="ចុះឈ្មោះសិស្ស"
+                                    title="{{ __('ចុះឈ្មោះសិស្ស') }}"
                                     aria-label="Enroll student"
                                 >
                                     <i
@@ -1927,7 +1622,7 @@
                                     @perm('courses.update')
                                     <form action="{{ route('courses.submit', $course) }}" method="POST" class="d-inline">
                                         @csrf
-                                        <button type="submit" class="btn btn-sm btn-primary course-action-icon" title="ស្នើសុំអនុម័ត (Submit for review)" aria-label="Submit course for review">
+                                        <button type="submit" class="btn btn-sm btn-primary course-action-icon" title="{{ __('ស្នើសុំអនុម័ត (Submit for review)') }}" aria-label="Submit course for review">
                                             <i class="fas fa-paper-plane" aria-hidden="true"></i>
                                         </button>
                                     </form>
@@ -1936,14 +1631,14 @@
                                 @perm('courses.publish')
                                 @unless ($course->archived_at)
                                     @if (! $course->isApproved() || $course->visibility === 'private')
-                                        <button type="button" class="btn btn-sm btn-success course-action-icon" title="អនុម័ត (Approve)" aria-label="Approve course"
+                                        <button type="button" class="btn btn-sm btn-success course-action-icon" title="{{ __('អនុម័ត (Approve)') }}" aria-label="Approve course"
                                             data-toggle="modal" data-target="#courseReviewModal" data-mode="approve" data-action="{{ route('courses.approve', $course) }}"
                                             data-course="{{ $course->course_code }} — {{ $course->course_name }}" data-visibility="{{ $course->visibility === 'private' ? 'public' : $course->visibility }}">
                                             <i class="fas fa-check" aria-hidden="true"></i>
                                         </button>
                                     @endif
                                     @if ($course->approval_status !== 'rejected')
-                                        <button type="button" class="btn btn-sm btn-outline-danger course-action-icon" title="បដិសេធ / ស្នើឱ្យកែ (Request changes)" aria-label="Reject course"
+                                        <button type="button" class="btn btn-sm btn-outline-danger course-action-icon" title="{{ __('បដិសេធ / ស្នើឱ្យកែ (Request changes)') }}" aria-label="Reject course"
                                             data-toggle="modal" data-target="#courseReviewModal" data-mode="reject" data-action="{{ route('courses.reject', $course) }}"
                                             data-course="{{ $course->course_code }} — {{ $course->course_name }}">
                                             <i class="fas fa-undo-alt" aria-hidden="true"></i>
@@ -1955,10 +1650,11 @@
                                 {{-- Archive / restore: keeps all history, closes the course for enrolment --}}
                                 @perm('courses.archive')
                                 <form action="{{ route($course->archived_at ? 'courses.restore' : 'courses.archive', $course) }}" method="POST" class="d-inline"
-                                    onsubmit="return confirm({{ $course->archived_at ? "'ស្ដារវគ្គសិក្សានេះវិញ? (Restore this course?)'" : "'រក្សាទុកវគ្គសិក្សានេះក្នុងបណ្ណសារ? វានឹងបាត់ពីកាតាឡុក ហើយបិទការចុះឈ្មោះ។ ប្រវត្តិសិក្សានៅដដែល។\n(Archive this course? History is kept.)'" }});">
+                                    data-confirm="{{ $course->archived_at ? __('ស្ដារវគ្គសិក្សានេះវិញ?') : __('រក្សាទុកវគ្គសិក្សានេះក្នុងបណ្ណសារ? វានឹងបាត់ពីកាតាឡុក ហើយបិទការចុះឈ្មោះ។ ប្រវត្តិសិក្សានៅដដែល។') }}"
+                                    onsubmit="return confirm(this.dataset.confirm)">
                                     @csrf
                                     <button type="submit" class="btn btn-sm {{ $course->archived_at ? 'btn-outline-success' : 'btn-outline-secondary' }} course-action-icon"
-                                        title="{{ $course->archived_at ? 'ស្ដារវិញ (Restore)' : 'រក្សាទុកក្នុងបណ្ណសារ (Archive)' }}" aria-label="{{ $course->archived_at ? 'Restore course' : 'Archive course' }}">
+                                        title="{{ $course->archived_at ? __('ស្ដារវិញ (Restore)') : __('រក្សាទុកក្នុងបណ្ណសារ (Archive)') }}" aria-label="{{ $course->archived_at ? 'Restore course' : 'Archive course' }}">
                                         <i class="fas {{ $course->archived_at ? 'fa-undo' : 'fa-archive' }}" aria-hidden="true"></i>
                                     </button>
                                 </form>
@@ -1970,7 +1666,7 @@
                                     action="{{ route('courses.destroy', $course) }}"
                                     method="POST"
                                     class="d-inline"
-                                    onsubmit="return confirm('តើអ្នកពិតជាចង់លុបវគ្គសិក្សានេះមែនទេ?\nAre you sure you want to delete this course?');"
+                                    onsubmit="return confirm(@js(__("តើអ្នកពិតជាចង់លុបវគ្គសិក្សានេះមែនទេ?\nAre you sure you want to delete this course?")));"
                                 >
 
                                     @csrf
@@ -1979,7 +1675,7 @@
                                     <button
                                         type="submit"
                                         class="btn btn-sm btn-outline-danger course-action-icon"
-                                        title="លុបវគ្គសិក្សា"
+                                        title="{{ __('លុបវគ្គសិក្សា') }}"
                                         aria-label="Delete course"
                                     >
                                         <i
@@ -1999,9 +1695,9 @@
                                 <a
                                     href="{{ route('courses.modules.index', $course) }}"
                                     class="btn course-action-browse"
-                                    title="មើលមាតិកាវគ្គសិក្សា"
+                                    title="{{ __('មើលមាតិកាវគ្គសិក្សា') }}"
                                 >
-                                    មើលមាតិកា
+                                    {{ __('មើលមាតិកា') }}
                                     <i class="fas fa-arrow-right" aria-hidden="true"></i>
                                 </a>
                                 @endperm
@@ -2030,11 +1726,11 @@
             </span>
 
             <h2 class="h6 font-weight-bold mb-2">
-                រកមិនឃើញវគ្គសិក្សា
+                {{ __('រកមិនឃើញវគ្គសិក្សា') }}
             </h2>
 
             <p class="mb-3">
-                សូមព្យាយាមផ្លាស់ប្តូរពាក្យស្វែងរក ឬតម្រងរបស់អ្នក។
+                {{ __('សូមព្យាយាមផ្លាស់ប្តូរពាក្យស្វែងរក ឬតម្រងរបស់អ្នក។') }}
             </p>
 
             <button
@@ -2047,7 +1743,7 @@
                     aria-hidden="true"
                 ></i>
 
-                កំណត់តម្រងឡើងវិញ
+                {{ __('កំណត់តម្រងឡើងវិញ') }}
 
             </button>
 
@@ -2114,7 +1810,7 @@
 >
 
     <div
-        class="modal-dialog modal-dialog-centered"
+        class="modal-dialog modal-lg"
         role="document"
     >
 
@@ -2139,7 +1835,7 @@
                         class="modal-title"
                         id="assignTeacherModalLabel"
                     >
-                        ចាត់តាំងគ្រូបង្រៀន
+                        {{ __('ចាត់តាំងគ្រូបង្រៀន') }}
                     </h5>
 
                     <button
@@ -2158,8 +1854,8 @@
 
                     <div class="form-group mb-0">
 
-                        <label>
-                            គ្រូបង្រៀន
+                        <label for="assign_teacher_id">
+                            {{ __('គ្រូបង្រៀន') }}
                             <span class="text-danger">*</span>
                         </label>
 
@@ -2172,7 +1868,7 @@
                         >
 
                             <option value="">
-                                -- ជ្រើសរើសគ្រូ --
+                                -- {{ __('ជ្រើសរើសគ្រូ') }} --
                             </option>
 
                             @foreach($teachers as $teacher)
@@ -2197,7 +1893,7 @@
                         class="btn btn-secondary"
                         data-dismiss="modal"
                     >
-                        បិទ
+                        {{ __('បោះបង់') }}
                     </button>
 
                     <button
@@ -2205,7 +1901,7 @@
                         class="btn btn-primary"
                     >
                         <i class="fas fa-save mr-1"></i>
-                        រក្សាទុក
+                        {{ __('រក្សាទុក') }}
                     </button>
 
                 </div>
@@ -2232,7 +1928,7 @@
 >
 
     <div
-        class="modal-dialog modal-dialog-centered"
+        class="modal-dialog modal-lg"
         role="document"
     >
 
@@ -2257,7 +1953,7 @@
                         class="modal-title"
                         id="enrollStudentModalLabel"
                     >
-                        ចុះឈ្មោះសិស្ស
+                        {{ __('ចុះឈ្មោះសិស្ស') }}
                     </h5>
 
                     <button
@@ -2276,8 +1972,8 @@
 
                     <div class="form-group">
 
-                        <label>
-                            សិស្ស
+                        <label for="enroll_student_id">
+                            {{ __('សិស្ស') }}
                             <span class="text-danger">*</span>
                         </label>
 
@@ -2290,7 +1986,7 @@
                         >
 
                             <option value="">
-                                -- ជ្រើសរើសសិស្ស --
+                                -- {{ __('ជ្រើសរើសសិស្ស') }} --
                             </option>
 
                             @foreach($students as $student)
@@ -2309,14 +2005,14 @@
 
                     <div class="form-group">
 
-                        <label>
-                            កាលបរិច្ឆេទចុះឈ្មោះ
+                        <label for="enroll_date">
+                            {{ __('កាលបរិច្ឆេទចុះឈ្មោះ') }}
                             <span class="text-danger">*</span>
                         </label>
 
                         <input
                             type="date"
-                            name="enrollment_date"
+                            id="enroll_date" name="enrollment_date"
                             class="form-control"
                             value="{{ date('Y-m-d') }}"
                             required
@@ -2327,27 +2023,27 @@
 
                     <div class="form-group">
 
-                        <label>
-                            ស្ថានភាព
+                        <label for="enroll_status">
+                            {{ __('ស្ថានភាព') }}
                             <span class="text-danger">*</span>
                         </label>
 
                         <select
-                            name="status"
+                            id="enroll_status" name="status"
                             class="form-control"
                             required
                         >
 
                             <option value="studying">
-                                កំពុងសិក្សា (Studying)
+                                {{ __('កំពុងសិក្សា (Studying)') }}
                             </option>
 
                             <option value="completed">
-                                បានបញ្ចប់ (Completed)
+                                {{ __('បានបញ្ចប់ (Completed)') }}
                             </option>
 
                             <option value="dropped">
-                                បោះបង់ (Dropped)
+                                {{ __('បោះបង់ (Dropped)') }}
                             </option>
 
                         </select>
@@ -2357,12 +2053,12 @@
 
                     <div class="form-group mb-0">
 
-                        <label>
-                            កំណត់ចំណាំ
+                        <label for="enroll_note">
+                            {{ __('កំណត់ចំណាំ') }}
                         </label>
 
                         <textarea
-                            name="note"
+                            id="enroll_note" name="note" maxlength="1000"
                             class="form-control"
                             rows="3"
                         ></textarea>
@@ -2379,7 +2075,7 @@
                         class="btn btn-secondary"
                         data-dismiss="modal"
                     >
-                        បិទ
+                        {{ __('បោះបង់') }}
                     </button>
 
                     <button
@@ -2387,7 +2083,7 @@
                         class="btn btn-primary"
                     >
                         <i class="fas fa-save mr-1"></i>
-                        រក្សាទុក
+                        {{ __('រក្សាទុក') }}
                     </button>
 
                 </div>
@@ -2495,13 +2191,6 @@
 
         });
 
-
-        @if ($errors->any())
-
-            alert('Please check the form and try again.');
-
-        @endif
-
     });
 </script>
 
@@ -2562,7 +2251,10 @@
             });
         });
         try {
-            if (localStorage.getItem('courses.view') === 'list') setCourseView('list');
+            const saved = localStorage.getItem('courses.view');
+            if (saved === 'list' || (!saved && window.matchMedia('(min-width: 1280px)').matches)) {
+                setCourseView('list');
+            }
         } catch {}
 
         var cards = Array.prototype.slice.call(
@@ -2581,8 +2273,6 @@
 
         var searchInput =
             document.getElementById('courseSearchInput');
-
-
 
         var categoryFilter =
             document.getElementById('courseCategoryFilter');
@@ -2656,7 +2346,7 @@
                 fieldValue(sortSelect) || 'newest';
 
             var sorted =
-                cards.slice().sort(function(first, second) {
+                cards.sort(function(first, second) {
 
                     var firstNumber;
                     var secondNumber;
@@ -2883,6 +2573,7 @@
         function render() {
             const changed = Array.from(filterOptions.querySelectorAll('select')).filter(select => select.value !== select.dataset.initialValue);
             document.getElementById('courseFilterCount').textContent = changed.length || '';
+            document.getElementById('clearCourseFilters').hidden = !changed.length && !searchInput.value;
 
             var list =
                 matchingCards();
@@ -2931,6 +2622,7 @@
             });
 
 
+            grid.hidden = list.length === 0;
             if (noResults) {
 
                 noResults.classList.toggle(
@@ -2946,7 +2638,7 @@
                 if (list.length === 0) {
 
                     counter.textContent =
-                        'មិនមានលទ្ធផល (No results)';
+                        @js(__('មិនមានលទ្ធផល'));
 
                 } else {
 
@@ -2960,17 +2652,17 @@
 
 
                     counter.textContent =
-                        'បង្ហាញ ' +
+                        @js(__('បង្ហាញ ')) +
                         from +
                         '–' +
                         to +
-                        ' នៃ ' +
+                        @js(__(' នៃ ')) +
                         list.length +
-                        ' វគ្គសិក្សា' +
+                        @js(__(' វគ្គសិក្សា')) +
                         (
                             list.length === totalCourses
                                 ? ''
-                                : ' (ចម្រាញ់ពី ' +
+                                : @js(__(' (ចម្រាញ់ពី ')) +
                                   totalCourses +
                                   ')'
                         );
@@ -3131,6 +2823,10 @@
         }
 
 
+        document.getElementById('clearCourseFilters').addEventListener('click', function () {
+            resetButton.click();
+            searchInput.focus();
+        });
         if (resetButton) {
 
             resetButton.addEventListener(
@@ -3180,8 +2876,8 @@
 
 @perm('courses.publish')
 <div class="modal fade" id="courseReviewModal" tabindex="-1" role="dialog" aria-labelledby="courseReviewTitle" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered" role="document">
-        <form method="POST" class="modal-content" id="courseReviewForm" style="border-radius:16px">
+    <div class="modal-dialog modal-lg" role="document">
+        <form method="POST" class="modal-content" id="courseReviewForm">
             @csrf
             <div class="modal-header">
                 <h5 class="modal-title" id="courseReviewTitle"></h5>
@@ -3190,11 +2886,11 @@
             <div class="modal-body">
                 <p class="mb-3"><b id="courseReviewName"></b></p>
                 <div class="form-group" id="courseReviewVisibility">
-                    <label for="crv">អ្នកណាអាចមើលឃើញ (Who can see it)</label>
+                    <label for="crv">{{ __('អ្នកណាអាចមើលឃើញ (Who can see it)') }}</label>
                     <select name="visibility" id="crv" class="form-control">
-                        <option value="public">សាធារណៈ — គ្រប់គ្នា (Public)</option>
-                        <option value="university_students">តែនិស្សិតសាកលវិទ្យាល័យ (University students)</option>
-                        <option value="private">ឯកជន — តែនិស្សិតដែលបានចុះឈ្មោះ (Private, enrolled only)</option>
+                        <option value="public">{{ __('សាធារណៈ — គ្រប់គ្នា (Public)') }}</option>
+                        <option value="university_students">{{ __('តែនិស្សិតសាកលវិទ្យាល័យ (University students)') }}</option>
+                        <option value="private">{{ __('ឯកជន — តែនិស្សិតដែលបានចុះឈ្មោះ (Private, enrolled only)') }}</option>
                     </select>
                 </div>
                 <div class="form-group mb-0">
@@ -3203,7 +2899,7 @@
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-light" data-dismiss="modal">បោះបង់</button>
+                <button type="button" class="btn btn-light" data-dismiss="modal">{{ __('បោះបង់') }}</button>
                 <button type="submit" class="btn" id="courseReviewSubmit"></button>
             </div>
         </form>
@@ -3217,8 +2913,6 @@
     .course-approval-tabs a { display: inline-flex; flex-shrink: 0; align-items: center; gap: 6px; padding: 10px 4px; border-bottom: 3px solid transparent; color: #52637a; font-size: 13.5px; font-weight: 600; }
     .course-approval-tabs a:hover { color: #0568a0; text-decoration: none; }
     .course-approval-tabs a.active { color: #0568a0; border-color: currentColor; }
-
-
 
     .course-approval-tabs a .count { background: #e2e8f0; color: #334155; border-radius: 99px; padding: 0 7px; font-size: 11.5px; }
     .course-approval-tabs a.attention .count { background: #f59e0b; color: #fff; }
@@ -3234,13 +2928,13 @@ $(function () {
         const b = $(e.relatedTarget), approve = b.data('mode') === 'approve';
         $('#courseReviewForm').attr('action', b.data('action'));
         $('#courseReviewName').text(b.data('course'));
-        $('#courseReviewTitle').text(approve ? 'អនុម័តវគ្គសិក្សា (Approve course)' : 'ស្នើឱ្យកែប្រែ (Request changes)');
+        $('#courseReviewTitle').text(approve ? @js(__('អនុម័តវគ្គសិក្សា (Approve course)')) : @js(__('ស្នើឱ្យកែប្រែ (Request changes)')));
         $('#courseReviewVisibility').toggle(approve);
         $('#crv').prop('disabled', !approve).val(b.data('visibility') || 'public');
-        $('#courseReviewNoteLabel').text(approve ? 'មតិយោបល់ (ស្រេចចិត្ត)' : 'មូលហេតុ — គ្រូនឹងឃើញសារនេះ *');
+        $('#courseReviewNoteLabel').text(approve ? @js(__('មតិយោបល់ (ស្រេចចិត្ត)')) : @js(__('មូលហេតុ — គ្រូនឹងឃើញសារនេះ *')));
         $('#crn').val('').prop('required', !approve).attr('minlength', approve ? null : 5);
         $('#courseReviewSubmit').attr('class', 'btn ' + (approve ? 'btn-success' : 'btn-danger'))
-            .text(approve ? 'អនុម័ត (Approve)' : 'ផ្ញើត្រឡប់ទៅគ្រូ (Send back)');
+            .text(approve ? @js(__('អនុម័ត (Approve)')) : @js(__('ផ្ញើត្រឡប់ទៅគ្រូ (Send back)')));
     });
 });
 </script>

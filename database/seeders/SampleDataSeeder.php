@@ -103,7 +103,7 @@ class SampleDataSeeder extends Seeder
         }
 
         // ---------------------------------------------------------------------
-        // 3. Academic Years, Semesters & Classrooms
+        // 3. Academic Years & Semesters
         // ---------------------------------------------------------------------
         $ay2024 = AcademicYear::updateOrCreate(
             ['year_name' => '2024-2025'],
@@ -148,28 +148,6 @@ class SampleDataSeeder extends Seeder
             ], 'semester_id');
         } else {
             $sem2Id = $sem2->semester_id;
-        }
-
-        $classRoomsData = [
-            ['room_code' => 'LAB-101', 'room_name' => 'Software Engineering & AI Innovation Lab'],
-            ['room_code' => 'LAB-204', 'room_name' => 'Cloud & High-Speed Network Systems Lab'],
-            ['room_code' => 'ROOM-302', 'room_name' => 'Interactive Design & Prototyping Studio'],
-            ['room_code' => 'ONLINE-01', 'room_name' => 'E-Learning Virtual Interactive Lecture Room'],
-        ];
-
-        $classRoomIds = [];
-        foreach ($classRoomsData as $crd) {
-            $existing = DB::table('class_rooms')->where('room_code', $crd['room_code'])->first();
-            if ($existing) {
-                $classRoomIds[$crd['room_code']] = $existing->class_room_id;
-            } else {
-                $classRoomIds[$crd['room_code']] = DB::table('class_rooms')->insertGetId([
-                    'room_code' => $crd['room_code'],
-                    'room_name' => $crd['room_name'],
-                    'created_at' => now(),
-                    'updated_at' => now(),
-                ], 'class_room_id');
-            }
         }
 
         // ---------------------------------------------------------------------
@@ -1006,74 +984,6 @@ class SampleDataSeeder extends Seeder
                     );
 
                     $totalLessonsCreated++;
-
-                    // Seed auxiliary tables for rich testing
-                    // 1. Content Chapters
-                    DB::table('content_chapters')->updateOrInsert(
-                        ['content_lesson_id' => $lesson->content_lesson_id, 'sort_order' => 1],
-                        [
-                            'title' => 'Part 1: Theoretical Overview & Principles',
-                            'summary' => 'Introduction to core concepts and background analysis.',
-                            'content' => '<p>Detailed lecture notes covering the underlying science and operational mechanisms.</p>',
-                            'is_published' => true,
-                            'updated_at' => now(),
-                            'created_at' => now(),
-                        ]
-                    );
-                    DB::table('content_chapters')->updateOrInsert(
-                        ['content_lesson_id' => $lesson->content_lesson_id, 'sort_order' => 2],
-                        [
-                            'title' => 'Part 2: Practical Walkthrough & Verification',
-                            'summary' => 'Hands-on console demonstrations and error mitigation steps.',
-                            'content' => '<p>Step-by-step practical implementation guidelines with code review highlights.</p>',
-                            'is_published' => true,
-                            'updated_at' => now(),
-                            'created_at' => now(),
-                        ]
-                    );
-
-                    // 2. Content Video (if video type)
-                    if ($chosenVideoUrl) {
-                        DB::table('content_videos')->updateOrInsert(
-                            ['content_lesson_id' => $lesson->content_lesson_id],
-                            [
-                                'title' => $lesson->title,
-                                'description' => $lesson->summary,
-                                'video_url' => $chosenVideoUrl,
-                                'duration_seconds' => $lesson->duration_minutes * 60,
-                                'sort_order' => 1,
-                                'is_published' => true,
-                                'updated_at' => now(),
-                                'created_at' => now(),
-                            ]
-                        );
-                    }
-
-                    // 3. Content Documents & Cheat Sheets
-                    DB::table('content_documents')->updateOrInsert(
-                        ['content_lesson_id' => $lesson->content_lesson_id, 'title' => 'Lecture Slide Deck (PDF)'],
-                        [
-                            'description' => 'Comprehensive visual slides and architecture diagrams for ' . $lesson->title,
-                            'file_path' => 'content/documents/lecture_notes_' . $lesson->content_lesson_id . '.pdf',
-                            'sort_order' => 1,
-                            'is_published' => true,
-                            'updated_at' => now(),
-                            'created_at' => now(),
-                        ]
-                    );
-
-                    // 4. Content Resources (Documentation links)
-                    DB::table('content_resources')->updateOrInsert(
-                        ['content_lesson_id' => $lesson->content_lesson_id, 'title' => 'Official Framework Documentation'],
-                        [
-                            'description' => 'Authoritative references and community guidelines.',
-                            'external_url' => 'https://vuejs.org/guide/introduction.html',
-                            'sort_order' => 1,
-                            'is_published' => true,
-                            'updated_at' => now(),
-                            'created_at' => now(),
-                        ]
-                    );
                 }
             }
         }
@@ -1110,7 +1020,6 @@ class SampleDataSeeder extends Seeder
                         'course_id' => $course->course_id,
                     ],
                     [
-                        'class_room_id' => $classRoomIds['LAB-101'] ?? null,
                         'academic_year_id' => $ay2025->academic_year_id,
                         'semester_id' => $sem1Id,
                         'enrollment_date' => now()->subDays($ep['days'])->toDateString(),

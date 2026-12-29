@@ -1,6 +1,6 @@
 @extends('layouts.master')
 
-@section('title', 'ការជូនដំណឹង | LMS')
+@section('title', __('ការជូនដំណឹង | LMS'))
 
 @push('styles')
     <link rel="stylesheet" href="{{ asset('backend/dist/css/admin-pages.css') }}?v={{ filemtime(public_path('backend/dist/css/admin-pages.css')) }}">
@@ -21,16 +21,16 @@
 
 @section('content')
 <div class="lms-page">
-    @include('partials.lms.head', ['icon' => 'fa-bell', 'title' => 'ការជូនដំណឹង', 'subtitle' => 'ចម្លើយក្នុងវេទិកា ការរាយការណ៍ និងការរំលឹកប្រតិទិន (Notifications)'])
+    @include('partials.lms.head', ['icon' => 'fa-bell', 'title' => __('ការជូនដំណឹង'), 'subtitle' => __('ចម្លើយក្នុងវេទិកា ការរាយការណ៍ និងការរំលឹកប្រតិទិន (Notifications)')])
 
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-3" style="gap:10px">
         <div class="lms-tabs" role="tablist">
-            <a href="{{ route('notifications.index') }}" class="{{ $filter === 'all' ? 'active' : '' }}">ទាំងអស់</a>
-            <a href="{{ route('notifications.index', ['filter' => 'unread']) }}" class="{{ $filter === 'unread' ? 'active' : '' }}">មិនទាន់អាន <span class="count">{{ $unread }}</span></a>
+            <a href="{{ route('notifications.index') }}" class="{{ $filter === 'all' ? 'active' : '' }}">{{ __('ទាំងអស់') }}</a>
+            <a href="{{ route('notifications.index', ['filter' => 'unread']) }}" class="{{ $filter === 'unread' ? 'active' : '' }}">{{ __('មិនទាន់អាន') }} <span class="count">{{ $unread }}</span></a>
         </div>
         @if ($unread)
             <form method="POST" action="{{ route('notifications.read_all') }}">@csrf
-                <button class="btn-lms-soft"><i class="fas fa-check-double" aria-hidden="true"></i> សម្គាល់ថាបានអានទាំងអស់</button>
+                <button class="btn-lms-soft"><i class="fas fa-check-double" aria-hidden="true"></i> {{ __('សម្គាល់ថាបានអានទាំងអស់') }}</button>
             </form>
         @endif
     </div>
@@ -45,14 +45,14 @@
             <a href="{{ route('notifications.open', $n->id) }}" class="nt-row {{ $n->read_at ? '' : 'unread' }}">
                 <span class="ic {{ $kind }}"><i class="fas {{ $icon }}" aria-hidden="true"></i></span>
                 <span class="b">
-                    <span class="t d-block">{{ $d['title'] ?? 'ការជូនដំណឹង' }}</span>
+                    <span class="t d-block">{{ $d['title'] ?? __('ការជូនដំណឹង') }}</span>
                     @if (! empty($d['body']))<span class="m d-block">{{ $d['body'] }}</span>@endif
                     <span class="m d-block" title="{{ $n->created_at->format('d/m/Y H:i') }}"><i class="far fa-clock" aria-hidden="true"></i> {{ $n->created_at->diffForHumans() }}</span>
                 </span>
                 @unless ($n->read_at)<span class="dot" aria-label="Unread"></span>@endunless
             </a>
         @empty
-            <div class="lms-empty"><i class="far fa-bell-slash" aria-hidden="true"></i> {{ $filter === 'unread' ? 'អ្នកបានអានការជូនដំណឹងទាំងអស់ហើយ។' : 'មិនទាន់មានការជូនដំណឹងទេ។' }}</div>
+            <div class="lms-empty"><i class="far fa-bell-slash" aria-hidden="true"></i> {{ $filter === 'unread' ? __('អ្នកបានអានការជូនដំណឹងទាំងអស់ហើយ។') : __('មិនទាន់មានការជូនដំណឹងទេ។') }}</div>
         @endforelse
         @if ($notifications->hasPages())
             <div class="lms-card-body">{{ $notifications->links('pagination::bootstrap-4') }}</div>

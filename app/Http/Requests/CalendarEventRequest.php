@@ -46,7 +46,7 @@ class CalendarEventRequest extends FormRequest
 
     public function attributes(): array
     {
-        return ['title' => 'ចំណងជើង', 'starts_on' => 'ថ្ងៃចាប់ផ្ដើម', 'ends_on' => 'ថ្ងៃបញ្ចប់', 'event_type' => 'ប្រភេទ'];
+        return ['title' => __('ចំណងជើង'), 'starts_on' => __('ថ្ងៃចាប់ផ្ដើម'), 'ends_on' => __('ថ្ងៃបញ្ចប់'), 'event_type' => __('ប្រភេទ')];
     }
 
     /** Values ready for the events table. */

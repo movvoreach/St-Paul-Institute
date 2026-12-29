@@ -117,7 +117,7 @@ class CalendarController extends Controller
         AuditLog::record('calendar.event_created', $event, 'Created calendar item "'.$event->title.'"', null, $event->only(['event_type', 'audience', 'starts_at', 'ends_at', 'course_id']));
 
         return redirect()->route('calendar.index', ['date' => $event->starts_at->toDateString()])
-            ->with('success', 'បានបន្ថែម "'.$event->title.'" ទៅប្រតិទិន។');
+            ->with('success', __('បានបន្ថែម "').$event->title.__('" ទៅប្រតិទិន។'));
     }
 
     public function edit(Request $request, Event $event): View
@@ -134,19 +134,19 @@ class CalendarController extends Controller
         $event->update($request->eventData());
         AuditLog::record('calendar.event_updated', $event, 'Updated calendar item "'.$event->title.'"', $old, $event->only(array_keys($old)));
 
-        return redirect()->route('calendar.events.show', $event)->with('success', 'បានកែប្រែព្រឹត្តិការណ៍ដោយជោគជ័យ។');
+        return redirect()->route('calendar.events.show', $event)->with('success', __('បានកែប្រែព្រឹត្តិការណ៍ដោយជោគជ័យ។'));
     }
 
     public function destroy(Event $event): RedirectResponse
     {
         Gate::authorize('delete', $event);
         if ($event->rsvps()->exists() || $event->media()->exists()) {
-            return back()->withErrors(['event' => 'ព្រឹត្តិការណ៍នេះមានអ្នកចុះឈ្មោះ ឬរូបភាព — មិនអាចលុបបានទេ។ សូមកែកាលបរិច្ឆេទ ឬចំណងជើងជំនួសវិញ។']);
+            return back()->withErrors(['event' => __('ព្រឹត្តិការណ៍នេះមានអ្នកចុះឈ្មោះ ឬរូបភាព — មិនអាចលុបបានទេ។ សូមកែកាលបរិច្ឆេទ ឬចំណងជើងជំនួសវិញ។')]);
         }
         AuditLog::record('calendar.event_deleted', $event, 'Deleted calendar item "'.$event->title.'"', $event->only(['title', 'event_type', 'starts_at', 'ends_at']));
         $event->delete();
 
-        return redirect()->route('calendar.index')->with('success', 'បានលុបព្រឹត្តិការណ៍។');
+        return redirect()->route('calendar.index')->with('success', __('បានលុបព្រឹត្តិការណ៍។'));
     }
 
     private function formData(Request $request, Event $event): array

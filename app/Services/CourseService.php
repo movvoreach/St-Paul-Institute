@@ -106,7 +106,7 @@ class CourseService
 
     /** Optional settings columns; only written when the caller sends them. */
     private const SETTINGS = [
-        'course_type', 'requirements', 'outcomes', 'price', 'is_sequential', 'in_app_purchase',
+        'level', 'course_type', 'requirements', 'outcomes', 'price', 'is_sequential', 'in_app_purchase',
         'visibility', 'access_days', 'drip_content', 'meta_keywords', 'meta_description', 'credits',
     ];
 
@@ -151,7 +151,7 @@ class CourseService
     {
         $attributes = [
             'course_category_id' => $data['course_category_id'],
-            'department_id' => $data['department_id'] ?? null,
+            'department_id' => array_key_exists('department_id', $data) ? $data['department_id'] : $course->department_id,
             'course_name' => $data['course_name'],
             'description' => $data['description'] ?? null,
             ...$this->settings($data),

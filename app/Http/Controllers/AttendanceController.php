@@ -101,7 +101,7 @@ class AttendanceController extends Controller
         $saved = $records->filter(fn ($s) => $s !== 'unrecorded')->count();
 
         return redirect()->route('attendances.index', ['course_id' => $course->course_id, 'date' => $data['date']])
-            ->with('success', "បានរក្សាទុកវត្តមានសិស្ស {$saved} នាក់ សម្រាប់ថ្ងៃ ".Carbon::parse($data['date'])->format('d/m/Y').'។');
+            ->with('success', __('បានរក្សាទុកវត្តមានសិស្ស :saved នាក់ សម្រាប់ថ្ងៃ ', ['saved' => $saved]).Carbon::parse($data['date'])->format('d/m/Y').__('។'));
     }
 
     // ---------------------------------------------------------------------

@@ -40,8 +40,8 @@ class TeacherDashboardTest extends TestCase
         $page->assertSee($mine->course_code)
             ->assertSee('Waiting Learner')          // grading queue
             ->assertSee('Essay One')                // due soon
-            ->assertSee('Risky')->assertSee('25%')  // at risk: 1 of 4
-            ->assertSee('មិនទាន់កត់វត្តមាន');      // no roll call today
+            ->assertSee('Online activity')
+            ->assertDontSee('Risky')->assertDontSee('មិនទាន់កត់វត្តមាន');
 
         $ws = $page->viewData('workspace');
         $this->assertFalse($ws['courses']->contains(fn ($c) => $c['course']->course_id === $other->course_id), 'Only the teacher\'s own courses.');

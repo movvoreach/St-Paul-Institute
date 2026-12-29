@@ -334,7 +334,7 @@ document.addEventListener('DOMContentLoaded', function () {
         $('pw-copy').addEventListener('click', function () {
             if (!password.value) { password.focus(); return; }
             var done = function () {
-                $('pw-help').innerHTML = '<span class="text-success"><i class="fas fa-check-circle mr-1"></i>បានចម្លងលេខសម្ងាត់។</span>';
+                $('pw-help').innerHTML = @js(__('<span class="text-success"><i class="fas fa-check-circle mr-1"></i>បានចម្លងលេខសម្ងាត់។</span>'));
             };
             if (navigator.clipboard) {
                 navigator.clipboard.writeText(password.value).then(done);
@@ -367,7 +367,7 @@ document.addEventListener('DOMContentLoaded', function () {
         var age = now.getFullYear() - born.getFullYear();
         var m = now.getMonth() - born.getMonth();
         if (m < 0 || (m === 0 && now.getDate() < born.getDate())) { age--; }
-        ageNote.textContent = age >= 0 ? 'អាយុ ' + age + ' ឆ្នាំ' : '';
+        ageNote.textContent = age >= 0 ? @js(__('អាយុ ')) + age + @js(__(' ឆ្នាំ')) : '';
     }
     if (dob) { dob.addEventListener('change', showAge); showAge(); }
 
@@ -403,7 +403,7 @@ document.addEventListener('DOMContentLoaded', function () {
         }
         dirty = false;
         submit.disabled = true;
-        submit.innerHTML = '<i class="fas fa-spinner fa-spin mr-1" aria-hidden="true"></i>កំពុងរក្សាទុក...';
+        submit.innerHTML = @js(__('<i class="fas fa-spinner fa-spin mr-1" aria-hidden="true"></i>កំពុងរក្សាទុក...'));
     });
 
     syncLogin();

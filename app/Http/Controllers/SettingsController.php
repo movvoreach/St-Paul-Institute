@@ -83,6 +83,6 @@ class SettingsController extends Controller
             AuditLog::record('settings.updated', null, 'Updated system settings: '.implode(', ', array_keys($changed)), $old, $changed);
         }
 
-        return back()->with('success', $changed ? 'បានរក្សាទុកការកំណត់។' : 'គ្មានការផ្លាស់ប្ដូរ។');
+        return back()->with('success', $changed ? __('បានរក្សាទុកការកំណត់។') : __('គ្មានការផ្លាស់ប្ដូរ។'));
     }
 }

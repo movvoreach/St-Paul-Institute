@@ -32,7 +32,7 @@ class AuthController extends Controller
             $seconds = RateLimiter::availableIn($throttleKey);
 
             return back()->withErrors([
-                'email' => "ព្យាយាមចូលច្រើនដងពេក។ សូមរង់ចាំ {$seconds} វិនាទី រួចព្យាយាមម្តងទៀត។",
+                'email' => __('ព្យាយាមចូលច្រើនដងពេក។ សូមរង់ចាំ :seconds វិនាទី រួចព្យាយាមម្តងទៀត។', ['seconds' => $seconds]),
             ])->onlyInput('email');
         }
 
@@ -56,7 +56,7 @@ class AuthController extends Controller
                 $request->session()->regenerateToken();
 
                 return back()->withErrors([
-                    'email' => 'គណនីនេះជាគណនីនិស្សិត។ សូមចូលតាមគេហទំព័រនិស្សិត៖ '.rtrim(config('app.frontend_url'), '/').'/login',
+                    'email' => __('គណនីនេះជាគណនីនិស្សិត។ សូមចូលតាមគេហទំព័រនិស្សិត៖ ').rtrim(config('app.frontend_url'), '/').'/login',
                 ])->onlyInput('email');
             }
 
@@ -68,7 +68,7 @@ class AuthController extends Controller
         RateLimiter::hit($throttleKey, 60);
 
         return back()->withErrors([
-            'email' => 'អ៊ីមែល ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវទេ។',
+            'email' => __('អ៊ីមែល ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវទេ។'),
         ])->onlyInput('email');
     }
 

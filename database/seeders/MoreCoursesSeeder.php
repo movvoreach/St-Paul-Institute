@@ -41,7 +41,6 @@ class MoreCoursesSeeder extends DemoContentSeeder
             ->select('teachers.teacher_id', 'users.id as user_id')->orderBy('teachers.teacher_id')->get()->all();
         $students = DB::table('students')->join('users', 'users.email', '=', 'students.email')
             ->select('students.student_id', 'users.id as user_id', 'students.email')->orderBy('students.student_id')->get()->all();
-        $rooms = DB::table('class_rooms')->pluck('class_room_id')->all();
         $year = DB::table('academic_years')->where('is_active', 1)->value('academic_year_id');
         $semester = DB::table('semesters')->where('is_active', 1)->value('semester_id');
         $admin = DB::table('users')->where('email', 'admin@example.com')->value('id');
@@ -92,7 +91,7 @@ class MoreCoursesSeeder extends DemoContentSeeder
                         'course_id' => $courseId, 'category' => 'lecture',
                         'description' => 'Key points: '.implode(' • ', $ch['points']).'.',
                         'author_name' => 'Teaching Team', 'uploaded_by' => $teacher->user_id,
-                        'views_count' => mt_rand(15, 260), 'likes_count' => mt_rand(2, 60), 'is_featured' => $n === 1 && $ci % 3 === 0,
+                        'views_count' => mt_rand(15, 260), 'is_featured' => $n === 1 && $ci % 3 === 0,
                         'created_at' => $now->subDays(30 - $ci), 'updated_at' => $now,
                     ]);
                     $videoUrl = "/api/media/{$mediaId}/file";
@@ -133,7 +132,6 @@ class MoreCoursesSeeder extends DemoContentSeeder
             foreach ($group as $k => $s) {
                 DB::table('enrollments')->insertOrIgnore([
                     'student_id' => $s->student_id, 'course_id' => $courseId,
-                    'class_room_id' => $rooms ? $rooms[($courseId + $k) % count($rooms)] : null,
                     'academic_year_id' => $year, 'semester_id' => $semester, 'enrollment_date' => $now->subDays(30)->toDateString(),
                     'status' => 'studying', 'note' => 'Demo enrolment', 'created_at' => $now, 'updated_at' => $now,
                 ]);

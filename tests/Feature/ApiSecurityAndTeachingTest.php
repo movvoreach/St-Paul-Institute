@@ -149,9 +149,14 @@ class ApiSecurityAndTeachingTest extends TestCase
         $course = Course::firstOrFail();
         $course->update(['visibility' => 'private']);
 
+        $this->getJson('/api/courses')->assertUnauthorized();
+        $viewer = User::factory()->create();
+        $viewer->roles()->sync([\App\Models\Role::where('slug', 'student')->value('id')]);
+        Sanctum::actingAs($viewer);
         $ids = collect($this->getJson('/api/courses')->assertOk()->json('data'))->pluck('id');
         $this->assertNotContains($course->course_id, $ids);
         $this->getJson("/api/courses/{$course->course_id}")->assertNotFound();
+        $this->postJson("/api/courses/{$course->course_id}/enroll")->assertNotFound();
 
         $user = User::factory()->create();
         Sanctum::actingAs($user);

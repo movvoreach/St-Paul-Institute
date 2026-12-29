@@ -16,6 +16,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\DB;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class ElearningApiController extends Controller
@@ -38,7 +39,7 @@ class ElearningApiController extends Controller
             ->orderBy('position')
             ->get();
 
-        return ContentLessonResource::collection($lessons->map(fn ($l) => $full ? $l : $l->setAttribute('outline_only', true)));
+        return ContentLessonResource::collection($lessons->map(fn ($l) => $full && ($user->isStaff() || !$l->locked()) ? $l : $l->setAttribute('outline_only', true)));
     }
 
     /**
@@ -53,17 +54,29 @@ class ElearningApiController extends Controller
         abort_unless($this->canStudyCourse($user, $course), 403, 'Enrol in this course to open its lessons.');
         abort_if($lesson->visibility !== 'visible' && ! $user->isStaff(), 404);
 
+        abort_if(!$user->isStaff() && $lesson->locked(), 403, 'Lesson locked.');
         return new ContentLessonResource($lesson->load(['course', 'courseModule']));
     }
 
     /** Stream a lesson video using the short-lived signature issued to course learners. */
+    public function download(ContentLesson $lesson, string $slot)
+    {
+        $meta = $lesson->metadata;
+        abort_unless($slot === 'document' || ctype_digit($slot), 404);
+        $path = $slot === 'document' ? (data_get($meta, 'document.path') ?: $lesson->file_path)
+            : data_get($meta, "attachments.$slot.path");
+        $disk = Storage::disk(($meta['private_files'] ?? false) ? 'local' : 'public');
+        abort_unless($path && $disk->exists($path), 404);
+        return $disk->download($path, null, ['Cache-Control' => 'private, no-store', 'X-Content-Type-Options' => 'nosniff']);
+    }
+
     public function streamVideo(ContentLesson $lesson): BinaryFileResponse|RedirectResponse
     {
         $path = data_get($lesson->metadata, 'video.upload_path');
-        $disk = Storage::disk('public');
+        $disk = Storage::disk(data_get($lesson->metadata, 'private_files') ? 'local' : 'public');
         abort_unless($path && $disk->exists($path), 404);
 
-        if (config('filesystems.disks.public.driver') === 's3') {
+        if (!data_get($lesson->metadata, 'private_files') && config('filesystems.disks.public.driver') === 's3') {
             return redirect()->away($disk->temporaryUrl($path, now()->addHours(2)));
         }
 
@@ -82,32 +95,54 @@ class ElearningApiController extends Controller
     public function progress(Request $request, Course $course): JsonResponse
     {
         $user = $request->user();
-        $student = $user ? Student::where('email', $user->email)->first() : null;
+        abort_unless($this->canStudyCourse($user, $course), 403);
+        return response()->json(['data' => \App\Services\LearningProgress::forCourse($course, $user)]);
+    }
 
-        // Real progress from lesson_progress (fallback: a completed enrollment counts as 100%)
-        $totalLessons = $course->lessons()->count();
-        $completedLessons = $user
-            ? LessonProgress::where('user_id', $user->id)->where('course_id', $course->course_id)
-                ->where('status', 'completed')->pluck('content_lesson_id')->toArray()
-            : [];
-
-        if ($student && Enrollment::where('student_id', $student->student_id)
-            ->where('course_id', $course->course_id)->where('status', 'completed')->exists()) {
-            $completedLessons = $course->lessons()->pluck('content_lesson_id')->toArray();
+    public function journal(Request $request, ContentLesson $lesson): JsonResponse
+    {
+        $this->ensureCanStudy($request, $lesson);
+        if ($request->isMethod('get')) {
+            $notes = LessonProgress::where('user_id',$request->user()->id)->where('content_lesson_id',$lesson->getKey())->value('notes');
+            return response()->json(['notes'=>$notes]);
         }
+        $fields = $request->validate(['bookmarked'=>'sometimes|boolean','notes'=>'sometimes|nullable|string|max:10000']);
+        $row = LessonProgress::firstOrCreate(
+            ['user_id'=>$request->user()->id, 'content_lesson_id'=>$lesson->getKey()],
+            ['course_id'=>$lesson->course_id, 'status'=>'in_progress']
+        );
+        $row->forceFill($fields)->save();
+        return response()->json($row->only('bookmarked','notes'));
+    }
 
-        $completedCount = count($completedLessons);
-        $percentage = $totalLessons > 0 ? (int) round(($completedCount / $totalLessons) * 100) : 0;
-
-        return response()->json([
-            'data' => [
-                'course_id' => $course->course_id,
-                'completed_lessons' => $completedLessons,
-                'percentage' => $percentage,
-                'total_lessons' => $totalLessons,
-                'completed_count' => $completedCount,
-            ],
-        ]);
+    public function activity(Request $request, ContentLesson $lesson): JsonResponse
+    {
+        $this->ensureCanStudy($request, $lesson);
+        $v = $request->validate(['watched_percent' => 'sometimes|numeric|between:0,100']);
+        $row = \Illuminate\Support\Facades\DB::transaction(function () use ($request, $lesson, $v) {
+            $key = ['user_id' => $request->user()->id, 'content_lesson_id' => $lesson->getKey()];
+            LessonProgress::firstOrCreate($key, ['course_id' => $lesson->course_id, 'status'=>'in_progress']);
+            $row = LessonProgress::where($key)->lockForUpdate()->firstOrFail();
+            $now = now();
+            if ($row->last_activity_at && !$request->boolean('new_visit')) {
+                $delta = $now->timestamp - strtotime($row->last_activity_at);
+                if ($delta > 0 && $delta <= 45) $row->study_seconds += $delta;
+            }
+            $day = $now->copy()->tz('Asia/Phnom_Penh')->toDateString();
+            $visitKey = $key + ['course_id'=>$lesson->course_id, 'study_day'=>$day];
+            $visit = DB::table('lesson_visits')->where($visitKey)->latest('id')->first();
+            $gap = $visit ? $now->timestamp - strtotime($visit->last_seen) : null;
+            if (!$visit || $gap > 45 || $request->boolean('new_visit')) {
+                DB::table('lesson_visits')->insert($visitKey + ['started_at'=>$now,'last_seen'=>$now]);
+            } elseif ($gap > 0) {
+                DB::table('lesson_visits')->where('id',$visit->id)->update(['seconds'=>$visit->seconds+$gap,'last_seen'=>$now]);
+            }
+            $row->last_activity_at = $now;
+            $row->watched_percent = max($row->watched_percent, (int) ($v['watched_percent'] ?? 0));
+            $row->save();
+            return $row;
+        });
+        return response()->json(['data' => $row->only('study_seconds', 'watched_percent')]);
     }
 
     /**
@@ -149,7 +184,8 @@ class ElearningApiController extends Controller
         if ($request->user()) {
             LessonProgress::updateOrCreate(
                 ['user_id' => $request->user()->id, 'content_lesson_id' => $lesson->content_lesson_id],
-                ['course_id' => $lesson->course_id, 'status' => 'completed', 'completed_at' => now()],
+                ['course_id' => $lesson->course_id, 'status' => 'completed', 'completed_at' => now()]
+                    + ($lesson->content_type === 'video' && $request->has('watched_percent') ? ['watched_percent' => min(100, max(0, $request->integer('watched_percent')))] : []),
             );
         }
 
@@ -190,22 +226,19 @@ class ElearningApiController extends Controller
             $courseData['enrollment_status'] = $enrollment->status;
             $courseData['semester_phase'] = $enrollment->semester?->phase;
             $courseData['enrollment_date'] = $enrollment->enrollment_date;
-            $total = $course->lessons->count();
-            $doneIds = LessonProgress::where('user_id', $user->id)->where('course_id', $course->course_id)
-                ->where('status', 'completed')->pluck('content_lesson_id');
-            $done = $doneIds->count();
-            $courseData['progress'] = $enrollment->status === 'completed'
-                ? 100
-                : ($total > 0 ? (int) round(min($done, $total) / $total * 100) : 0);
-
-            // Same order as GET courses/{id}/lessons, so "continue" opens the right lesson.
+            $progress = \App\Services\LearningProgress::forCourse($course, $user);
+            $courseData['progress'] = $progress['percentage'];
             $visible = $course->lessons->where('visibility', 'visible')
                 ->sortBy([['module_number', 'asc'], ['position', 'asc']])->values();
-            $completedVisible = $visible->whereIn('content_lesson_id', $doneIds);
-            $courseData['total_lessons'] = $visible->count();
-            $courseData['completed_count'] = $enrollment->status === 'completed' ? $visible->count() : $completedVisible->count();
-            $courseData['completed_minutes'] = (int) ($enrollment->status === 'completed' ? $visible : $completedVisible)->sum('duration_minutes');
-            $courseData['next_lesson_id'] = ($visible->first(fn ($l) => ! $doneIds->contains($l->content_lesson_id)) ?? $visible->first())?->content_lesson_id;
+            $courseData['total_lessons'] = $progress['total_lessons'];
+            $courseData['completed_count'] = $progress['completed_count'];
+            $courseData['completed_minutes'] = $visible->whereIn('content_lesson_id', $progress['completed_lessons'])->sum('duration_minutes');
+            $courseData['study_seconds'] = $progress['study_seconds'];
+            $next = ($visible->first(fn ($l) => !$l->locked() && in_array($l->getKey(), $progress['remaining_lessons'])) ?? $visible->first(fn ($l) => !$l->locked()));
+            $courseData['next_lesson_id'] = $next?->getKey();
+            $courseData['next_lesson_title'] = $next?->title;
+            $courseData['next_lesson_type'] = $next?->content_type;
+            $courseData['last_activity_at'] = $progress['last_activity_at'];
             return $courseData;
         })->filter()->values();
 
@@ -239,6 +272,7 @@ class ElearningApiController extends Controller
             'status' => 'active',
         ]);
 
+        abort_unless($course->eligible($student->student_id), 422, 'Complete the prerequisite courses first.');
         $enrollment = Enrollment::firstOrCreate(
             [
                 'student_id' => $student->student_id,
@@ -266,6 +300,7 @@ class ElearningApiController extends Controller
     {
         $user = $request->user();
         abort_unless($user, 401);
+        abort_if(!$user->isStaff() && ($lesson->visibility !== 'visible' || $lesson->locked()), 403);
         abort_unless($lesson->course && $this->canStudyCourse($user, $lesson->course), 403, 'Enrol in this course first.');
     }
 

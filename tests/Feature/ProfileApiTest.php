@@ -66,6 +66,21 @@ class ProfileApiTest extends TestCase
         $this->assertTrue(Hash::check('newpassword1', $user->fresh()->password));
     }
 
+    public function test_student_education_sections_are_private_and_saved_independently(): void
+    {
+        Sanctum::actingAs(User::where('email', 'student@example.com')->firstOrFail());
+        $scores = ['gre' => '310', 'gmat' => null];
+        $this->putJson('/api/me/education/tests', $scores)->assertOk();
+        $this->putJson('/api/me/education/languages', ['native_language' => 'ខ្មែរ', 'other_languages' => 'English'])->assertOk();
+        $this->putJson('/api/me/education/academics', ['year' => 'abc'])->assertJsonValidationErrors('year');
+        $this->getJson('/api/me')->assertJsonPath('education.tests.gre', '310')
+            ->assertJsonPath('education.languages.native_language', 'ខ្មែរ');
+
+        Sanctum::actingAs(User::where('email', 'teacher@example.com')->firstOrFail());
+        $this->getJson('/api/me')->assertJsonMissingPath('education.tests');
+        $this->putJson('/api/me/education/tests', $scores)->assertForbidden();
+    }
+
     public function test_guests_cannot_touch_profiles(): void
     {
         $this->postJson('/api/me/avatar')->assertUnauthorized();

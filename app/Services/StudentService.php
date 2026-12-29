@@ -37,7 +37,6 @@ class StudentService
             'status' => $data['status'] ?? 'active',
             'department_id' => $data['department_id'] ?? null,
             'year_level' => $data['year_level'] ?? null,
-            'admission_year_id' => $data['admission_year_id'] ?? null,
         ]);
     }
 
@@ -55,7 +54,6 @@ class StudentService
             'address' => $data['address'] ?? null,
             'status' => $data['status'] ?? 'active',
             'department_id' => $data['department_id'] ?? null,
-            'admission_year_id' => $data['admission_year_id'] ?? null,
         ] + $this->yearLevelChange($student, $data));
     }
 

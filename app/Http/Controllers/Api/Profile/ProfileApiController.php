@@ -21,7 +21,33 @@ class ProfileApiController extends Controller
 {
     public function show(Request $request): JsonResponse
     {
-        return response()->json($this->payload($request->user()));
+        $user = $request->user();
+        return response()->json($this->payload($user) + ['education' => $user->student_profile ?? (object) []]);
+    }
+
+    public function education(Request $request, string $section): JsonResponse
+    {
+        $user = $request->user();
+        abort_unless($user->roles->contains('slug', 'student'), 403);
+        $fields = [
+            'academics' => ['institution', 'degree', 'major', 'year'],
+            'languages' => ['native_language', 'other_languages'],
+            'tests' => ['gre', 'gmat'],
+            'internships' => ['organization', 'position', 'period', 'description'],
+            'experience' => ['employer', 'position', 'period', 'description'],
+        ];
+        abort_unless(isset($fields[$section]), 404);
+        $rules = array_fill_keys($fields[$section], 'present|nullable|string|max:150');
+        if (isset($rules['year'])) {
+            $rules['year'] = 'present|nullable|digits:4';
+        }
+        if (isset($rules['description'])) {
+            $rules['description'] = 'present|nullable|string|max:2000';
+        }
+        $values = $request->validate($rules);
+        $user->forceFill(["student_profile->{$section}" => $values])->save();
+
+        return response()->json($values);
     }
 
     public function update(Request $request): JsonResponse

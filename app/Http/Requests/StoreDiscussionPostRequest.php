@@ -31,12 +31,12 @@ class StoreDiscussionPostRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'course_id.required' => 'សូមជ្រើសរើសវគ្គសិក្សា។ (Choose a course.)',
-            'title.required' => 'សូមបញ្ចូលចំណងជើង។ (A title is required.)',
-            'title.min' => 'ចំណងជើងត្រូវមានយ៉ាងតិច ៥ តួអក្សរ។ (Title: at least 5 characters.)',
-            'body.required' => 'សូមសរសេរខ្លឹមសារ។ (Write your question or message.)',
-            'body.min' => 'ខ្លឹមសារត្រូវមានយ៉ាងតិច ១០ តួអក្សរ។ (At least 10 characters.)',
-            'content_lesson_id.exists' => 'មេរៀននេះមិននៅក្នុងវគ្គសិក្សាដែលបានជ្រើសទេ។ (That lesson is not in this course.)',
+            'course_id.required' => __('សូមជ្រើសរើសវគ្គសិក្សា។ (Choose a course.)'),
+            'title.required' => __('សូមបញ្ចូលចំណងជើង។ (A title is required.)'),
+            'title.min' => __('ចំណងជើងត្រូវមានយ៉ាងតិច ៥ តួអក្សរ។ (Title: at least 5 characters.)'),
+            'body.required' => __('សូមសរសេរខ្លឹមសារ។ (Write your question or message.)'),
+            'body.min' => __('ខ្លឹមសារត្រូវមានយ៉ាងតិច ១០ តួអក្សរ។ (At least 10 characters.)'),
+            'content_lesson_id.exists' => __('មេរៀននេះមិននៅក្នុងវគ្គសិក្សាដែលបានជ្រើសទេ។ (That lesson is not in this course.)'),
         ];
     }
 }

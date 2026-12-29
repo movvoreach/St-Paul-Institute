@@ -38,7 +38,7 @@ class CourseCategoryController extends Controller
 
         return redirect()
             ->route('course-categories.index')
-            ->with('success', 'បានបង្កើតប្រភេទវគ្គសិក្សាដោយជោគជ័យ។');
+            ->with('success', __('បានបង្កើតប្រភេទវគ្គសិក្សាដោយជោគជ័យ។'));
     }
 
     public function edit(CourseCategory $courseCategory): View
@@ -55,7 +55,7 @@ class CourseCategoryController extends Controller
 
         return redirect()
             ->route('course-categories.index')
-            ->with('success', 'បានកែប្រែប្រភេទវគ្គសិក្សាដោយជោគជ័យ។');
+            ->with('success', __('បានកែប្រែប្រភេទវគ្គសិក្សាដោយជោគជ័យ។'));
     }
 
     public function destroy(CourseCategory $courseCategory): RedirectResponse
@@ -65,12 +65,12 @@ class CourseCategoryController extends Controller
         } catch (QueryException) {
             return redirect()
                 ->route('course-categories.index')
-                ->with('error', 'មិនអាចលុបបានទេ ព្រោះមានវគ្គសិក្សាកំពុងប្រើប្រភេទនេះ។');
+                ->with('error', __('មិនអាចលុបបានទេ ព្រោះមានវគ្គសិក្សាកំពុងប្រើប្រភេទនេះ។'));
         }
 
         return redirect()
             ->route('course-categories.index')
-            ->with('success', 'បានលុបប្រភេទវគ្គសិក្សាដោយជោគជ័យ។');
+            ->with('success', __('បានលុបប្រភេទវគ្គសិក្សាដោយជោគជ័យ។'));
     }
 
     /** Other categories, for the side list and the live "name already used" check. */

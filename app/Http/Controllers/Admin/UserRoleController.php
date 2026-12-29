@@ -36,6 +36,6 @@ class UserRoleController extends Controller
 
         $user->roles()->sync($new->all());
 
-        return redirect()->route('admin.users.roles.edit', $user)->with('success', 'បានកែប្រែតួនាទីអ្នកប្រើប្រាស់ដោយជោគជ័យ។');
+        return redirect()->route('admin.users.roles.edit', $user)->with('success', __('បានកែប្រែតួនាទីអ្នកប្រើប្រាស់ដោយជោគជ័យ។'));
     }
 }

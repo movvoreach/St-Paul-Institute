@@ -320,7 +320,7 @@
         {{-- Course Code --}}
             <div class="col-md-4 form-group">
             <label for="course_code">
-                កូដវគ្គសិក្សា
+                {{ __('កូដវគ្គសិក្សា') }}
             </label>
 
             <div class="course-code-wrapper">
@@ -341,14 +341,14 @@
 
             <small class="form-text">
                 <i class="fas fa-info-circle mr-1"></i>
-                កូដនេះបង្កើតដោយស្វ័យប្រវត្តិ។
+                {{ __('កូដនេះបង្កើតដោយស្វ័យប្រវត្តិ។') }}
             </small>
         </div>
 
         {{-- Course Name --}}
             <div class="col-md-8 form-group">
             <label for="course_name">
-                ឈ្មោះវគ្គសិក្សា
+                {{ __('ឈ្មោះវគ្គសិក្សា') }}
                 <span class="required-mark">*</span>
             </label>
 
@@ -360,7 +360,7 @@
                 value="{{ old('course_name', $course->course_name ?? '') }}"
                 maxlength="150"
                 required
-                placeholder="បញ្ចូលឈ្មោះវគ្គសិក្សា"
+                placeholder="{{ __('បញ្ចូលឈ្មោះវគ្គសិក្សា') }}"
             >
 
             @error('course_name')
@@ -379,7 +379,7 @@
             <div class="col-md-6 form-group">
 
                 <label for="course_category_id">
-                    ប្រភេទវគ្គសិក្សា
+                    {{ __('ប្រភេទវគ្គសិក្សា') }}
                     <span class="required-mark">*</span>
                 </label>
 
@@ -390,7 +390,7 @@
                     required
                 >
                     <option value="">
-                        -- ជ្រើសរើសប្រភេទវគ្គសិក្សា --
+                        -- {{ __('ជ្រើសរើសប្រភេទវគ្គសិក្សា') }} --
                     </option>
 
                     @foreach ($courseCategories as $category)
@@ -420,7 +420,7 @@
             <div class="col-md-6 form-group">
 
                 <label for="department_id">
-                    ដេប៉ាតឺម៉ង់ (Department)
+                    {{ __('ដេប៉ាតឺម៉ង់ (Department)') }}
                 </label>
 
                 <select
@@ -429,7 +429,7 @@
                     class="form-control select2bs4 @error('department_id') is-invalid @enderror"
                 >
                     <option value="">
-                        -- ជ្រើសរើសដេប៉ាតឺម៉ង់ --
+                        -- {{ __('ជ្រើសរើសដេប៉ាតឺម៉ង់') }} --
                     </option>
 
                     @foreach ($departments ?? [] as $department)
@@ -461,12 +461,11 @@
         {{-- Credits (GPA weight) --}}
         <div class="row">
             <div class="col-md-6 form-group">
-                <label for="credits">ក្រេឌីត (Credits)</label>
+                <label for="credits">{{ __('ក្រេឌីត (Credits)') }}</label>
                 <input type="number" name="credits" id="credits" step="0.5" min="0" max="30"
                     class="form-control @error('credits') is-invalid @enderror"
                     value="{{ old('credits', isset($course) && $course->credits !== null ? rtrim(rtrim(number_format($course->credits, 1, '.', ''), '0'), '.') : '') }}"
-                    placeholder="{{ config('academic.credits.default') }} (លំនាំដើម)">
-                <small class="form-text text-muted">ទុកទទេ = {{ config('academic.credits.default') }} ក្រេឌីត។ ប្រើសម្រាប់គណនា GPA។</small>
+                    placeholder="{{ config('academic.credits.default') }} {{ __('(លំនាំដើម)') }}">
                 @error('credits')<span class="invalid-feedback d-block">{{ $message }}</span>@enderror
             </div>
         </div>
@@ -475,7 +474,7 @@
         <div class="form-group mb-0">
 
             <label for="description">
-                ការពិពណ៌នា
+                {{ __('ការពិពណ៌នា') }}
             </label>
 
             <textarea
@@ -483,7 +482,7 @@
                 id="description"
                 class="form-control @error('description') is-invalid @enderror"
                 rows="4"
-                placeholder="បញ្ចូលការពិពណ៌នាអំពីវគ្គសិក្សា..."
+                placeholder="{{ __('បញ្ចូលការពិពណ៌នាអំពីវគ្គសិក្សា...') }}"
             >{{ old('description', $course->description ?? '') }}</textarea>
 
             @error('description')
@@ -501,7 +500,7 @@
             href="{{ route('courses.index') }}"
             class="btn btn-secondary"
         >
-            បោះបង់
+            {{ __('បោះបង់') }}
         </a>
 
         <button
@@ -509,7 +508,7 @@
             class="btn btn-primary"
         >
             <i class="fas fa-save mr-1"></i>
-            រក្សាទុក
+            {{ __('រក្សាទុក') }}
         </button>
 
     </div>

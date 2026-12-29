@@ -1,6 +1,6 @@
 @extends('layouts.master')
 
-@section('title', 'ដំឡើងឆ្នាំសិក្សា | LMS')
+@section('title', __('ដំឡើងឆ្នាំសិក្សា | LMS'))
 
 @push('styles')
     <link rel="stylesheet" href="{{ asset('backend/dist/css/admin-pages.css') }}?v={{ filemtime(public_path('backend/dist/css/admin-pages.css')) }}">
@@ -40,37 +40,37 @@
 
 @section('content')
 <div class="lms-page">
-    @include('partials.lms.head', ['icon' => 'fa-level-up-alt', 'title' => 'ដំឡើងឆ្នាំសិក្សា', 'subtitle' => 'ជ្រើសរើសនិស្សិត កំណត់ឆ្នាំគោលដៅ រួចពិនិត្យព័ត៌មានមុនពេលបញ្ជាក់។',
-        'crumbs' => ['និស្សិត' => route('students.index'), 'ដំឡើងឆ្នាំសិក្សា' => null]])
+    @include('partials.lms.head', ['icon' => 'fa-level-up-alt', 'title' => __('ដំឡើងឆ្នាំសិក្សា'), 'subtitle' => __('ជ្រើសរើសនិស្សិត កំណត់ឆ្នាំគោលដៅ រួចពិនិត្យព័ត៌មានមុនពេលបញ្ជាក់។'),
+        'crumbs' => [__('និស្សិត') => route('students.index'), __('ដំឡើងឆ្នាំសិក្សា') => null]])
 
     <section class="lms-card promo-filters">
     <div class="lms-card-head">
-        <h3><span class="promo-step">១</span> ស្វែងរកតាមឆ្នាំបច្ចុប្បន្ន</h3>
-        <a href="{{ route('promotions.index') }}" class="small"><i class="fas fa-undo mr-1"></i> សម្អាតតម្រង</a>
+        <h3><span class="promo-step">{{ __('១') }}</span> {{ __('ស្វែងរកតាមឆ្នាំបច្ចុប្បន្ន') }}</h3>
+        <a href="{{ route('promotions.index') }}" class="small"><i class="fas fa-undo mr-1"></i> {{ __('សម្អាតតម្រង') }}</a>
     </div>
     <div class="level-chips" aria-label="Year level">
-        <a href="{{ $chip(null) }}" class="{{ empty($filters['year_level']) ? 'active' : '' }}">ទាំងអស់<span>{{ $levels->sum() }}</span></a>
+        <a href="{{ $chip(null) }}" class="{{ empty($filters['year_level']) ? 'active' : '' }}">{{ __('ទាំងអស់') }}<span>{{ $levels->sum() }}</span></a>
         @foreach (\App\Models\Student::YEAR_LEVELS as $level => $label)
-            <a href="{{ $chip($level) }}" class="{{ ($filters['year_level'] ?? null) == $level ? 'active' : '' }}">{{ explode(' (', $label)[0] }}<span>{{ $levels[$level] ?? 0 }}</span></a>
+            <a href="{{ $chip($level) }}" class="{{ ($filters['year_level'] ?? null) == $level ? 'active' : '' }}">{{ explode(' (', __($label))[0] }}<span>{{ $levels[$level] ?? 0 }}</span></a>
         @endforeach
         @if ($levels[''] ?? $levels[null] ?? 0)
-            <span class="lms-muted align-self-center small"><i class="fas fa-info-circle"></i> មិនទាន់កំណត់ឆ្នាំ៖ {{ $levels[''] ?? $levels[null] }} នាក់ — កំណត់នៅទម្រង់កែប្រែនិស្សិត</span>
+            <span class="lms-muted align-self-center small"><i class="fas fa-info-circle"></i> {{ __('មិនទាន់កំណត់ឆ្នាំ៖') }} {{ $levels[''] ?? $levels[null] }} {{ __('នាក់ — កំណត់នៅទម្រង់កែប្រែនិស្សិត') }}</span>
         @endif
     </div>
 
     <form method="GET" class="lms-filter">
         @if (! empty($filters['year_level']))<input type="hidden" name="year_level" value="{{ $filters['year_level'] }}">@endif
         <div class="field grow">
-            <label for="department_id">ជំនាញ / កម្មវិធីសិក្សា</label>
+            <label for="department_id">{{ __('ជំនាញ / កម្មវិធីសិក្សា') }}</label>
             <select name="department_id" id="department_id" class="form-control">
-                <option value="">ទាំងអស់</option>
+                <option value="">{{ __('ទាំងអស់') }}</option>
                 @foreach ($programs as $p)
                     <option value="{{ $p->department_id }}" @selected(($filters['department_id'] ?? null) == $p->department_id)>{{ $p->department_name }}</option>
                 @endforeach
             </select>
         </div>
-        <div class="field grow"><label for="q">ស្វែងរក</label><input type="search" name="q" id="q" class="form-control" value="{{ $filters['q'] ?? '' }}" placeholder="ឈ្មោះ ឬអត្តលេខ…"></div>
-        <button class="btn-lms"><i class="fas fa-search"></i> ស្វែងរក</button>
+        <div class="field grow"><label for="q">{{ __('ស្វែងរក') }}</label><input type="search" name="q" id="q" class="form-control" value="{{ $filters['q'] ?? '' }}" placeholder="{{ __('ឈ្មោះ ឬអត្តលេខ…') }}"></div>
+        <button class="btn-lms"><i class="fas fa-search"></i> {{ __('ស្វែងរក') }}</button>
     </form>
 
     </section>
@@ -78,14 +78,14 @@
     <form method="POST" action="{{ route('promotions.store') }}" class="lms-card" id="promoForm">
         @csrf
         <div class="lms-card-head">
-            <h3><span class="promo-step">២</span> ជ្រើសរើសនិស្សិត <span class="lms-muted small">({{ $students->total() }} នាក់)</span></h3>
-            <span aria-live="polite">បានជ្រើស <b id="pickCount">0</b> នាក់ នៅទំព័រនេះ</span>
+            <h3><span class="promo-step">{{ __('២') }}</span> {{ __('ជ្រើសរើសនិស្សិត') }} <span class="lms-muted small">({{ $students->total() }} {{ __('នាក់') }})</span></h3>
+            <span aria-live="polite">{{ __('បានជ្រើស') }} <b id="pickCount">0</b> {{ __('នាក់ នៅទំព័រនេះ') }}</span>
         </div>
         <div class="table-responsive">
             <table class="lms-table">
                 <thead><tr>
-                    <th style="width:40px"><input type="checkbox" id="checkAll" aria-label="ជ្រើសទាំងអស់នៅទំព័រនេះ" title="ជ្រើសទាំងអស់នៅទំព័រនេះ"></th>
-                    <th>និស្សិត</th><th>ជំនាញ</th><th>ឆ្នាំចូលរៀន</th><th class="text-center">ឆ្នាំបច្ចុប្បន្ន</th><th class="text-center">លទ្ធផលរក្សាទុក</th>
+                    <th style="width:40px"><input type="checkbox" id="checkAll" aria-label="{{ __('ជ្រើសទាំងអស់នៅទំព័រនេះ') }}" title="{{ __('ជ្រើសទាំងអស់នៅទំព័រនេះ') }}"></th>
+                    <th>{{ __('និស្សិត') }}</th><th>{{ __('ជំនាញ') }}</th><th>{{ __('ឆ្នាំចូលរៀន') }}</th><th class="text-center">{{ __('ឆ្នាំបច្ចុប្បន្ន') }}</th><th class="text-center">{{ __('លទ្ធផលរក្សាទុក') }}</th>
                 </tr></thead>
                 <tbody>
                 @forelse ($students as $s)
@@ -95,14 +95,14 @@
                             @if ($s->full_name && $s->latin_name)<div class="lms-muted small">{{ $s->latin_name }}</div>@endif</td>
                         <td>{{ $s->program?->department_name ?? '—' }}</td>
                         <td>{{ $s->admissionYear?->year_name ?? '—' }}</td>
-                        <td class="text-center"><span class="lvl {{ $s->year_level ? '' : 'none' }}">{{ $s->year_level ?: 'មិនទាន់កំណត់' }}</span></td>
+                        <td class="text-center"><span class="lvl {{ $s->year_level ? '' : 'none' }}">{{ $s->year_level ?: __('មិនទាន់កំណត់') }}</span></td>
                         <td class="text-center">
-                            {{ $s->finalized_count }} វគ្គ
-                            @if ($s->failed_count)<span class="badge badge-danger ml-1" title="ធ្លាក់">ធ្លាក់ {{ $s->failed_count }}</span>@endif
+                            {{ $s->finalized_count }} {{ __('វគ្គ') }}
+                            @if ($s->failed_count)<span class="badge badge-danger ml-1" title="{{ __('ធ្លាក់') }}">{{ __('ធ្លាក់') }} {{ $s->failed_count }}</span>@endif
                         </td>
                     </tr>
                 @empty
-                    <tr><td colspan="6"><div class="lms-empty"><i class="fas fa-user-graduate"></i> រកមិនឃើញនិស្សិត។</div></td></tr>
+                    <tr><td colspan="6"><div class="lms-empty"><i class="fas fa-user-graduate"></i> {{ __('រកមិនឃើញនិស្សិត។') }}</div></td></tr>
                 @endforelse
                 </tbody>
             </table>
@@ -111,22 +111,22 @@
 
         @perm('students.promote')
         <section class="promo-target">
-            <div class="lms-card-head"><h3><span class="promo-step">៣</span> កំណត់ឆ្នាំគោលដៅ</h3></div>
+            <div class="lms-card-head"><h3><span class="promo-step">{{ __('៣') }}</span> {{ __('កំណត់ឆ្នាំគោលដៅ') }}</h3></div>
             <div class="lms-filter">
-            <div class="field"><label for="to_level">ឆ្នាំគោលដៅ <span class="text-danger">*</span></label>
+            <div class="field"><label for="to_level">{{ __('ឆ្នាំគោលដៅ') }} <span class="text-danger">*</span></label>
                 <select name="to_level" id="to_level" class="form-control" required>
-                    <option value="">ជ្រើសរើសឆ្នាំ…</option>
+                    <option value="">{{ __('ជ្រើសរើសឆ្នាំ…') }}</option>
                     @foreach (\App\Models\Student::YEAR_LEVELS as $level => $label)
-                        <option value="{{ $level }}" @selected(($filters['year_level'] ?? -1) + 1 == $level)>{{ $label }}</option>
+                        <option value="{{ $level }}" @selected(($filters['year_level'] ?? -1) + 1 == $level)>{{ __($label) }}</option>
                     @endforeach
                 </select></div>
-            <div class="field"><label for="academic_year_id">សម្រាប់ឆ្នាំសិក្សា</label>
+            <div class="field"><label for="academic_year_id">{{ __('សម្រាប់ឆ្នាំសិក្សា') }}</label>
                 <select name="academic_year_id" id="academic_year_id" class="form-control">
-                    <option value="">មិនកំណត់</option>
+                    <option value="">{{ __('មិនកំណត់') }}</option>
                     @foreach ($years as $y)<option value="{{ $y->academic_year_id }}">{{ $y->year_name }}{{ $y->is_active ? ' ★' : '' }}</option>@endforeach
                 </select></div>
-            <div class="field grow"><label for="note">កំណត់សម្គាល់</label><input type="text" name="note" id="note" class="form-control" maxlength="500" placeholder="មិនចាំបាច់បំពេញ"></div>
-            <button class="btn-lms" id="promoteBtn" disabled><i class="fas fa-level-up-alt"></i> ដំឡើងឆ្នាំ</button>
+            <div class="field grow"><label for="note">{{ __('កំណត់សម្គាល់') }}</label><input type="text" name="note" id="note" class="form-control" maxlength="500" placeholder="{{ __('មិនចាំបាច់បំពេញ') }}"></div>
+            <button class="btn-lms" id="promoteBtn" disabled><i class="fas fa-level-up-alt"></i> {{ __('ដំឡើងឆ្នាំ') }}</button>
             </div>
             <div id="promoPreview" aria-live="polite"></div>
         </section>
@@ -135,9 +135,9 @@
 
     @if ($history->isNotEmpty())
         <details class="lms-card promo-history">
-            <summary><i class="fas fa-history text-primary mr-1"></i> ប្រវត្តិការដំឡើងឆ្នាំថ្មីៗ ({{ $history->count() }})</summary>
+            <summary><i class="fas fa-history text-primary mr-1"></i> {{ __('ប្រវត្តិការដំឡើងឆ្នាំថ្មីៗ') }} ({{ $history->count() }})</summary>
             <div class="table-responsive"><table class="lms-table">
-                <thead><tr><th>ពេល</th><th>និស្សិត</th><th>ពី → ទៅ</th><th>ដោយ</th><th>កំណត់សម្គាល់</th></tr></thead>
+                <thead><tr><th>{{ __('ពេល') }}</th><th>{{ __('និស្សិត') }}</th><th>{{ __('ពី → ទៅ') }}</th><th>{{ __('ដោយ') }}</th><th>{{ __('កំណត់សម្គាល់') }}</th></tr></thead>
                 <tbody>
                 @foreach ($history as $h)
                     <tr><td>{{ $h->created_at?->format('d/m/Y H:i') }}</td>
@@ -174,14 +174,14 @@
         const same = selected.filter(p => p.dataset.level === target.value).length;
         const lower = target.value ? selected.filter(p => Number(p.dataset.level) > Number(target.value)).length : 0;
         const messages = [];
-        if (!n) messages.push('សូមជ្រើសរើសនិស្សិតក្នុងតារាងខាងលើ។');
-        else if (!target.value) messages.push('សូមជ្រើសរើសឆ្នាំគោលដៅ។');
+        if (!n) messages.push(@js(__('សូមជ្រើសរើសនិស្សិតក្នុងតារាងខាងលើ។')));
+        else if (!target.value) messages.push(@js(__('សូមជ្រើសរើសឆ្នាំគោលដៅ។')));
         else {
-            messages.push('និស្សិត ' + (n - same) + ' នាក់ → ' + target.selectedOptions[0].text);
+            messages.push(@js(__('និស្សិត ')) + (n - same) + @js(__(' នាក់ → ')) + target.selectedOptions[0].text);
             const year = form.elements.academic_year_id;
-            if (year.value) messages.push('ឆ្នាំសិក្សា ' + year.selectedOptions[0].text);
-            if (same) messages.push('រំលង ' + same + ' នាក់ ព្រោះស្ថិតនៅឆ្នាំគោលដៅរួចហើយ។');
-            if (lower) messages.push('ប្រុងប្រយ័ត្ន! និស្សិត ' + lower + ' នាក់នឹងត្រូវប្ដូរទៅឆ្នាំទាបជាងមុន។');
+            if (year.value) messages.push(@js(__('ឆ្នាំសិក្សា ')) + year.selectedOptions[0].text);
+            if (same) messages.push(@js(__('រំលង ')) + same + @js(__(' នាក់ ព្រោះស្ថិតនៅឆ្នាំគោលដៅរួចហើយ។')));
+            if (lower) messages.push(@js(__('ប្រុងប្រយ័ត្ន! និស្សិត ')) + lower + @js(__(' នាក់នឹងត្រូវប្ដូរទៅឆ្នាំទាបជាងមុន។')));
         }
         preview.classList.toggle('warning', lower > 0);
         preview.textContent = messages.join('\n');
@@ -191,7 +191,7 @@
     form.addEventListener('change', sync);
     form.addEventListener('submit', event => {
         sync();
-        if (form.querySelector('#promoteBtn').disabled || !confirm(preview.textContent + '\n\nបញ្ជាក់ការផ្លាស់ប្ដូរនេះ?')) event.preventDefault();
+        if (form.querySelector('#promoteBtn').disabled || !confirm(preview.textContent + '\n\n' + @js(__('បញ្ជាក់ការផ្លាស់ប្ដូរនេះ?')))) event.preventDefault();
     });
     sync();
 })();

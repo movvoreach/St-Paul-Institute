@@ -31,7 +31,6 @@ class MediaAsset extends Model
         'author_name',
         'uploaded_by',
         'views_count',
-        'likes_count',
         'is_featured',
     ];
 
@@ -40,10 +39,9 @@ class MediaAsset extends Model
         'duration_seconds' => 'integer',
         'file_size_bytes' => 'integer',
         'views_count' => 'integer',
-        'likes_count' => 'integer',
     ];
 
-    protected $hidden = ['file_path', 'thumbnail_path'];
+    protected $hidden = ['file_path', 'thumbnail_path', 'likes_count'];
 
     protected $appends = ['is_uploaded'];
 

@@ -90,7 +90,7 @@ class DiscussionController extends Controller
         Gate::authorize('create', [DiscussionPost::class, $course]);
         $post = $this->forum->createPost($request->user(), $course, $request->validated());
 
-        return redirect()->route('discussions.show', $post)->with('success', 'បានបង្ហោះការពិភាក្សា ✓');
+        return redirect()->route('discussions.show', $post)->with('success', __('បានបង្ហោះការពិភាក្សា ✓'));
     }
 
     public function show(Request $request, DiscussionPost $discussion)
@@ -116,7 +116,7 @@ class DiscussionController extends Controller
         Gate::authorize('reply', $discussion);
         $comment = $this->forum->reply($request->user(), $discussion, $request->input('body'), $request->integer('parent_comment_id') ?: null);
 
-        return redirect()->to(route('discussions.show', $discussion).'#comment-'.$comment->discussion_comment_id)->with('success', 'បានឆ្លើយតប ✓');
+        return redirect()->to(route('discussions.show', $discussion).'#comment-'.$comment->discussion_comment_id)->with('success', __('បានឆ្លើយតប ✓'));
     }
 
     public function update(Request $request, DiscussionPost $discussion)
@@ -126,8 +126,8 @@ class DiscussionController extends Controller
         $this->forum->moderate($request->user(), $discussion, $data['action']);
 
         $msg = [
-            'pin' => 'បានខ្ទាស់ប្រកាស 📌', 'unpin' => 'បានដកការខ្ទាស់', 'lock' => 'បានចាក់សោការពិភាក្សា — និស្សិតមិនអាចឆ្លើយបានទៀតទេ',
-            'unlock' => 'បានដោះសោការពិភាក្សា', 'hide' => 'បានលាក់ប្រកាសពីនិស្សិត', 'publish' => 'បានបង្ហាញប្រកាសវិញ',
+            'pin' => __('បានខ្ទាស់ប្រកាស 📌'), 'unpin' => __('បានដកការខ្ទាស់'), 'lock' => __('បានចាក់សោការពិភាក្សា — និស្សិតមិនអាចឆ្លើយបានទៀតទេ'),
+            'unlock' => __('បានដោះសោការពិភាក្សា'), 'hide' => __('បានលាក់ប្រកាសពីនិស្សិត'), 'publish' => __('បានបង្ហាញប្រកាសវិញ'),
         ][$data['action']];
 
         return back()->with('success', $msg);
@@ -144,7 +144,7 @@ class DiscussionController extends Controller
         $answer = ! empty($data['accepted_comment_id']) ? DiscussionComment::find($data['accepted_comment_id']) : null;
         $this->forum->resolve($request->user(), $discussion, $answer, (bool) $data['solved']);
 
-        return back()->with('success', $data['solved'] ? 'បានសម្គាល់ថាបានដោះស្រាយ ✓' : 'បានបើកសំណួរម្តងទៀត');
+        return back()->with('success', $data['solved'] ? __('បានសម្គាល់ថាបានដោះស្រាយ ✓') : __('បានបើកសំណួរម្តងទៀត'));
     }
 
     public function destroy(Request $request, DiscussionPost $discussion)
@@ -152,7 +152,7 @@ class DiscussionController extends Controller
         Gate::authorize('delete', $discussion);
         $this->forum->deletePost($request->user(), $discussion);
 
-        return redirect()->route('discussions.index')->with('success', 'បានលុបប្រកាស។');
+        return redirect()->route('discussions.index')->with('success', __('បានលុបប្រកាស។'));
     }
 
     public function updateComment(Request $request, DiscussionComment $comment)
@@ -161,7 +161,7 @@ class DiscussionController extends Controller
         $data = $request->validate(['status' => ['required', Rule::in(['published', 'hidden'])]]);
         $this->forum->setCommentStatus($request->user(), $comment, $data['status']);
 
-        return back()->with('success', $data['status'] === 'hidden' ? 'បានលាក់មតិ' : 'បានបង្ហាញមតិវិញ');
+        return back()->with('success', $data['status'] === 'hidden' ? __('បានលាក់មតិ') : __('បានបង្ហាញមតិវិញ'));
     }
 
     public function destroyComment(Request $request, DiscussionComment $comment)
@@ -169,7 +169,7 @@ class DiscussionController extends Controller
         Gate::authorize('delete', $comment);
         $this->forum->deleteComment($request->user(), $comment);
 
-        return back()->with('success', 'បានលុបមតិ។');
+        return back()->with('success', __('បានលុបមតិ។'));
     }
 
     public function report(ReportDiscussionRequest $request, DiscussionPost $discussion)
@@ -180,7 +180,7 @@ class DiscussionController extends Controller
         Gate::authorize('report', $comment ?? $discussion);
         $report = $this->forum->report($request->user(), $discussion, $comment, $request->input('reason'), $request->input('details'));
 
-        return back()->with('success', $report ? 'បានរាយការណ៍ ✓' : 'អ្នកបានរាយការណ៍រួចហើយ។');
+        return back()->with('success', $report ? __('បានរាយការណ៍ ✓') : __('អ្នកបានរាយការណ៍រួចហើយ។'));
     }
 
     /** Reports queue: open reports in the courses this person moderates. */
@@ -219,6 +219,6 @@ class DiscussionController extends Controller
         abort_if($report->status !== 'open', 422, 'This report was already handled.');
         $this->forum->handleReport($request->user(), $report, $data['action']);
 
-        return back()->with('success', ['hide' => 'បានលាក់ខ្លឹមសារ និងបិទការរាយការណ៍', 'delete' => 'បានលុបខ្លឹមសារ និងបិទការរាយការណ៍', 'dismiss' => 'បានច្រានចោលការរាយការណ៍'][$data['action']]);
+        return back()->with('success', ['hide' => __('បានលាក់ខ្លឹមសារ និងបិទការរាយការណ៍'), 'delete' => __('បានលុបខ្លឹមសារ និងបិទការរាយការណ៍'), 'dismiss' => __('បានច្រានចោលការរាយការណ៍')][$data['action']]);
     }
 }

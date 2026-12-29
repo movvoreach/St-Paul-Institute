@@ -41,6 +41,14 @@ class StudentController extends Controller
             ->paginate(25)
             ->withQueryString();
 
+        // Header totals: everyone this user may see, whatever the filters.
+        $visible = StudentFilters::query([], $scope);
+        $stats = [
+            'total' => (clone $visible)->count(),
+            'active' => $visible->where('status', 'active')->count(),
+            'archived' => StudentFilters::query(['status' => 'archived'], $scope)->count(),
+        ];
+
         // Filter options, all from the database (teachers only see their own courses).
         $options = [
             'years' => AcademicYear::orderByDesc('start_date')->get(['academic_year_id', 'year_name']),
@@ -58,9 +66,10 @@ class StudentController extends Controller
 
         return view('students.index', [
             'students' => $students,
+            'stats' => $stats,
             'filters' => $filters,
             'options' => $options,
-            'canPrint' => $user->hasPermission('transcripts.print') && $scope === null,
+            'canPrint' => false,
             'printLimit' => (int) config('academic.bulk_print_limit', 200),
         ]);
     }
@@ -83,7 +92,7 @@ class StudentController extends Controller
             'record' => $record,
             'scoped' => $scope !== null,
             'canSeePersonal' => $scope === null,
-            'canPrint' => $user->hasPermission('transcripts.print') && $scope === null,
+            'canPrint' => false,
         ]);
     }
 
@@ -111,8 +120,8 @@ class StudentController extends Controller
         });
 
         $message = $withLogin
-            ? "បានបន្ថែមនិស្សិត {$student->student_code} និងគណនីចូលគេហទំព័រនិស្សិត ({$student->email}) ដោយជោគជ័យ។"
-            : "បានបន្ថែមនិស្សិត {$student->student_code} ដោយជោគជ័យ។";
+            ? __('បានបន្ថែមនិស្សិត :student_code និងគណនីចូលគេហទំព័រនិស្សិត (:email) ដោយជោគជ័យ។', ['student_code' => $student->student_code, 'email' => $student->email])
+            : __('បានបន្ថែមនិស្សិត :student_code ដោយជោគជ័យ។', ['student_code' => $student->student_code]);
 
         return redirect()->route('students.index')->with('success', $message);
     }
@@ -144,7 +153,7 @@ class StudentController extends Controller
             }
         });
 
-        return redirect()->route('students.index')->with('success', "បានកែប្រែព័ត៌មាននិស្សិត {$student->student_code} ដោយជោគជ័យ។");
+        return redirect()->route('students.index')->with('success', __('បានកែប្រែព័ត៌មាននិស្សិត :student_code ដោយជោគជ័យ។', ['student_code' => $student->student_code]));
     }
 
     /** "Delete" archives: the student and all their academic history are kept. */
@@ -153,7 +162,7 @@ class StudentController extends Controller
         $this->studentService->archive($student, $request->user());
 
         return redirect()->route('students.index')
-            ->with('success', "បានរក្សាទុកនិស្សិត {$student->student_code} ក្នុងបណ្ណសារ។ ប្រវត្តិសិក្សាទាំងអស់នៅដដែល ហើយអាចស្ដារវិញបាន។");
+            ->with('success', __('បានរក្សាទុកនិស្សិត :student_code ក្នុងបណ្ណសារ។ ប្រវត្តិសិក្សាទាំងអស់នៅដដែល ហើយអាចស្ដារវិញបាន។', ['student_code' => $student->student_code]));
     }
 
     public function restore(Request $request, Student $student): RedirectResponse
@@ -161,6 +170,6 @@ class StudentController extends Controller
         $this->studentService->restore($student, $request->user());
 
         return redirect()->route('students.show', $student)
-            ->with('success', "បានស្ដារនិស្សិត {$student->student_code} វិញ។ គណនីចូលប្រើអាចប្រើបានវិញ។");
+            ->with('success', __('បានស្ដារនិស្សិត :student_code វិញ។ គណនីចូលប្រើអាចប្រើបានវិញ។', ['student_code' => $student->student_code]));
     }
 }

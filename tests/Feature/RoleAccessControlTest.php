@@ -132,7 +132,7 @@ class RoleAccessControlTest extends TestCase
         $this->actingAs($this->teacher);
         $this->post('/enrollments', $data + ['course_id' => $this->myCourse->course_id])->assertForbidden();
         $this->post('/enrollments', $data + ['course_id' => $this->otherCourse->course_id])->assertForbidden();
-        $this->post('/enrollments/class', ['class_room_id' => 1, 'course_id' => $this->myCourse->course_id, 'enrollment_date' => now()->toDateString()])->assertForbidden();
+        $this->post('/enrollments/class', ['department_id' => 1, 'year_level' => 1, 'course_id' => $this->myCourse->course_id, 'enrollment_date' => now()->toDateString()])->assertForbidden();
         $this->assertFalse(Enrollment::where('course_id', $this->myCourse->course_id)->where('student_id', $student->student_id)->exists());
 
         // The enrollment list shows only their courses, with no create buttons.
@@ -148,13 +148,15 @@ class RoleAccessControlTest extends TestCase
 
     public function test_admin_enrolls_a_whole_class_without_duplicates(): void
     {
-        $room = DB::table('class_rooms')->insertGetId(['room_code' => 'T-1', 'room_name' => 'Test class', 'created_at' => now(), 'updated_at' => now()], 'class_room_id');
-        $students = Student::take(3)->pluck('student_id');
-        $source = Course::whereNotIn('course_id', [$this->myCourse->course_id])->firstOrFail();
-        foreach ($students as $id) {
-            Enrollment::updateOrCreate(['student_id' => $id, 'course_id' => $source->course_id], ['class_room_id' => $room, 'enrollment_date' => now(), 'status' => 'studying']);
-        }
-        $payload = ['class_room_id' => $room, 'enrollment_date' => now()->toDateString()];
+        $department = DB::table('departments')->value('department_id');
+        // Nobody else is in year 5 of this department, so the group is exactly these students.
+        Student::where('department_id', $department)->where('year_level', 5)->update(['year_level' => 4]);
+        $make = fn (string $code, array $extra = []) => Student::create($extra + ['student_code' => $code, 'first_name' => $code,
+            'status' => 'active', 'department_id' => $department, 'year_level' => 5])->student_id;
+        $students = collect(['GRP-1', 'GRP-2', 'GRP-3'])->map(fn ($code) => $make($code));
+        $outside = [$make('GRP-Y4', ['year_level' => 4]), $make('GRP-OFF', ['status' => 'inactive']), $make('GRP-ARC')];
+        DB::table('students')->where('student_id', $outside[2])->update(['archived_at' => now()]);
+        $payload = ['department_id' => $department, 'year_level' => 5, 'enrollment_date' => now()->toDateString()];
 
         $this->actingAs($this->userWithRole('admin'));
         $this->post('/enrollments/class', $payload + ['course_id' => $this->myCourse->course_id])->assertRedirect();
@@ -162,9 +164,14 @@ class RoleAccessControlTest extends TestCase
         foreach ($students as $id) {
             $this->assertTrue(Enrollment::where('course_id', $this->myCourse->course_id)->where('student_id', $id)->exists());
         }
+        $this->assertFalse(Enrollment::whereIn('student_id', $outside)->exists());
+        $this->get('/enrollments')->assertOk()->assertSee('data-target="#classModal"', false);
         // Running it again adds nobody twice.
         $this->post('/enrollments/class', $payload + ['course_id' => $this->myCourse->course_id]);
         $this->assertSame(1, Enrollment::where('course_id', $this->myCourse->course_id)->where('student_id', $students[0])->count());
+        // An empty group is reported, not silently accepted.
+        Student::whereIn('student_id', $students)->update(['year_level' => 4]);
+        $this->post('/enrollments/class', $payload + ['course_id' => $this->myCourse->course_id])->assertSessionHasErrors('department_id');
     }
 
     // ---------- Course creation & approval ----------

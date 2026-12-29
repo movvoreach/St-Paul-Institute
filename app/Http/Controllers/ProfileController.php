@@ -55,8 +55,8 @@ class ProfileController extends Controller
             // Changing the sign-in email needs the current password.
             'current_password' => [Rule::requiredIf($emailChanging), 'nullable', 'current_password'],
         ], [
-            'current_password.required' => 'សូមបញ្ចូលលេខសម្ងាត់បច្ចុប្បន្ន ដើម្បីប្តូរអ៊ីមែល។',
-            'current_password.current_password' => 'លេខសម្ងាត់បច្ចុប្បន្នមិនត្រឹមត្រូវទេ។',
+            'current_password.required' => __('សូមបញ្ចូលលេខសម្ងាត់បច្ចុប្បន្ន ដើម្បីប្តូរអ៊ីមែល។'),
+            'current_password.current_password' => __('លេខសម្ងាត់បច្ចុប្បន្នមិនត្រឹមត្រូវទេ។'),
         ]);
 
         $khmerName = trim($validated['first_name'].' '.($validated['last_name'] ?? ''));
@@ -75,7 +75,7 @@ class ProfileController extends Controller
 
         $user->save();
 
-        return redirect()->route('profile.edit')->with('success', 'ប្រវត្តិរូបរបស់អ្នកត្រូវបានធ្វើបច្ចុប្បន្នភាពដោយជោគជ័យ។');
+        return redirect()->route('profile.edit')->with('success', __('ប្រវត្តិរូបរបស់អ្នកត្រូវបានធ្វើបច្ចុប្បន្នភាពដោយជោគជ័យ។'));
     }
 
     public function password(Request $request)
@@ -84,11 +84,11 @@ class ProfileController extends Controller
             'current_password' => ['required', 'current_password'],
             'password' => ['required', 'confirmed', 'different:current_password', Password::min(8)->letters()->numbers()],
         ], [
-            'current_password.required' => 'សូមបញ្ចូលលេខសម្ងាត់បច្ចុប្បន្ន។',
-            'current_password.current_password' => 'លេខសម្ងាត់បច្ចុប្បន្នមិនត្រឹមត្រូវទេ។',
-            'password.required' => 'សូមបញ្ចូលលេខសម្ងាត់ថ្មី។',
-            'password.confirmed' => 'ការបញ្ជាក់លេខសម្ងាត់មិនដូចគ្នាទេ។',
-            'password.different' => 'លេខសម្ងាត់ថ្មីត្រូវតែខុសពីលេខសម្ងាត់បច្ចុប្បន្ន។',
+            'current_password.required' => __('សូមបញ្ចូលលេខសម្ងាត់បច្ចុប្បន្ន។'),
+            'current_password.current_password' => __('លេខសម្ងាត់បច្ចុប្បន្នមិនត្រឹមត្រូវទេ។'),
+            'password.required' => __('សូមបញ្ចូលលេខសម្ងាត់ថ្មី។'),
+            'password.confirmed' => __('ការបញ្ជាក់លេខសម្ងាត់មិនដូចគ្នាទេ។'),
+            'password.different' => __('លេខសម្ងាត់ថ្មីត្រូវតែខុសពីលេខសម្ងាត់បច្ចុប្បន្ន។'),
         ]);
 
         $user = Auth::user();
@@ -100,7 +100,7 @@ class ProfileController extends Controller
         $user->tokens()->delete();
 
         return redirect()->route('profile.edit', ['tab' => 'security'])
-            ->with('success', 'លេខសម្ងាត់ត្រូវបានផ្លាស់ប្តូរ។ ឧបករណ៍ផ្សេងទៀតត្រូវបានចាកចេញដោយស្វ័យប្រវត្តិ។');
+            ->with('success', __('លេខសម្ងាត់ត្រូវបានផ្លាស់ប្តូរ។ ឧបករណ៍ផ្សេងទៀតត្រូវបានចាកចេញដោយស្វ័យប្រវត្តិ។'));
     }
 
     public function avatar(Request $request)
@@ -108,10 +108,10 @@ class ProfileController extends Controller
         $request->validateWithBag('avatar', [
             'avatar' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
         ], [
-            'avatar.required' => 'សូមជ្រើសរើសរូបភាព។',
-            'avatar.image' => 'ឯកសារត្រូវតែជារូបភាព (JPG, PNG, WEBP)។',
-            'avatar.mimes' => 'ឯកសារត្រូវតែជារូបភាព (JPG, PNG, WEBP)។',
-            'avatar.max' => 'រូបភាពមិនអាចធំជាង 5MB ទេ។',
+            'avatar.required' => __('សូមជ្រើសរើសរូបភាព។'),
+            'avatar.image' => __('ឯកសារត្រូវតែជារូបភាព (JPG, PNG, WEBP)។'),
+            'avatar.mimes' => __('ឯកសារត្រូវតែជារូបភាព (JPG, PNG, WEBP)។'),
+            'avatar.max' => __('រូបភាពមិនអាចធំជាង 5MB ទេ។'),
         ]);
 
         $user = Auth::user();
@@ -122,7 +122,7 @@ class ProfileController extends Controller
             Storage::disk('public')->delete($old);
         }
 
-        return redirect()->route('profile.edit')->with('success', 'រូបភាពប្រវត្តិរូបត្រូវបានធ្វើបច្ចុប្បន្នភាព។');
+        return redirect()->route('profile.edit')->with('success', __('រូបភាពប្រវត្តិរូបត្រូវបានធ្វើបច្ចុប្បន្នភាព។'));
     }
 
     public function destroyAvatar()
@@ -134,7 +134,7 @@ class ProfileController extends Controller
             $user->update(['avatar_path' => null]);
         }
 
-        return redirect()->route('profile.edit')->with('success', 'រូបភាពប្រវត្តិរូបត្រូវបានលុប។');
+        return redirect()->route('profile.edit')->with('success', __('រូបភាពប្រវត្តិរូបត្រូវបានលុប។'));
     }
 
     /** Sign out every other browser and app, after confirming the password. */
@@ -143,15 +143,15 @@ class ProfileController extends Controller
         $request->validateWithBag('sessions', [
             'password' => ['required', 'current_password'],
         ], [
-            'password.required' => 'សូមបញ្ចូលលេខសម្ងាត់ ដើម្បីបញ្ជាក់។',
-            'password.current_password' => 'លេខសម្ងាត់មិនត្រឹមត្រូវទេ។',
+            'password.required' => __('សូមបញ្ចូលលេខសម្ងាត់ ដើម្បីបញ្ជាក់។'),
+            'password.current_password' => __('លេខសម្ងាត់មិនត្រឹមត្រូវទេ។'),
         ]);
 
         $ended = $this->endOtherSessions($request);
         $tokens = Auth::user()->tokens()->delete();
 
         return redirect()->route('profile.edit', ['tab' => 'security'])
-            ->with('success', "បានចាកចេញពីឧបករណ៍ផ្សេងទៀត ({$ended} កម្មវិធីរុករក, {$tokens} កម្មវិធីទូរស័ព្ទ)។");
+            ->with('success', __('បានចាកចេញពីឧបករណ៍ផ្សេងទៀត (:ended កម្មវិធីរុករក, :tokens កម្មវិធីទូរស័ព្ទ)។', ['ended' => $ended, 'tokens' => $tokens]));
     }
 
     private function endOtherSessions(Request $request): int

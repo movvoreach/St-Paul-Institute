@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Models\ContentLesson;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -12,9 +13,16 @@ class StoreContentLessonRequest extends FormRequest
         return true;
     }
 
+    protected function prepareForValidation(): void
+    {
+        if ($this->has('videos')) {
+            $this->merge(['videos' => $this->input('content_type') === 'video' ? ContentLesson::filledVideoRows($this->input('videos')) : []]);
+        }
+    }
+
     public function rules(): array
     {
-        return [
+        return ContentLesson::VIDEO_RULES + [
             'course_id' => ['required', 'integer', 'exists:courses,course_id'],
             'course_module_id' => ['required', 'integer', 'exists:course_modules,course_module_id'],
             'content_type' => ['required', Rule::in(['lesson', 'page', 'video', 'file', 'url', 'assignment', 'quiz'])],
@@ -39,6 +47,7 @@ class StoreContentLessonRequest extends FormRequest
                 'max:512000',
                 Rule::requiredIf(fn () => $this->input('content_type') === 'video' && $this->input('video_source') === 'upload'),
             ],
+            'external_url' => ['nullable', 'required_if:content_type,url', 'url:http,https', 'max:255'],
             'video_duration' => ['nullable', 'integer', 'min:0'],
             'video_thumbnail' => ['nullable', 'image', 'max:4096'],
             'quiz.passing_score' => ['nullable', 'integer', 'min:0', 'max:100'],
@@ -47,7 +56,7 @@ class StoreContentLessonRequest extends FormRequest
             'assignment.maximum_score' => ['nullable', 'numeric', 'min:0'],
             'assignment.due_date' => ['nullable', 'date'],
             'document.document_file' => ['nullable', 'file', 'mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,zip', 'max:102400'],
-            'attachments.*' => ['nullable', 'file', 'max:102400'],
+            'attachments.*' => ['nullable', 'file', 'mimes:pdf,png,jpg,jpeg,doc,docx,xls,xlsx,ppt,pptx,zip,txt', 'max:102400'],
             'status' => ['required', Rule::in(['draft', 'published', 'archived'])],
             'publish_date' => ['nullable', 'date'],
             'publish_time' => ['nullable', 'date_format:H:i'],

@@ -29,15 +29,11 @@ class TeachingApiController extends Controller
 {
     use ScopesCourseAccess;
 
-    /** Courses the user teaches, with enrolment counts and today's attendance state. */
+    /** Courses the user teaches, with enrolment counts and latest lessons. */
     public function getClasses(Request $request): JsonResponse
     {
-        $today = today()->toDateString();
         $courses = $this->teachingCourses($request)->load('category');
         $counts = $this->enrolmentCounts($courses->pluck('course_id'));
-        $takenToday = Attendance::whereIn('course_id', $courses->pluck('course_id'))
-            ->whereDate('attended_on', $today)->distinct()->pluck('course_id')->map(fn ($id) => (int) $id);
-        $rooms = $this->roomNames($courses->pluck('course_id'));
         $latestLessons = ContentLesson::whereIn('course_id', $courses->pluck('course_id'))
             ->orderByDesc('module_number')->get()->unique('course_id')->keyBy('course_id');
 
@@ -47,12 +43,8 @@ class TeachingApiController extends Controller
             'class_code' => $c->course_code,
             'subject_name' => $c->course_name,
             'category' => $c->category?->category_name,
-            'room' => $rooms[$c->course_id] ?? 'Room TBA',
-            'schedule_time' => $takenToday->contains($c->course_id) ? 'Roll call done today' : 'Roll call pending',
             'students_count' => (int) ($counts[$c->course_id] ?? 0),
-            'status' => $takenToday->contains($c->course_id) ? 'Done' : 'Upcoming',
             'lesson_title' => $latestLessons[$c->course_id]->title ?? ($c->description ? str($c->description)->limit(60)->toString() : 'No lessons yet'),
-            'attendance_taken' => $takenToday->contains($c->course_id),
             'thumbnail_url' => $c->thumbnail_url,
         ])->values();
 
@@ -188,7 +180,7 @@ class TeachingApiController extends Controller
                         'is_graded' => $s->status === 'graded',
                         'grade' => $s->grade,
                         'feedback' => $s->feedback ?? '',
-                        'submitted_at' => optional($s->submitted_at)->diffForHumans() ?? '',
+                        'submitted_at' => $s->submitted_at?->locale('en')->diffForHumans() ?? '',
                         'answer_text' => $s->answer_text ?? '',
                         'file_url' => $s->file_path ? URL::temporarySignedRoute('api.homework.submission.file', now()->addMinutes(30), ['id' => $s->id]) : '',
                     ])->values(),
@@ -331,20 +323,6 @@ class TeachingApiController extends Controller
         return Enrollment::whereIn('course_id', $courseIds)
             ->select('course_id', DB::raw('count(distinct student_id) as total'))
             ->groupBy('course_id')->pluck('total', 'course_id');
-    }
-
-    /** Most common classroom name per course, from enrolments. */
-    private function roomNames(Collection $courseIds): array
-    {
-        return DB::table('enrollments')
-            ->join('class_rooms', 'class_rooms.class_room_id', '=', 'enrollments.class_room_id')
-            ->whereIn('enrollments.course_id', $courseIds)
-            ->select('enrollments.course_id', 'class_rooms.room_name', 'class_rooms.room_code', DB::raw('count(*) as n'))
-            ->groupBy('enrollments.course_id', 'class_rooms.room_name', 'class_rooms.room_code')
-            ->orderByDesc('n')->get()
-            ->unique('course_id')
-            ->mapWithKeys(fn ($r) => [$r->course_id => $r->room_name ?: $r->room_code])
-            ->all();
     }
 
     private function countStatuses(Collection $statuses): array

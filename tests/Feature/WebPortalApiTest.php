@@ -87,12 +87,14 @@ class WebPortalApiTest extends TestCase
         $rows = $this->getJson('/api/enrollments')->assertOk()->json('data');
         $this->assertNotEmpty($rows);
         foreach ($rows as $row) {
-            foreach (['total_lessons', 'completed_count', 'completed_minutes', 'next_lesson_id', 'progress', 'thumbnail_url'] as $key) {
+            foreach (['total_lessons', 'completed_count', 'completed_minutes', 'next_lesson_id', 'next_lesson_title', 'last_activity_at', 'progress', 'thumbnail_url'] as $key) {
                 $this->assertArrayHasKey($key, $row);
             }
             $this->assertLessThanOrEqual($row['total_lessons'], $row['completed_count']);
             if ($row['next_lesson_id']) {
-                $this->assertSame($row['id'], ContentLesson::findOrFail($row['next_lesson_id'])->course_id);
+                $next = ContentLesson::findOrFail($row['next_lesson_id']);
+                $this->assertSame($row['id'], $next->course_id);
+                $this->assertSame($next->title, $row['next_lesson_title']);
             }
         }
     }

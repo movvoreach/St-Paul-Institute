@@ -1,6 +1,6 @@
 @extends('layouts.master')
 
-@section('title', 'របាយការណ៍ | LMS')
+@section('title', __('របាយការណ៍ | LMS'))
 
 @push('styles')
     <link rel="stylesheet" href="{{ asset('backend/dist/css/admin-pages.css') }}?v={{ filemtime(public_path('backend/dist/css/admin-pages.css')) }}">
@@ -19,22 +19,22 @@
 
 @section('content')
 <div class="lms-page">
-    @include('partials.lms.head', ['icon' => 'fa-chart-pie', 'title' => 'របាយការណ៍', 'subtitle' => 'មើល ទាញយកជា Excel ឬបោះពុម្ពជា PDF (Reports & exports)'])
+    @include('partials.lms.head', ['icon' => 'fa-chart-pie', 'title' => __('របាយការណ៍'), 'subtitle' => __('មើល ទាញយកជា Excel ឬបោះពុម្ពជា PDF (Reports & exports)')])
 
     <div class="rpt-grid">
         @foreach ($types as $key => $t)
             <a href="{{ route('reports.show', $key) }}" class="rpt-tile">
                 <span class="ico"><i class="fas {{ $t['icon'] }}"></i></span>
-                <h3>{{ $t['kh'] }} <small class="text-muted font-weight-normal">({{ $t['en'] }})</small></h3>
-                <p>{{ $t['desc'] }}</p>
-                <div class="rpt-formats"><span>មើលលើអេក្រង់</span>@if ($canExport)<span>Excel</span><span>CSV</span><span>PDF</span>@endif</div>
-                <span class="go">បើករបាយការណ៍ <i class="fas fa-arrow-right ml-1"></i></span>
+                <h3>{{ __($t['kh']) }} @if (app()->getLocale() !== 'en')<small class="text-muted font-weight-normal">({{ $t['en'] }})</small>@endif</h3>
+                <p>{{ __($t['desc']) }}</p>
+                <div class="rpt-formats"><span>{{ __('មើលលើអេក្រង់') }}</span>@if ($canExport)<span>Excel</span><span>CSV</span><span>PDF</span>@endif</div>
+                <span class="go">{{ __('បើករបាយការណ៍') }} <i class="fas fa-arrow-right ml-1"></i></span>
             </a>
         @endforeach
     </div>
 
     @unless ($canExport)
-        <p class="lms-muted mt-3"><i class="fas fa-info-circle"></i> គណនីរបស់អ្នកអាចមើលរបាយការណ៍បាន ប៉ុន្តែមិនអាចទាញយកទេ (reports.export)។</p>
+        <p class="lms-muted mt-3"><i class="fas fa-info-circle"></i> {{ __('គណនីរបស់អ្នកអាចមើលរបាយការណ៍បាន ប៉ុន្តែមិនអាចទាញយកទេ (reports.export)។') }}</p>
     @endunless
 </div>
 @endsection

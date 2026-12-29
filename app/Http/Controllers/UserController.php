@@ -61,7 +61,7 @@ class UserController extends Controller
 
         $this->userService->archive($user, $request->user());
 
-        return redirect()->route('users.index')->with('success', "បានបិទគណនី {$user->email}។ ទិន្នន័យទាំងអស់នៅដដែល ហើយអាចបើកវិញបាន។");
+        return redirect()->route('users.index')->with('success', __('បានបិទគណនី :email។ ទិន្នន័យទាំងអស់នៅដដែល ហើយអាចបើកវិញបាន។', ['email' => $user->email]));
     }
 
     public function restore(Request $request, User $user): RedirectResponse
@@ -69,7 +69,7 @@ class UserController extends Controller
         $this->guardSuperAdminTarget($request->user(), $user);
         $this->userService->restore($user, $request->user());
 
-        return back()->with('success', "បានបើកគណនី {$user->email} វិញ។");
+        return back()->with('success', __('បានបើកគណនី :email វិញ។', ['email' => $user->email]));
     }
 
     public function approve(Request $request, User $user): RedirectResponse
@@ -77,6 +77,6 @@ class UserController extends Controller
         abort_unless($user->account_status === User::ACCOUNT_PENDING, 422, 'This account is not waiting for approval.');
         $this->userService->approve($user, $request->user());
 
-        return back()->with('success', "បានអនុម័តគណនី {$user->email}។ អ្នកប្រើអាចចូលបានហើយ។");
+        return back()->with('success', __('បានអនុម័តគណនី :email។ អ្នកប្រើអាចចូលបានហើយ។', ['email' => $user->email]));
     }
 }

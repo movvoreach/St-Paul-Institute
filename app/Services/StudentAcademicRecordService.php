@@ -32,11 +32,9 @@ class StudentAcademicRecordService
             ->get();
 
         $semesters = DB::table('semesters')->whereIn('semester_id', $enrollments->pluck('semester_id')->filter()->unique())->get()->keyBy('semester_id');
-        $rooms = DB::table('class_rooms')->whereIn('class_room_id', $enrollments->pluck('class_room_id')->filter()->unique())->get()->keyBy('class_room_id');
 
-        $enrollments->each(function (Enrollment $e) use ($semesters, $rooms) {
+        $enrollments->each(function (Enrollment $e) use ($semesters) {
             $e->setAttribute('semester_name', $semesters[$e->semester_id]->semester_name ?? null);
-            $e->setAttribute('class_room', $rooms[$e->class_room_id] ?? null);
         });
 
         $courseIdList = $enrollments->pluck('course_id')->unique()->values();

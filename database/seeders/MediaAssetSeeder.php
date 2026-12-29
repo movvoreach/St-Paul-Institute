@@ -23,7 +23,6 @@ class MediaAssetSeeder extends Seeder
                 'description' => 'Comprehensive masterclass on modern full-stack web engineering, Sanctum token authentication, Eloquent ORM, and responsive Vue 3 components.',
                 'author_name' => 'Dr. Sovann Sok',
                 'views_count' => 1420,
-                'likes_count' => 380,
                 'is_featured' => true,
             ],
             [
@@ -38,7 +37,6 @@ class MediaAssetSeeder extends Seeder
                 'description' => 'Build high-performance native iOS and Android applications with single codebase Dart, interactive animations, and offline-first cache.',
                 'author_name' => 'Prof. Vicheka Chan',
                 'views_count' => 980,
-                'likes_count' => 245,
                 'is_featured' => true,
             ],
             [
@@ -53,7 +51,6 @@ class MediaAssetSeeder extends Seeder
                 'description' => 'Containerize multi-stage apps with Docker compose, configure GitHub Actions pipelines, and deploy automatically to cloud servers.',
                 'author_name' => 'Dara Chrun (DevOps Lead)',
                 'views_count' => 760,
-                'likes_count' => 190,
                 'is_featured' => false,
             ],
             [
@@ -68,7 +65,6 @@ class MediaAssetSeeder extends Seeder
                 'description' => 'Learn convolutional neural networks, model training with PyTorch, and deploying inference REST endpoints for computer vision.',
                 'author_name' => 'Dr. Sovann Sok',
                 'views_count' => 1150,
-                'likes_count' => 310,
                 'is_featured' => false,
             ],
 
@@ -84,7 +80,6 @@ class MediaAssetSeeder extends Seeder
                 'description' => 'View of the primary academic hall and surrounding lush gardens at Saint Paul Institute, designed for state-of-the-art interactive lectures.',
                 'author_name' => 'Media & PR Department',
                 'views_count' => 3400,
-                'likes_count' => 920,
                 'is_featured' => true,
             ],
             [
@@ -98,7 +93,6 @@ class MediaAssetSeeder extends Seeder
                 'description' => 'High-performance dual-screen workstation laboratory dedicated to undergraduate software projects and artificial intelligence modeling.',
                 'author_name' => 'Faculty of Information Technology',
                 'views_count' => 2800,
-                'likes_count' => 740,
                 'is_featured' => true,
             ],
             [
@@ -112,7 +106,6 @@ class MediaAssetSeeder extends Seeder
                 'description' => 'Students collaborating in agile scrum teams during the annual campus coding hackathon solving real-world community challenges.',
                 'author_name' => 'SPI Innovation Lab',
                 'views_count' => 1950,
-                'likes_count' => 610,
                 'is_featured' => true,
             ],
             [
@@ -126,7 +119,6 @@ class MediaAssetSeeder extends Seeder
                 'description' => 'Celebrating the success and degree conferral of the graduating class of Computer Science and Information Technology.',
                 'author_name' => 'Registrar Office',
                 'views_count' => 4200,
-                'likes_count' => 1450,
                 'is_featured' => true,
             ],
             [
@@ -140,7 +132,6 @@ class MediaAssetSeeder extends Seeder
                 'description' => 'Modern quiet study commons, digital research kiosks, and extensive technological reference archives for all SPI students.',
                 'author_name' => 'Library Services',
                 'views_count' => 2100,
-                'likes_count' => 580,
                 'is_featured' => false,
             ],
             // --- Additional school life & lecture media ---
@@ -156,7 +147,6 @@ class MediaAssetSeeder extends Seeder
                 'description' => 'Relational design, normal forms, B-tree indexes and EXPLAIN plans with real MySQL and SQLite examples.',
                 'author_name' => 'Rattana Keo',
                 'views_count' => 640,
-                'likes_count' => 150,
                 'is_featured' => false,
             ],
             [
@@ -171,7 +161,6 @@ class MediaAssetSeeder extends Seeder
                 'description' => 'Hands-on Cisco packet tracer lab: IP addressing, subnetting, VLAN trunking and static routing.',
                 'author_name' => 'Sreymom Ouk',
                 'views_count' => 410,
-                'likes_count' => 96,
                 'is_featured' => false,
             ],
             [
@@ -184,7 +173,6 @@ class MediaAssetSeeder extends Seeder
                 'description' => 'New students meeting faculty, touring labs and joining clubs during orientation week.',
                 'author_name' => 'Student Affairs Office',
                 'views_count' => 1560,
-                'likes_count' => 430,
                 'is_featured' => false,
             ],
             [
@@ -197,7 +185,6 @@ class MediaAssetSeeder extends Seeder
                 'description' => 'Students building line-following robots with Arduino, sensors and motor drivers.',
                 'author_name' => 'SPI Robotics Club',
                 'views_count' => 880,
-                'likes_count' => 270,
                 'is_featured' => false,
             ],
             [
@@ -210,7 +197,6 @@ class MediaAssetSeeder extends Seeder
                 'description' => 'Fully equipped science laboratory used for foundation-year chemistry and physics practicals.',
                 'author_name' => 'Faculty of Science',
                 'views_count' => 720,
-                'likes_count' => 188,
                 'is_featured' => false,
             ],
             [
@@ -223,7 +209,6 @@ class MediaAssetSeeder extends Seeder
                 'description' => 'Graduates celebrating with families after the honors convocation ceremony.',
                 'author_name' => 'Media & PR Department',
                 'views_count' => 2950,
-                'likes_count' => 1010,
                 'is_featured' => true,
             ],
         ];
